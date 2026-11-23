@@ -73,6 +73,7 @@ interface CourtMatrixProps {
   targetPoints?: number;
   winByTwo?: boolean;
   trackScores?: boolean;
+  isRanked?: boolean;
   allowCourtRename?: boolean;
   courtNames?: Record<string, string>;
   syncArenaList?: boolean;
@@ -93,6 +94,7 @@ export function CourtMatrix({
   targetPoints = 11,
   winByTwo,
   trackScores,
+  isRanked,
   allowCourtRename,
   courtNames,
   syncArenaList = false,
@@ -204,6 +206,7 @@ export function CourtMatrix({
               targetPoints={targetPoints}
               winByTwo={winByTwo}
               trackScores={trackScores}
+              isRanked={isRanked}
               allowCourtRename={allowCourtRename}
               courtSlot={court.sort_order ?? index + 1}
               onStatusChange={handleCourtStatusChange}

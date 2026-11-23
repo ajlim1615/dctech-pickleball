@@ -23,6 +23,8 @@ import { Badge } from "@/components/ui/badge";
 import { Modal } from "@/components/ui/modal";
 import { CourtStatusIndicator } from "@/components/layout/CourtStatusIndicator";
 import { finalizeMatch, updateMatchScore, createMatch } from "@/features/matches/api/matchActions";
+import { FinishGameDialog } from "./FinishGameDialog";
+import { ScoreInput } from "./ScoreInput";
 import { callNextUp } from "@/features/queue/api/queueActions";
 import {
   describeRule,
@@ -44,6 +46,8 @@ interface StaffCourtMonitorProps {
   winByTwo?: boolean;
   /** false: win/loss-only session, the umpire just picks the winning team. */
   trackScores?: boolean;
+  /** Ranked sessions don't allow Finish game. */
+  isRanked?: boolean;
 }
 
 export function StaffCourtMonitor({
@@ -55,6 +59,7 @@ export function StaffCourtMonitor({
   targetPoints = 11,
   winByTwo,
   trackScores = true,
+  isRanked = false,
 }: StaffCourtMonitorProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -142,6 +147,7 @@ export function StaffCourtMonitor({
 
   const [showManualSetup, setShowManualSetup] = useState(false);
   const [showFinalizeConfirm, setShowFinalizeConfirm] = useState(false);
+  const [showFinishEarly, setShowFinishEarly] = useState(false);
 
   // Notice helper
   function showNotice(msg: string) {
@@ -288,6 +294,29 @@ export function StaffCourtMonitor({
     }
   }
 
+  /** Finish game at any point: save the entered final score (or the picked winner in win/loss sessions). */
+  async function handleFinishEarly(finalA: number, finalB: number, winner: ScoringTeam | null) {
+    if (isPending || !activeMatchId) return;
+    setShowFinishEarly(false);
+    if (winner) {
+      const saved = resultOnlyScore(winner);
+      setScoreA(saved.scoreA);
+      setScoreB(saved.scoreB);
+    } else {
+      setScoreA(finalA);
+      setScoreB(finalB);
+    }
+    startTransition(async () => {
+      const res = await finalizeMatch(activeMatchId, finalA, finalB, { finishEarly: true, winner });
+      if (res?.error) {
+        showNotice(res.error);
+        return;
+      }
+      setCompleted(true);
+      router.refresh();
+    });
+  }
+
   async function confirmFinalizeGame() {
     if (isPending) return;
     setShowFinalizeConfirm(false);
@@ -353,6 +382,18 @@ export function StaffCourtMonitor({
 
   return (
     <>
+    {showFinishEarly && (
+      <FinishGameDialog
+        rule={rule}
+        initialA={scoreA}
+        initialB={scoreB}
+        teamALabel={teamAName}
+        teamBLabel={teamBName}
+        busy={isPending}
+        onConfirm={handleFinishEarly}
+        onClose={() => setShowFinishEarly(false)}
+      />
+    )}
     {/* Finalize Game Confirmation Modal */}
     <Modal
       isOpen={showFinalizeConfirm}
@@ -743,9 +784,19 @@ export function StaffCourtMonitor({
                 {teamAName}
               </div>
 
-              <div className="text-7xl font-black font-mono text-emerald-600 dark:text-emerald-400 py-1">
-                {scoreA}
-              </div>
+              {trackScores ? (
+                <ScoreInput
+                  value={scoreA}
+                  label={teamAName}
+                  onCommit={setScoreA}
+                  disabled={isPending}
+                  className="text-7xl font-black font-mono text-emerald-600 dark:text-emerald-400 py-1"
+                />
+              ) : (
+                <div className="text-7xl font-black font-mono text-emerald-600 dark:text-emerald-400 py-1">
+                  {scoreA}
+                </div>
+              )}
 
               <div className="pt-2 flex items-center justify-center gap-3">
                 <Button
@@ -810,9 +861,19 @@ export function StaffCourtMonitor({
                 {teamBName}
               </div>
 
-              <div className="text-7xl font-black font-mono text-sky-600 dark:text-sky-400 py-1">
-                {scoreB}
-              </div>
+              {trackScores ? (
+                <ScoreInput
+                  value={scoreB}
+                  label={teamBName}
+                  onCommit={setScoreB}
+                  disabled={isPending}
+                  className="text-7xl font-black font-mono text-sky-600 dark:text-sky-400 py-1"
+                />
+              ) : (
+                <div className="text-7xl font-black font-mono text-sky-600 dark:text-sky-400 py-1">
+                  {scoreB}
+                </div>
+              )}
 
               <div className="pt-2 flex items-center justify-center gap-3">
                 <Button
@@ -853,6 +914,18 @@ export function StaffCourtMonitor({
               Side Out / Rotate Server
             </Button>
 
+            {!isRanked && (
+              <Button
+                type="button"
+                variant="outline"
+                size="lg"
+                onClick={() => setShowFinishEarly(true)}
+                disabled={isPending}
+                className="font-mono text-xs font-bold h-12 px-4 flex items-center justify-center gap-2 cursor-pointer"
+              >
+                Finish game
+              </Button>
+            )}
             <Button
               type="button"
               variant={isGameWon ? "volt" : "secondary"}

@@ -14,6 +14,7 @@ import { canSaveResult, canSendCard, cardForFreeCourt } from "@/features/courts/
 import type { UpNextCard } from "@/features/queue/upNext/types";
 import type { CourtActions } from "@/features/courts/hooks/useCourtActions";
 import { CourtHalf } from "./CourtHalf";
+import { FinishGameDialog } from "./FinishGameDialog";
 import { CourtPlayerSheet } from "./CourtPlayerSheet";
 import { ChoosePlayersSheet } from "./ChoosePlayersSheet";
 import { PlayerPickerSheet } from "@/features/queue/components/PlayerPickerSheet";
@@ -80,6 +81,8 @@ export interface CourtCardProps {
   actions?: CourtActions;
   /** Completed games played per player in this session. */
   gamesPlayed?: Record<string, number>;
+  /** Ranked sessions don't allow Finish game (rating changes need a real result). */
+  isRanked?: boolean;
 }
 
 export function CourtCard({
@@ -102,10 +105,12 @@ export function CourtCard({
   freeCourtIds,
   actions,
   gamesPlayed,
+  isRanked = false,
 }: CourtCardProps) {
   const [isPending, startTransition] = useTransition();
   const savingResult = useRef(false);
   const [confirmingRemove, setConfirmingRemove] = useState(false);
+  const [finishOpen, setFinishOpen] = useState(false);
 
   const isAdministrator = !readOnly && (isAdmin ?? (userRole === "admin"));
 
@@ -278,6 +283,31 @@ export function CourtCard({
     const final = resultOnlyScore(pendingWinner);
     handleSubmitScore(final.scoreA, final.scoreB);
   }
+
+  /** Admin Finish game: save the entered final score (any point in the game). See FinishGameDialog. */
+  function handleFinishEarly(finalA: number, finalB: number, winner: ScoringTeam | null) {
+    if (!isAdministrator || isPending || !activeMatch || savingResult.current) return;
+    clearCardFlash();
+    setFinishOpen(false);
+    savingResult.current = true;
+    startTransition(async () => {
+      try {
+        const res = await finalizeMatch(activeMatch.id, finalA, finalB, { finishEarly: true, winner });
+        if (res?.error) {
+          flashCard("error", res.error);
+        } else {
+          flashCard("success", "Game finished. Players are back in the queue. Tap Start when the next match is ready.");
+          setScoreA(0);
+          setScoreB(0);
+          setPendingWinner(null);
+        }
+      } finally {
+        savingResult.current = false;
+      }
+    });
+  }
+
+  const canFinishEarly = isAdministrator && !isRanked && hasPlayersOnCourt && teamsFull && Boolean(activeMatch);
 
   const cleanCourtName = court.name.replace(/\s*\(Rented Court\)/i, "");
 
@@ -489,6 +519,8 @@ export function CourtCard({
             isWinner={winningTeam === "A" || pendingWinner === "A"}
             closed={isClosed}
             canScore={canScore}
+            onType={(n) => setScores(n, scoreB)}
+            typeDisabled={isPending}
             onPlus={() => incrementScore("A")}
             onMinus={() => decrementScore("A")}
             plusDisabled={isGameOver || isPending}
@@ -514,6 +546,8 @@ export function CourtCard({
             isWinner={winningTeam === "B" || pendingWinner === "B"}
             closed={isClosed}
             canScore={canScore}
+            onType={(n) => setScores(scoreA, n)}
+            typeDisabled={isPending}
             onPlus={() => incrementScore("B")}
             onMinus={() => decrementScore("B")}
             plusDisabled={isGameOver || isPending}
@@ -701,6 +735,27 @@ export function CourtCard({
               </button>
             </div>
           </>
+        )}
+        {canFinishEarly && (
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => setFinishOpen(true)}
+            disabled={isPending}
+            className="w-full h-11 text-sm font-semibold rounded-xl cursor-pointer disabled:cursor-not-allowed"
+          >
+            Finish game
+          </Button>
+        )}
+        {finishOpen && activeMatch && (
+          <FinishGameDialog
+            rule={rule}
+            initialA={scoreA}
+            initialB={scoreB}
+            busy={isPending}
+            onConfirm={handleFinishEarly}
+            onClose={() => setFinishOpen(false)}
+          />
         )}
         {isAdministrator && hasPlayersOnCourt && !teamsFull && (
           <p className="text-center text-xs font-medium text-amber-700 dark:text-amber-400">

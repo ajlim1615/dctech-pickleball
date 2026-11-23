@@ -3,6 +3,7 @@
 import { Minus, Plus } from "lucide-react";
 import type { ScoringTeam } from "@/features/matches/utils/scoring";
 import type { Profile } from "@/types";
+import { ScoreInput } from "./ScoreInput";
 
 export interface CourtHalfProps {
   side: ScoringTeam;
@@ -25,6 +26,9 @@ export interface CourtHalfProps {
   /** Admin live-court controls: tap a name, fill an empty slot. */
   onPlayerTap?: (player: Profile) => void;
   onAddSlot?: () => void;
+  /** Admin: the score number can be typed; called with the typed score (0–15). */
+  onType?: (score: number) => void;
+  typeDisabled?: boolean;
 }
 
 export function CourtHalf({
@@ -45,6 +49,8 @@ export function CourtHalf({
   slots = 2,
   onPlayerTap,
   onAddSlot,
+  onType,
+  typeDisabled = false,
 }: CourtHalfProps) {
   const isA = side === "A";
   const tone = isA
@@ -121,10 +127,20 @@ export function CourtHalf({
               )
             )}
         </ul>
-        {showScore && (
-          <div className={`mt-auto font-mono tabular-nums text-5xl font-bold leading-none ${tone.text}`}>
-            {score}
-          </div>
+        {showScore && onType && canScore ? (
+          <ScoreInput
+            value={score}
+            label={label}
+            onCommit={onType}
+            disabled={typeDisabled}
+            className={`mt-auto font-mono tabular-nums text-5xl font-bold leading-none ${tone.text}`}
+          />
+        ) : (
+          showScore && (
+            <div className={`mt-auto font-mono tabular-nums text-5xl font-bold leading-none ${tone.text}`}>
+              {score}
+            </div>
+          )
         )}
         {pickWinner && (
           <span className={`mt-auto text-sm font-bold ${tone.text}`}>{isWinner ? "Winner" : `${label} won`}</span>
