@@ -67,7 +67,10 @@ export const FinalizeMatchSchema = z.object({
     .int("Score must be an integer.")
     .min(0, "Score cannot be negative.")
     .max(99, "Score exceeds maximum allowed value."),
-  winningTeam: z.enum(["team_a", "team_b", "draw"]).optional().nullable(),
+  // Admin early finish: the server decides the winner from the scores (or, for win/loss
+  // sessions only, from `winner`). Normal finishes leave both unset.
+  finishEarly: z.boolean().optional(),
+  winner: z.enum(["A", "B"]).nullable().optional(),
 });
 
 // Session creation validation

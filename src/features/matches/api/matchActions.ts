@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import type { Match, MatchFormat, WinningTeam } from "@/types";
 import { afterLineChange } from "@/features/queue/server/afterLineChange";
-import { describeRule, getWinner } from "@/features/matches/utils/scoring";
+import { describeRule, getWinner, resolveFinish } from "@/features/matches/utils/scoring";
 import { parseSessionMetadata } from "@/lib/utils";
 import {
   calculateRatingChanges,
@@ -80,9 +80,17 @@ import { recordSessionEvent, resolveSessionCourtName } from "@/features/activity
 export async function finalizeMatch(
   matchId: string,
   teamAScore: number,
-  teamBScore: number
+  teamBScore: number,
+  options?: { finishEarly?: boolean; winner?: "A" | "B" | null }
 ) {
-  const validation = FinalizeMatchSchema.safeParse({ matchId, teamAScore, teamBScore });
+  const finishEarly = options?.finishEarly === true;
+  const validation = FinalizeMatchSchema.safeParse({
+    matchId,
+    teamAScore,
+    teamBScore,
+    finishEarly,
+    winner: options?.winner ?? null,
+  });
   if (!validation.success) {
     return { error: validation.error.issues[0]?.message || "Invalid match score parameters." };
   }
@@ -107,23 +115,25 @@ export async function finalizeMatch(
     .eq("id", matchId)
     .single();
 
+  if (!matchRecord) return { error: "This game could not be found." };
+
   // A double tap must not record (and re-rate) the same game twice.
-  if (matchRecord && matchRecord.status !== "in_progress") {
+  if (matchRecord.status !== "in_progress") {
     return { error: "This game was already saved." };
   }
 
-  // Enforce the session's scoring rule so no unfinished or impossible score is recorded.
+  // One resolver decides the winner and the saved score for every finish (see resolveFinish).
   const sessionDescription = (matchRecord as { sessions?: { description?: string | null } | null } | null)
     ?.sessions?.description;
   const meta = parseSessionMetadata(sessionDescription);
   const rule = { targetPoints: meta.targetPoints, winByTwo: meta.winByTwo, trackScores: meta.trackScores };
-  const winnerSide = getWinner(teamAScore, teamBScore, rule);
-  if (!winnerSide) {
-    return {
-      error: `${teamAScore}-${teamBScore} is not a finished game. This session plays ${describeRule(rule)}.`,
-    };
-  }
-  const winningTeam: WinningTeam = winnerSide === "A" ? "team_a" : "team_b";
+  const resolved = resolveFinish(teamAScore, teamBScore, rule, {
+    finishEarly,
+    winner: options?.winner ?? null,
+    isRanked: meta.isRanked,
+  });
+  if (!resolved.ok) return { error: resolved.error };
+  const winningTeam: WinningTeam = resolved.winner === "A" ? "team_a" : "team_b";
 
   // Ranked games: rate from each player's rating and game count before this game
   // (finish_match bumps games_played), then save everything at once.
@@ -135,7 +145,7 @@ export async function finalizeMatch(
     if (rated.teamA.length === 0 || rated.teamB.length === 0) {
       return { error: "This game is missing players on one side, so it can't be saved as ranked." };
     }
-    ratingChanges = calculateRatingChanges(rated.teamA, rated.teamB, teamAScore, teamBScore, meta.targetPoints);
+    ratingChanges = calculateRatingChanges(rated.teamA, rated.teamB, resolved.savedA, resolved.savedB, meta.targetPoints);
   }
 
   // One transaction: score, winner, court, totals, ratings, history, and the players
@@ -143,8 +153,8 @@ export async function finalizeMatch(
   // can't record it twice.
   const { data: saved, error: saveError } = await supabase.rpc("finish_match", {
     p_match_id: matchId,
-    p_team_a_score: teamAScore,
-    p_team_b_score: teamBScore,
+    p_team_a_score: resolved.savedA,
+    p_team_b_score: resolved.savedB,
     p_winning_team: winningTeam,
     p_ranked: meta.isRanked,
     p_rating_changes: ratingChanges.map((c) => ({
@@ -176,8 +186,8 @@ export async function finalizeMatch(
       matchId,
       details: {
         courtName: await resolveSessionCourtName(supabase, matchRecord?.session_id, matchRecord?.court_id),
-        scoreA: teamAScore,
-        scoreB: teamBScore,
+        scoreA: resolved.savedA,
+        scoreB: resolved.savedB,
         winner: winningTeam,
         teamA: teams.teamA,
         teamB: teams.teamB,
