@@ -3,4 +3,4 @@
  * running scores. Off until the feature is checked in the app, then set to true.
  * Same pattern as SELF_BREAKS_ENABLED in queueLimits.ts.
  */
-export const FINISH_EARLY_ENABLED = false;
+export const FINISH_EARLY_ENABLED = true;
