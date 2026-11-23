@@ -1,4 +1,6 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
+
+vi.mock("@/features/matches/utils/featureFlags", () => ({ FINISH_EARLY_ENABLED: true }));
 import { gamesPlayedBefore, planResultCorrection } from "@/features/matches/utils/resultCorrection";
 import { calculateRatingChanges, type RatedPlayer } from "@/features/rankings/utils/ratingEngine";
 import type { ScoringRule } from "@/features/matches/utils/scoring";

@@ -1,5 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
+vi.mock("@/features/matches/utils/featureFlags", () => ({ FINISH_EARLY_ENABLED: true }));
+
 const callNextUp = vi.fn();
 const afterLineChange = vi.fn();
 const rpc = vi.fn();
@@ -55,7 +57,12 @@ describe("finalizeMatch", () => {
     const { finalizeMatch } = await import("@/features/matches/api/matchActions");
     const res = await finalizeMatch("00000000-0000-4000-8000-000000000001", 16, 14);
     expect(res).toMatchObject({ success: true });
-    expect(rpc.mock.calls[0][1]).toMatchObject({ p_team_a_score: 16, p_team_b_score: 14, p_winning_team: "team_a" });
+    expect(rpc.mock.calls[0][1]).toMatchObject({
+      p_team_a_score: 16,
+      p_team_b_score: 14,
+      p_winning_team: "team_a",
+      p_finish_reason: "normal",
+    });
   });
 
   it("normal finish still rejects an unfinished score", async () => {
@@ -69,7 +76,12 @@ describe("finalizeMatch", () => {
     const { finalizeMatch } = await import("@/features/matches/api/matchActions");
     const res = await finalizeMatch("00000000-0000-4000-8000-000000000001", 7, 6, { finishEarly: true });
     expect(res).toMatchObject({ success: true });
-    expect(rpc.mock.calls[0][1]).toMatchObject({ p_team_a_score: 7, p_team_b_score: 6, p_winning_team: "team_a" });
+    expect(rpc.mock.calls[0][1]).toMatchObject({
+      p_team_a_score: 7,
+      p_team_b_score: 6,
+      p_winning_team: "team_a",
+      p_finish_reason: "admin_early",
+    });
   });
 
   it("early finish ignores a winner that disagrees with the score", async () => {

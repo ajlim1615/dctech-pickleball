@@ -24,6 +24,7 @@ import { Modal } from "@/components/ui/modal";
 import { CourtStatusIndicator } from "@/components/layout/CourtStatusIndicator";
 import { finalizeMatch, updateMatchScore, createMatch } from "@/features/matches/api/matchActions";
 import { FinishGameDialog } from "./FinishGameDialog";
+import { FINISH_EARLY_ENABLED } from "@/features/matches/utils/featureFlags";
 import { ScoreInput } from "./ScoreInput";
 import { callNextUp } from "@/features/queue/api/queueActions";
 import {
@@ -914,7 +915,7 @@ export function StaffCourtMonitor({
               Side Out / Rotate Server
             </Button>
 
-            {!isRanked && (
+            {FINISH_EARLY_ENABLED && !isRanked && (
               <Button
                 type="button"
                 variant="outline"

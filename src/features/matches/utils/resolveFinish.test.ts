@@ -1,5 +1,8 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { resolveFinish, TYPED_SCORE_MAX, type ScoringRule } from "./scoring";
+
+// These tests cover the finish logic itself; the rollout switch has its own test file.
+vi.mock("./featureFlags", () => ({ FINISH_EARLY_ENABLED: true }));
 
 const winBy2_11: ScoringRule = { targetPoints: 11, winByTwo: true, trackScores: true };
 const firstTo11: ScoringRule = { targetPoints: 11, winByTwo: false, trackScores: true };

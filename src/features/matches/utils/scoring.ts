@@ -1,3 +1,5 @@
+import { FINISH_EARLY_ENABLED } from "./featureFlags";
+
 export interface ScoringRule {
   /** Points needed to win (11 standard, 6 speed play). */
   targetPoints: number;
@@ -125,6 +127,10 @@ export function resolveFinish(
       };
     }
     return { ok: true, winner, savedA: scoreA, savedB: scoreB, finishReason: "normal" };
+  }
+
+  if (!FINISH_EARLY_ENABLED) {
+    return { ok: false, error: "Finish game is not turned on." };
   }
 
   if (options.isRanked) {

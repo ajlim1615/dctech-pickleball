@@ -15,6 +15,7 @@ import type { UpNextCard } from "@/features/queue/upNext/types";
 import type { CourtActions } from "@/features/courts/hooks/useCourtActions";
 import { CourtHalf } from "./CourtHalf";
 import { FinishGameDialog } from "./FinishGameDialog";
+import { FINISH_EARLY_ENABLED } from "@/features/matches/utils/featureFlags";
 import { CourtPlayerSheet } from "./CourtPlayerSheet";
 import { ChoosePlayersSheet } from "./ChoosePlayersSheet";
 import { PlayerPickerSheet } from "@/features/queue/components/PlayerPickerSheet";
@@ -307,7 +308,8 @@ export function CourtCard({
     });
   }
 
-  const canFinishEarly = isAdministrator && !isRanked && hasPlayersOnCourt && teamsFull && Boolean(activeMatch);
+  const canFinishEarly =
+    FINISH_EARLY_ENABLED && isAdministrator && !isRanked && hasPlayersOnCourt && teamsFull && Boolean(activeMatch);
 
   const cleanCourtName = court.name.replace(/\s*\(Rented Court\)/i, "");
 
