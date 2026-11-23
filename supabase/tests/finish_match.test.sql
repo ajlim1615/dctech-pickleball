@@ -61,5 +61,10 @@ begin
        'public.record_match_result(uuid,integer,integer,public.winning_team,boolean,jsonb,integer,numeric,numeric)', 'execute')
      then raise exception 'FAIL 7: authenticated can still call record_match_result'; end if;
 
+  -- 8. finish_reason: normal finishes are stored as 'normal'; an unknown reason is refused
+  if (select finish_reason from public.matches where id = m) <> 'normal' then raise exception 'FAIL 8a: finish_reason not normal'; end if;
+  r := public.finish_match(m, 11, 5, 'team_a', false, '[]'::jsonb, 2, 1, 7, 'bogus');
+  if r->>'error' is distinct from 'invalid_finish_reason' then raise exception 'FAIL 8b: %', r; end if;
+
   raise exception 'ALL TESTS PASSED';
 end $$;

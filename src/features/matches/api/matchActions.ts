@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import type { Match, MatchFormat, WinningTeam } from "@/types";
 import { afterLineChange } from "@/features/queue/server/afterLineChange";
-import { describeRule, getWinner, resolveFinish } from "@/features/matches/utils/scoring";
+import { resolveFinish } from "@/features/matches/utils/scoring";
 import { parseSessionMetadata } from "@/lib/utils";
 import {
   calculateRatingChanges,
@@ -157,6 +157,7 @@ export async function finalizeMatch(
     p_team_b_score: resolved.savedB,
     p_winning_team: winningTeam,
     p_ranked: meta.isRanked,
+    p_finish_reason: resolved.finishReason,
     p_rating_changes: ratingChanges.map((c) => ({
       player_id: c.playerId,
       old_rating: c.oldRating,
