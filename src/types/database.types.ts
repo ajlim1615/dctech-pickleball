@@ -415,6 +415,8 @@ export interface Database {
           team_a_score: number;
           team_b_score: number;
           winning_team: WinningTeam | null;
+          /** How the game was finished: a normal point-rule finish, or an admin early finish. */
+          finish_reason: "normal" | "admin_early";
           referee_id: string | null;
           serving_team: MatchTeam | null;
           server_number: number | null;
@@ -672,6 +674,8 @@ export interface Database {
           p_rules_version: number;
           p_min_rating: number;
           p_max_rating: number;
+          /** Defaults to "normal" when omitted. */
+          p_finish_reason?: string;
         };
         Returns: Json;
       };

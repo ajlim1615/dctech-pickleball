@@ -1,9 +1,11 @@
-import { describeRule, getWinner, type ScoringRule } from "@/features/matches/utils/scoring";
+import { resolveFinish, type FinishReason, type ScoringRule, type ScoringTeam } from "@/features/matches/utils/scoring";
 import { correctionDeltas, type RatedPlayer } from "@/features/rankings/utils/ratingEngine";
 
 export interface ResultCorrectionInput {
   rule: ScoringRule;
   isRanked: boolean;
+  /** How the game was finished. Early finishes skip the point rule when corrected. */
+  finishReason?: FinishReason;
   oldScore: { a: number; b: number };
   newScore: { a: number; b: number };
   teamA: RatedPlayer[];
@@ -27,14 +29,17 @@ export interface ResultCorrectionPlan {
  */
 export function planResultCorrection(input: ResultCorrectionInput): ResultCorrectionPlan {
   const { rule, isRanked, oldScore, newScore, teamA, teamB, history } = input;
-  const newWinner = getWinner(newScore.a, newScore.b, rule);
-  if (!newWinner) {
-    return {
-      error: `${newScore.a}-${newScore.b} is not a finished game. This session plays ${describeRule(rule)}.`,
-      ratingUpdates: [],
-      winsMoves: [],
-    };
-  }
+  // Same resolver as the original finish, so a correction follows the rule the game was saved under.
+  const resolved =
+    input.finishReason === "admin_early"
+      ? resolveFinish(newScore.a, newScore.b, rule, {
+          finishEarly: true,
+          isRanked,
+          winner: winLossWinner(newScore, rule),
+        })
+      : resolveFinish(newScore.a, newScore.b, rule, { finishEarly: false, isRanked });
+  if (!resolved.ok) return { error: resolved.error, ratingUpdates: [], winsMoves: [] };
+  const newWinner = resolved.winner;
   const winningTeam = newWinner === "A" ? "team_a" : "team_b";
   if (newScore.a === oldScore.a && newScore.b === oldScore.b) {
     return { unchanged: true, winningTeam, ratingUpdates: [], winsMoves: [] };
@@ -63,6 +68,14 @@ export function planResultCorrection(input: ResultCorrectionInput): ResultCorrec
         ];
 
   return { winningTeam, ratingUpdates, winsMoves };
+}
+
+/** Win/loss sessions save 1–0 or 0–1; the winner is the side with the 1. */
+function winLossWinner(score: { a: number; b: number }, rule: ScoringRule): ScoringTeam | null {
+  if (rule.trackScores !== false) return null;
+  if (score.a === 1 && score.b === 0) return "A";
+  if (score.a === 0 && score.b === 1) return "B";
+  return null;
 }
 
 /**

@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import type { Match, MatchFormat, WinningTeam } from "@/types";
 import { afterLineChange } from "@/features/queue/server/afterLineChange";
-import { resolveFinish } from "@/features/matches/utils/scoring";
+import { resolveFinish, type FinishReason } from "@/features/matches/utils/scoring";
 import { parseSessionMetadata } from "@/lib/utils";
 import {
   calculateRatingChanges,
@@ -190,6 +190,7 @@ export async function finalizeMatch(
         scoreA: resolved.savedA,
         scoreB: resolved.savedB,
         winner: winningTeam,
+        finishReason: resolved.finishReason,
         teamA: teams.teamA,
         teamB: teams.teamB,
       },
@@ -324,7 +325,7 @@ export async function correctMatchResult(matchId: string, scoreA: number, scoreB
   const supabase = await createClient();
   const { data: match } = await supabase
     .from("matches")
-    .select("id, session_id, court_id, status, team_a_score, team_b_score, sessions:session_id (description)")
+    .select("id, session_id, court_id, status, team_a_score, team_b_score, finish_reason, sessions:session_id (description)")
     .eq("id", matchId)
     .single();
 
@@ -366,6 +367,7 @@ export async function correctMatchResult(matchId: string, scoreA: number, scoreB
   const plan = planResultCorrection({
     rule,
     isRanked: meta.isRanked,
+    finishReason: (match.finish_reason as FinishReason | null) ?? "normal",
     oldScore,
     newScore: { a: scoreA, b: scoreB },
     teamA: asPlayedThen(teamA),

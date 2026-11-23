@@ -13,6 +13,47 @@ const history = stored.map((c) => ({ playerId: c.playerId, oldRating: c.oldRatin
 const base = { rule, isRanked: true, oldScore: { a: 11, b: 9 }, teamA, teamB, history };
 
 describe("planResultCorrection", () => {
+  it("an early-finished game can be corrected to any valid early score (8–6 is not a point-rule finish)", () => {
+    const plan = planResultCorrection({
+      ...base,
+      isRanked: false,
+      finishReason: "admin_early",
+      oldScore: { a: 7, b: 6 },
+      newScore: { a: 8, b: 6 },
+    });
+    expect(plan.error).toBeUndefined();
+    expect(plan.winningTeam).toBe("team_a");
+  });
+
+  it("a normal game at 8–6 is still rejected by the point rule", () => {
+    const plan = planResultCorrection({ ...base, isRanked: false, newScore: { a: 8, b: 6 } });
+    expect(plan.error).toContain("is not a finished game");
+  });
+
+  it("an early correction still follows the typed cap (16 is rejected)", () => {
+    const plan = planResultCorrection({
+      ...base,
+      isRanked: false,
+      finishReason: "admin_early",
+      newScore: { a: 16, b: 5 },
+    });
+    expect(plan.error).toBe("Scores can be at most 15.");
+  });
+
+  it("a win/loss early game corrected to the other team flips the winner", () => {
+    const winLoss: ScoringRule = { targetPoints: 11, winByTwo: true, trackScores: false };
+    const plan = planResultCorrection({
+      ...base,
+      rule: winLoss,
+      isRanked: false,
+      finishReason: "admin_early",
+      oldScore: { a: 1, b: 0 },
+      newScore: { a: 0, b: 1 },
+    });
+    expect(plan.error).toBeUndefined();
+    expect(plan.winningTeam).toBe("team_b");
+  });
+
   it("rejects an unfinished score", () => {
     const plan = planResultCorrection({ ...base, newScore: { a: 11, b: 10 } });
     expect(plan.error).toContain("is not a finished game");
