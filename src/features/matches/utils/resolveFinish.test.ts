@@ -8,8 +8,8 @@ const winBy2_11: ScoringRule = { targetPoints: 11, winByTwo: true, trackScores: 
 const firstTo11: ScoringRule = { targetPoints: 11, winByTwo: false, trackScores: true };
 const winLoss: ScoringRule = { targetPoints: 11, winByTwo: true, trackScores: false };
 
-const early = { finishEarly: true, isRanked: false } as const;
-const normal = { finishEarly: false, isRanked: false } as const;
+const early = { finishEarly: true } as const;
+const normal = { finishEarly: false } as const;
 
 describe("resolveFinish: normal finish (unchanged point rule)", () => {
   it("saves a deuce finish past the target, e.g. 16–14, so typed-score caps never block it", () => {
@@ -74,15 +74,12 @@ describe("resolveFinish: early finish on a points session", () => {
 });
 
 describe("resolveFinish: early finish rules", () => {
-  it("is not available on ranked sessions", () => {
-    expect(resolveFinish(7, 6, winBy2_11, { finishEarly: true, isRanked: true })).toEqual({
-      ok: false,
-      error: "Finish game is not available on ranked sessions.",
-    });
+  it("ranked sessions allow an early finish (rated from the entered scores)", () => {
+    expect(resolveFinish(7, 6, winBy2_11, { finishEarly: true })).toMatchObject({ ok: true, winner: "A" });
   });
 
   it("win/loss session: the chosen team wins and the saved score is the win/loss result", () => {
-    expect(resolveFinish(0, 0, winLoss, { finishEarly: true, isRanked: false, winner: "B" })).toMatchObject({
+    expect(resolveFinish(0, 0, winLoss, { finishEarly: true, winner: "B" })).toMatchObject({
       ok: true,
       winner: "B",
       savedA: 0,

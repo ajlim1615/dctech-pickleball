@@ -1670,7 +1670,6 @@ export function SessionDetailView({
             targetPoints={sessionMeta.targetPoints}
             winByTwo={sessionMeta.winByTwo}
             trackScores={sessionMeta.trackScores}
-            isRanked={sessionMeta.isRanked}
             courtNames={sessionMeta.courtNames}
             gamesPlayed={gamesPlayed}
           />

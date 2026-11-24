@@ -116,7 +116,7 @@ export function resolveFinish(
   scoreA: number,
   scoreB: number,
   rule: ScoringRule,
-  options: { finishEarly: boolean; winner?: ScoringTeam | null; isRanked: boolean }
+  options: { finishEarly: boolean; winner?: ScoringTeam | null }
 ): FinishResult {
   if (!options.finishEarly) {
     const winner = getWinner(scoreA, scoreB, rule);
@@ -131,10 +131,6 @@ export function resolveFinish(
 
   if (!FINISH_EARLY_ENABLED) {
     return { ok: false, error: "Finish game is not turned on." };
-  }
-
-  if (options.isRanked) {
-    return { ok: false, error: "Finish game is not available on ranked sessions." };
   }
 
   if (rule.trackScores === false) {

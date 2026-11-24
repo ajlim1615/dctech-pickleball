@@ -62,7 +62,7 @@ export function FinishGameDialog({
   } else if (a === null || b === null) {
     error = `Scores must be whole numbers from 0 to ${TYPED_SCORE_MAX}.`;
   } else {
-    const result = resolveFinish(a, b, rule, { finishEarly: true, isRanked: false });
+    const result = resolveFinish(a, b, rule, { finishEarly: true });
     if (result.ok) {
       previewWinner = result.winner;
       canConfirm = true;

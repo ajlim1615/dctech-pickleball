@@ -90,14 +90,6 @@ describe("finalizeMatch", () => {
     expect(rpc.mock.calls[0][1]).toMatchObject({ p_winning_team: "team_b", p_team_a_score: 3, p_team_b_score: 9 });
   });
 
-  it("early finish is rejected on ranked sessions and nothing is saved", async () => {
-    sessionDescription = "[ranked:true]";
-    const { finalizeMatch } = await import("@/features/matches/api/matchActions");
-    const res = await finalizeMatch("00000000-0000-4000-8000-000000000001", 7, 6, { finishEarly: true });
-    expect(res).toEqual({ error: "Finish game is not available on ranked sessions." });
-    expect(rpc).not.toHaveBeenCalled();
-  });
-
   it("early finish rejects a tie and a 1–0 in a points session", async () => {
     const { finalizeMatch } = await import("@/features/matches/api/matchActions");
     expect(await finalizeMatch("00000000-0000-4000-8000-000000000001", 6, 6, { finishEarly: true })).toEqual({

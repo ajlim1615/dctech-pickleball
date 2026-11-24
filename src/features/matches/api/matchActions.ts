@@ -130,7 +130,6 @@ export async function finalizeMatch(
   const resolved = resolveFinish(teamAScore, teamBScore, rule, {
     finishEarly,
     winner: options?.winner ?? null,
-    isRanked: meta.isRanked,
   });
   if (!resolved.ok) return { error: resolved.error };
   const winningTeam: WinningTeam = resolved.winner === "A" ? "team_a" : "team_b";

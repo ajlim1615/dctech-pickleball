@@ -44,7 +44,6 @@ export default async function CourtMonitorPage({
       targetPoints={meta.targetPoints}
       winByTwo={meta.winByTwo}
       trackScores={meta.trackScores}
-      isRanked={meta.isRanked}
     />
   );
 }

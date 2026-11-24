@@ -82,8 +82,6 @@ export interface CourtCardProps {
   actions?: CourtActions;
   /** Completed games played per player in this session. */
   gamesPlayed?: Record<string, number>;
-  /** Ranked sessions don't allow Finish game (rating changes need a real result). */
-  isRanked?: boolean;
 }
 
 export function CourtCard({
@@ -106,7 +104,6 @@ export function CourtCard({
   freeCourtIds,
   actions,
   gamesPlayed,
-  isRanked = false,
 }: CourtCardProps) {
   const [isPending, startTransition] = useTransition();
   const savingResult = useRef(false);
@@ -309,7 +306,7 @@ export function CourtCard({
   }
 
   const canFinishEarly =
-    FINISH_EARLY_ENABLED && isAdministrator && !isRanked && hasPlayersOnCourt && teamsFull && Boolean(activeMatch);
+    FINISH_EARLY_ENABLED && isAdministrator && hasPlayersOnCourt && teamsFull && Boolean(activeMatch);
 
   const cleanCourtName = court.name.replace(/\s*\(Rented Court\)/i, "");
 

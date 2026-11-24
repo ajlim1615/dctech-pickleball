@@ -47,8 +47,6 @@ interface StaffCourtMonitorProps {
   winByTwo?: boolean;
   /** false: win/loss-only session, the umpire just picks the winning team. */
   trackScores?: boolean;
-  /** Ranked sessions don't allow Finish game. */
-  isRanked?: boolean;
 }
 
 export function StaffCourtMonitor({
@@ -60,7 +58,6 @@ export function StaffCourtMonitor({
   targetPoints = 11,
   winByTwo,
   trackScores = true,
-  isRanked = false,
 }: StaffCourtMonitorProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -915,7 +912,7 @@ export function StaffCourtMonitor({
               Side Out / Rotate Server
             </Button>
 
-            {FINISH_EARLY_ENABLED && !isRanked && (
+            {FINISH_EARLY_ENABLED && (
               <Button
                 type="button"
                 variant="outline"

@@ -34,10 +34,9 @@ export function planResultCorrection(input: ResultCorrectionInput): ResultCorrec
     input.finishReason === "admin_early"
       ? resolveFinish(newScore.a, newScore.b, rule, {
           finishEarly: true,
-          isRanked,
           winner: winLossWinner(newScore, rule),
         })
-      : resolveFinish(newScore.a, newScore.b, rule, { finishEarly: false, isRanked });
+      : resolveFinish(newScore.a, newScore.b, rule, { finishEarly: false });
   if (!resolved.ok) return { error: resolved.error, ratingUpdates: [], winsMoves: [] };
   const newWinner = resolved.winner;
   const winningTeam = newWinner === "A" ? "team_a" : "team_b";
