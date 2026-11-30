@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { MessageCircle, Send, Trash2, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useClientUserProfile } from "@/hooks/useClientUserProfile";
-import { formatPHTTime } from "@/lib/timezone";
+import { formatPHTFull, formatPHTTime } from "@/lib/timezone";
 import {
   canUnsendMessage,
   CHAT_COOLDOWN_MS,
@@ -14,7 +14,9 @@ import {
   countUnreadChatMessages,
   DEFAULT_CHAT_ROOM,
   findFirstUnreadMessageId,
+  formatChatDateDivider,
   friendlyChatError,
+  getChatDayKey,
   isSuperAdminChatEmail,
   MAX_CHAT_LENGTH,
   mergeChatMessages,
@@ -395,7 +397,7 @@ export function FloatingChatbox() {
                 <p className="text-[11px]">Say hi to start the conversation!</p>
               </div>
             ) : (
-              messages.map((m) => {
+              messages.map((m, idx) => {
                 const isMine = m.sender_id === userProfile.id;
                 const canPlayerUnsend = canUnsendMessage(m, userProfile.id, nowMs);
                 const actionMode: "delete" | "unsend" | null = isSuperAdmin
@@ -405,9 +407,29 @@ export function FloatingChatbox() {
                     : null;
                 const isConfirming = confirmAction?.id === m.id;
                 const isFirstUnread = firstUnreadMessageId === m.id;
+                const dayKey = getChatDayKey(m.created_at);
+                const prevDayKey = idx > 0 ? getChatDayKey(messages[idx - 1].created_at) : "";
+                const showDateDivider = Boolean(dayKey) && dayKey !== prevDayKey;
+                const dateDividerLabel = showDateDivider
+                  ? formatChatDateDivider(m.created_at, nowMs)
+                  : "";
 
                 return (
                   <div key={m.id} className="space-y-2">
+                    {showDateDivider && dateDividerLabel && (
+                      <div
+                        role="separator"
+                        aria-label={dateDividerLabel}
+                        className="flex items-center gap-2 py-1"
+                      >
+                        <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
+                        <span className="rounded-full bg-slate-100 dark:bg-slate-800/80 px-2.5 py-0.5 text-[10px] font-mono font-semibold text-slate-600 dark:text-slate-300">
+                          {dateDividerLabel}
+                        </span>
+                        <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
+                      </div>
+                    )}
+
                     {isFirstUnread && (
                       <div
                         ref={unreadDividerRef}
@@ -432,9 +454,13 @@ export function FloatingChatbox() {
                         <span className="text-[10px] font-bold text-slate-700 dark:text-slate-300">
                           {isMine ? "You" : m.sender_name}
                         </span>
-                        <span className="text-[9px] font-mono text-slate-500 dark:text-slate-400">
+                        <time
+                          dateTime={m.created_at}
+                          title={formatPHTFull(m.created_at)}
+                          className="text-[9px] font-mono text-slate-500 dark:text-slate-400"
+                        >
                           {formatPHTTime(m.created_at)}
-                        </span>
+                        </time>
                         {actionMode && !isConfirming && (
                           <button
                             type="button"

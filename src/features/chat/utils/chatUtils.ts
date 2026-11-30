@@ -1,4 +1,5 @@
 import type { ClubMessage } from "@/types";
+import { formatPHTDate, getPHTTodayString } from "@/lib/timezone";
 
 export const MAX_CHAT_LENGTH = 280;
 export const CHAT_HISTORY_LIMIT = 40;
@@ -163,4 +164,36 @@ export function friendlyChatError(rawError: string | null | undefined): string {
     return "This message was already unsent.";
   }
   return "Could not update message right now. Please try again.";
+}
+
+const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+
+/** Returns the Asia/Manila YYYY-MM-DD date key for a message timestamp, or "" if invalid. */
+export function getChatDayKey(isoTimestamp: string | null | undefined): string {
+  const ms = timestampMs(isoTimestamp);
+  if (Number.isNaN(ms)) return "";
+  return getPHTTodayString(new Date(ms));
+}
+
+/**
+ * Formats a chat date divider label in Asia/Manila time:
+ * "Today", "Yesterday", "Mon, Nov 23" (same year), or "Thu, Dec 25, 2025" (other years).
+ */
+export function formatChatDateDivider(
+  isoTimestamp: string | null | undefined,
+  nowMs: number = Date.now(),
+): string {
+  const dayKey = getChatDayKey(isoTimestamp);
+  if (!dayKey) return "";
+
+  const todayKey = getPHTTodayString(new Date(nowMs));
+  if (dayKey === todayKey) return "Today";
+
+  const yesterdayKey = getPHTTodayString(new Date(nowMs - ONE_DAY_MS));
+  if (dayKey === yesterdayKey) return "Yesterday";
+
+  const sameYear = dayKey.slice(0, 4) === todayKey.slice(0, 4);
+  return sameYear
+    ? formatPHTDate(isoTimestamp)
+    : formatPHTDate(isoTimestamp, { year: "numeric" });
 }

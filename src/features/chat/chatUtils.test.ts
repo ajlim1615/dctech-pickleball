@@ -5,7 +5,9 @@ import {
   countActiveChatMessages,
   countUnreadChatMessages,
   findFirstUnreadMessageId,
+  formatChatDateDivider,
   friendlyChatError,
+  getChatDayKey,
   isSuperAdminChatEmail,
   MAX_CHAT_LENGTH,
   mergeChatMessages,
@@ -163,5 +165,24 @@ describe("chatUtils", () => {
     expect(friendlyChatError("ERROR: unsend_expired")).toBe(
       "Messages can only be unsent within 5 minutes of sending."
     );
+  });
+
+  it("groups chat messages by Asia/Manila calendar day and formats date dividers", () => {
+    // Reference "now": 2026-11-30 20:00 PHT (12:00 UTC)
+    const nowMs = new Date("2026-11-30T20:00:00+08:00").getTime();
+
+    // 2026-11-29 16:30 UTC is 2026-11-30 00:30 PHT -> Today
+    expect(getChatDayKey("2026-11-29T16:30:00Z")).toBe("2026-11-30");
+    expect(formatChatDateDivider("2026-11-29T16:30:00Z", nowMs)).toBe("Today");
+
+    // 2026-11-29 15:30 UTC is 2026-11-29 23:30 PHT -> Yesterday
+    expect(getChatDayKey("2026-11-29T15:30:00Z")).toBe("2026-11-29");
+    expect(formatChatDateDivider("2026-11-29T15:30:00Z", nowMs)).toBe("Yesterday");
+
+    // Earlier in same year -> "Mon, Nov 23"
+    expect(formatChatDateDivider("2026-11-23T10:00:00+08:00", nowMs)).toBe("Mon, Nov 23");
+
+    // Previous year -> includes year
+    expect(formatChatDateDivider("2025-12-25T10:00:00+08:00", nowMs)).toContain("2025");
   });
 });
