@@ -85,9 +85,9 @@ export default async function HomePage() {
 
   const heroDescription = cleanSessionDescription(heroSession?.description);
 
-  // Top 5 players for both All-Time and current month
-  const topPlayers = (leaderboard || []).filter((p) => p.qualified).slice(0, 5);
-  const monthlyTopPlayers = (monthlyRes.rankings || []).filter((p) => p.qualified).slice(0, 5);
+  // Top 10 players for both All-Time and current month (scrollable in TopPlayersWidget)
+  const topPlayers = (leaderboard || []).filter((p) => p.qualified).slice(0, 10);
+  const monthlyTopPlayers = (monthlyRes.rankings || []).filter((p) => p.qualified).slice(0, 10);
 
   return (
     <div className="mx-auto max-w-7xl px-3.5 sm:px-6 lg:px-8 py-5 sm:py-8 space-y-8 pb-24 sm:pb-12">

@@ -96,8 +96,8 @@ export function TopPlayersWidget({
         </div>
       </div>
 
-      {/* Top 5 Player List */}
-      <div className="space-y-2 flex-1">
+      {/* Scrollable Top 10 Player List */}
+      <div className="space-y-2 flex-1 max-h-[430px] overflow-y-auto pr-1">
         {players.length === 0 && (
           <p className="text-xs text-slate-600 dark:text-slate-400 font-mono py-8 text-center">
             {isMonthly
