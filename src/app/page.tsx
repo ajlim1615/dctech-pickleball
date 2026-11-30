@@ -358,9 +358,9 @@ export default async function HomePage() {
         /* STANDBY CLUB LOUNGE (When No Session Is Active) */
         <div className="space-y-8">
           {/* Top 3 Player Leaderboard Spotlight + Upcoming Sessions Split */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 lg:items-start gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* Left 2 Cols: Upcoming Scheduled Open-Play Sessions */}
-            <div className="lg:col-span-2 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/80 p-6 space-y-5 shadow-sm backdrop-blur-md">
+            <div className="lg:col-span-2 lg:min-h-[420px] rounded-3xl border border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/80 p-6 space-y-5 shadow-sm backdrop-blur-md">
               <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
                 <div className="flex items-center gap-2.5">
                   <div className="h-8 w-8 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-500/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
@@ -498,16 +498,18 @@ export default async function HomePage() {
               )}
             </div>
 
-            {/* Right Col: Top Leaderboard Preview (Top 5 with All-Time / Monthly toggle) */}
-            <TopPlayersWidget
-              allTimeTop={topPlayers}
-              monthlyTop={monthlyTopPlayers}
-              totalAllTime={leaderboard.length}
-              totalMonthly={monthlyRes.rankings.length}
-              monthKey={currentMonth}
-              monthLabel={formatMonthLabel(currentMonth)}
-              currentUserId={authData?.user?.id ?? null}
-            />
+            {/* Right Col: Top Leaderboard Preview (anchored to left column height on lg:) */}
+            <div className="lg:relative">
+              <TopPlayersWidget
+                allTimeTop={topPlayers}
+                monthlyTop={monthlyTopPlayers}
+                totalAllTime={leaderboard.length}
+                totalMonthly={monthlyRes.rankings.length}
+                monthKey={currentMonth}
+                monthLabel={formatMonthLabel(currentMonth)}
+                currentUserId={authData?.user?.id ?? null}
+              />
+            </div>
           </div>
 
           {/* Bottom Arena Facility Status Strip */}

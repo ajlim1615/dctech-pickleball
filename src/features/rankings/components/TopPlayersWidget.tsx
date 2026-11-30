@@ -36,7 +36,7 @@ export function TopPlayersWidget({
   const rankingsHref = isMonthly ? `/rankings?view=monthly&month=${encodeURIComponent(monthKey)}` : "/rankings";
 
   return (
-    <div className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/80 p-6 space-y-4 shadow-sm backdrop-blur-md flex flex-col justify-between">
+    <div className="lg:absolute lg:inset-0 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/80 p-6 space-y-4 shadow-sm backdrop-blur-md flex flex-col">
       <div className="space-y-3 border-b border-slate-100 dark:border-slate-800 pb-3">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
@@ -97,7 +97,7 @@ export function TopPlayersWidget({
       </div>
 
       {/* Scrollable Top 10 Player List */}
-      <div className="space-y-2 flex-1 max-h-[390px] overflow-y-auto pr-1">
+      <div className="space-y-2 flex-1 min-h-0 max-h-[420px] lg:max-h-none overflow-y-auto pr-1">
         {players.length === 0 && (
           <p className="text-xs text-slate-600 dark:text-slate-400 font-mono py-8 text-center">
             {isMonthly
