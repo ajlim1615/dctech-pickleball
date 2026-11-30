@@ -29,7 +29,9 @@ import { CourtsBadge, RankedBadge } from "@/features/sessions/components/RankedB
 import { pastGamesFromMatches, type MatchRowForHistory } from "@/features/queue/api/matchmakingData";
 import { getCurrentUser } from "@/features/auth/api/authActions";
 import { RATING_RULES } from "@/features/rankings/ratingConfig";
-import { getLeaderboard } from "@/features/rankings/api/rankingActions";
+import { getLeaderboard, getMonthlyLeaderboard } from "@/features/rankings/api/rankingActions";
+import { TopPlayersWidget } from "@/features/rankings/components/TopPlayersWidget";
+import { currentPhtMonthKey, formatMonthLabel } from "@/features/rankings/utils/months";
 import { getAllEmployees } from "@/features/admin/api/adminActions";
 import { getQueueForSession } from "@/features/queue/api/queueActions";
 import { getVenues } from "@/features/venues/api/venueActions";
@@ -39,11 +41,13 @@ import { DEFAULT_COURT_COUNT } from "@/lib/constants";
 import { formatPHTDate, formatPHTTime } from "@/lib/timezone";
 
 export default async function HomePage() {
-  const [courts, sessions, authData, leaderboard, venues] = await Promise.all([
+  const currentMonth = currentPhtMonthKey();
+  const [courts, sessions, authData, leaderboard, monthlyRes, venues] = await Promise.all([
     getCourts(),
     getSessions(),
     getCurrentUser(),
     getLeaderboard(),
+    getMonthlyLeaderboard(currentMonth),
     getVenues(),
   ]);
 
@@ -81,8 +85,9 @@ export default async function HomePage() {
 
   const heroDescription = cleanSessionDescription(heroSession?.description);
 
-  // Top 3 players from leaderboard
-  const topPlayers = (leaderboard || []).filter((p) => p.qualified).slice(0, 3);
+  // Top 5 players for both All-Time and current month
+  const topPlayers = (leaderboard || []).filter((p) => p.qualified).slice(0, 5);
+  const monthlyTopPlayers = (monthlyRes.rankings || []).filter((p) => p.qualified).slice(0, 5);
 
   return (
     <div className="mx-auto max-w-7xl px-3.5 sm:px-6 lg:px-8 py-5 sm:py-8 space-y-8 pb-24 sm:pb-12">
@@ -491,134 +496,16 @@ export default async function HomePage() {
               )}
             </div>
 
-            {/* Right Col: Top Leaderboard Podium Preview */}
-            <div className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/80 p-6 space-y-4 shadow-sm backdrop-blur-md flex flex-col justify-between">
-              <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
-                <div className="flex items-center gap-2">
-                  <div className="h-8 w-8 rounded-xl bg-amber-50 dark:bg-amber-950/60 border border-amber-500/30 flex items-center justify-center text-amber-600 dark:text-amber-400">
-                    <Trophy className="h-4 w-4" />
-                  </div>
-                  <div>
-                    <h3 className="text-base font-extrabold text-slate-900 dark:text-slate-100">
-                      Top Players
-                    </h3>
-                    <p className="text-xs text-slate-500 font-mono">Highest ratings right now</p>
-                  </div>
-                </div>
-
-                <Link
-                  href="/rankings"
-                  className="text-xs font-mono font-bold text-amber-600 dark:text-amber-400 hover:underline"
-                >
-                  All →
-                </Link>
-              </div>
-
-              {/* Top 3 Player List */}
-              <div className="space-y-2.5 flex-1">
-                {topPlayers.length === 0 && (
-                  <p className="text-xs text-slate-600 dark:text-slate-400 font-mono py-6 text-center">
-                    {`No one is ranked yet. Players need ${RATING_RULES.qualifyGames} ranked games.`}
-                  </p>
-                )}
-                {topPlayers.map((player) => {
-                  const name = player.full_name || player.display_name || "Player";
-                  const initials = name
-                    .split(/\s+/)
-                    .slice(0, 2)
-                    .map((part) => part[0]?.toUpperCase() ?? "")
-                    .join("");
-                  const isFirst = player.rank === 1;
-                  const isSecond = player.rank === 2;
-                  const cardTone = isFirst
-                    ? "border-amber-400/45 dark:border-amber-500/35 bg-gradient-to-r from-amber-50/90 via-white to-white dark:from-amber-950/30 dark:via-slate-950/75 dark:to-slate-950/60"
-                    : isSecond
-                    ? "border-slate-300/80 dark:border-slate-700/80 bg-slate-50/90 dark:bg-slate-950/70"
-                    : "border-orange-300/50 dark:border-orange-900/50 bg-orange-50/40 dark:bg-slate-950/60";
-                  const rankPillTone = isFirst
-                    ? "bg-amber-400 text-slate-950 ring-2 ring-white dark:ring-slate-900"
-                    : isSecond
-                    ? "bg-slate-300 text-slate-900 dark:bg-slate-600 dark:text-white ring-2 ring-white dark:ring-slate-900"
-                    : "bg-amber-700 text-amber-50 ring-2 ring-white dark:ring-slate-900";
-                  const avatarRingTone = isFirst
-                    ? "ring-2 ring-amber-400/80"
-                    : isSecond
-                    ? "ring-2 ring-slate-300 dark:ring-slate-600"
-                    : "ring-2 ring-amber-700/60";
-
-                  return (
-                    <Link
-                      key={player.id}
-                      href="/rankings"
-                      title={player.tied ? `Tied for #${player.rank} — View full rankings` : `Rank #${player.rank} — View full rankings`}
-                      className={`group flex items-center justify-between gap-3 p-3 rounded-2xl border shadow-2xs transition-all hover:-translate-y-0.5 hover:shadow-sm ${cardTone}`}
-                    >
-                      <div className="flex items-center gap-3 min-w-0 flex-1">
-                        {/* Avatar + Rank Badge */}
-                        <div className="relative shrink-0">
-                          <div
-                            className={`h-10 w-10 rounded-full overflow-hidden bg-slate-100 dark:bg-slate-800 flex items-center justify-center font-mono font-extrabold text-xs text-slate-700 dark:text-slate-200 ${avatarRingTone}`}
-                          >
-                            {player.avatar_url ? (
-                              // eslint-disable-next-line @next/next/no-img-element
-                              <img
-                                src={player.avatar_url}
-                                alt=""
-                                width={40}
-                                height={40}
-                                loading="lazy"
-                                decoding="async"
-                                className="h-full w-full object-cover"
-                              />
-                            ) : (
-                              initials || "P"
-                            )}
-                          </div>
-                          <span
-                            className={`absolute -bottom-1 -right-1 h-5 min-w-5 px-1 rounded-full flex items-center justify-center font-mono font-black text-[10px] shadow-xs ${rankPillTone}`}
-                          >
-                            {player.tied ? "T" : "#"}{player.rank}
-                          </span>
-                        </div>
-
-                        {/* Name + Record + Win-Rate Micro-Bar */}
-                        <div className="min-w-0 flex-1 space-y-1">
-                          <div className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 truncate group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
-                            {name}
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <span className="text-[11px] text-slate-600 dark:text-slate-400 font-mono tabular-nums whitespace-nowrap">
-                              {player.games_won}W-{player.games_lost}L · {player.win_rate}%
-                            </span>
-                            <div className="hidden sm:block h-1.5 flex-1 max-w-16 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
-                              <div
-                                className={`h-full rounded-full ${
-                                  isFirst ? "bg-amber-400" : "bg-emerald-500"
-                                }`}
-                                style={{ width: `${Math.max(8, Math.min(100, player.win_rate))}%` }}
-                              />
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-
-                      <Badge
-                        variant={isFirst ? "volt" : "secondary"}
-                        className="font-mono text-xs font-extrabold tabular-nums px-2.5 py-1 shrink-0"
-                      >
-                        ★ {formatRating(player.skill_rating)}
-                      </Badge>
-                    </Link>
-                  );
-                })}
-              </div>
-
-              <Link href="/rankings" className="w-full pt-2">
-                <Button variant="outline" size="sm" className="w-full font-mono text-xs font-bold h-9">
-                  View Full Ranking Ladder ({leaderboard.length} Players) →
-                </Button>
-              </Link>
-            </div>
+            {/* Right Col: Top Leaderboard Preview (Top 5 with All-Time / Monthly toggle) */}
+            <TopPlayersWidget
+              allTimeTop={topPlayers}
+              monthlyTop={monthlyTopPlayers}
+              totalAllTime={leaderboard.length}
+              totalMonthly={monthlyRes.rankings.length}
+              monthKey={currentMonth}
+              monthLabel={formatMonthLabel(currentMonth)}
+              currentUserId={authData?.user?.id ?? null}
+            />
           </div>
 
           {/* Bottom Arena Facility Status Strip */}
