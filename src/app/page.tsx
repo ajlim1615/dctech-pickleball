@@ -358,7 +358,7 @@ export default async function HomePage() {
         /* STANDBY CLUB LOUNGE (When No Session Is Active) */
         <div className="space-y-8">
           {/* Top 3 Player Leaderboard Spotlight + Upcoming Sessions Split */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-3 lg:items-start gap-6">
             {/* Left 2 Cols: Upcoming Scheduled Open-Play Sessions */}
             <div className="lg:col-span-2 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/80 p-6 space-y-5 shadow-sm backdrop-blur-md">
               <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
