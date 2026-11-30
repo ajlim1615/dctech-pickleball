@@ -1,11 +1,41 @@
-import { getLeaderboard } from "@/features/rankings/api/rankingActions";
+import {
+  getAvailableRankingMonths,
+  getLeaderboard,
+  getMonthlyLeaderboard,
+  type LeaderboardMode,
+} from "@/features/rankings/api/rankingActions";
+import { currentPhtMonthKey, resolveMonthKey } from "@/features/rankings/utils/months";
 import { getCurrentUser } from "@/features/auth/api/authActions";
 import { LeaderboardTable } from "@/features/rankings/components/LeaderboardTable";
 import { isRootSystemAdmin } from "@/lib/security/authGuard";
 
-export default async function RankingsPage() {
-  const [leaderboard, authData] = await Promise.all([getLeaderboard(), getCurrentUser()]);
+interface RankingsPageProps {
+  searchParams: Promise<{ view?: string; month?: string }>;
+}
+
+export default async function RankingsPage({ searchParams }: RankingsPageProps) {
+  const params = await searchParams;
+  const initialView: LeaderboardMode = params.view === "monthly" ? "monthly" : "all_time";
+  const initialMonth = resolveMonthKey(params.month, currentPhtMonthKey());
+
+  const [availableMonths, initialRankings, authData] = await Promise.all([
+    getAvailableRankingMonths(),
+    initialView === "monthly"
+      ? getMonthlyLeaderboard(initialMonth).then((r) => r.rankings)
+      : getLeaderboard(),
+    getCurrentUser(),
+  ]);
+
   // Only the System Admin can remove a player's photo.
   const canRemovePhotos = isRootSystemAdmin(authData?.user?.email);
-  return <LeaderboardTable initialRankings={leaderboard} canRemovePhotos={canRemovePhotos} />;
+
+  return (
+    <LeaderboardTable
+      initialRankings={initialRankings}
+      initialView={initialView}
+      initialMonth={initialMonth}
+      availableMonths={availableMonths}
+      canRemovePhotos={canRemovePhotos}
+    />
+  );
 }

@@ -2,22 +2,43 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { isGuestProfile } from "@/features/admin/utils/playerDirectory";
-import { buildLeaderboard, type RankedPlayer } from "../utils/leaderboard";
+import { buildLeaderboard, type LeaderboardMode, type RankedPlayer } from "../utils/leaderboard";
+import {
+  buildAvailableMonths,
+  currentPhtMonthKey,
+  monthRangePht,
+  resolveMonthKey,
+} from "../utils/months";
 
-export type { RankedPlayer };
+export type { RankedPlayer, LeaderboardMode };
 
-export async function getLeaderboard(options?: { since?: string }): Promise<RankedPlayer[]> {
+export async function getLeaderboard(options?: {
+  since?: string;
+  until?: string;
+  mode?: LeaderboardMode;
+}): Promise<RankedPlayer[]> {
   const supabase = await createClient();
+  const mode: LeaderboardMode = options?.mode ?? "all_time";
 
   // Totals come from the database: only completed matches in active/completed,
-  // non-[ranked:false] sessions count (see leaderboard_stats).
+  // non-[ranked:false] sessions count (see ranked_completed_matches / leaderboard_stats_range).
+  // All-time lists active employees only; monthly views include any non-guest player who
+  // played in that month so past-month archives stay accurate if someone is later deactivated.
+  let profilesQuery = supabase
+    .from("profiles")
+    .select("id, email, full_name, display_name, avatar_url, skill_rating, role, is_active, employee_no")
+    .neq("email", "admin@dctechmicro.com");
+
+  if (mode === "all_time") {
+    profilesQuery = profilesQuery.eq("is_active", true);
+  }
+
   const [profilesRes, totalsRes] = await Promise.all([
-    supabase
-      .from("profiles")
-      .select("id, email, full_name, display_name, avatar_url, skill_rating, role, is_active, employee_no")
-      .eq("is_active", true)
-      .neq("email", "admin@dctechmicro.com"),
-    supabase.rpc("leaderboard_stats", { p_since: options?.since ?? null }),
+    profilesQuery,
+    supabase.rpc("leaderboard_stats_range", {
+      p_since: options?.since ?? null,
+      p_until: options?.until ?? null,
+    }),
   ]);
 
   if (profilesRes.error || !profilesRes.data) {
@@ -26,10 +47,41 @@ export async function getLeaderboard(options?: { since?: string }): Promise<Rank
   }
   if (totalsRes.error || !totalsRes.data) {
     // Without totals every player would look brand new; fail loudly instead.
-    console.error("getLeaderboard: leaderboard_stats rpc failed", totalsRes.error);
+    console.error("getLeaderboard: leaderboard_stats_range rpc failed", totalsRes.error);
     return [];
   }
 
   const employeesOnly = profilesRes.data.filter((p) => !isGuestProfile(p));
-  return buildLeaderboard(employeesOnly, totalsRes.data);
+  return buildLeaderboard(employeesOnly, totalsRes.data, undefined, mode);
+}
+
+export async function getMonthlyLeaderboard(monthKey?: string): Promise<{
+  month: string;
+  rankings: RankedPlayer[];
+}> {
+  const month = resolveMonthKey(monthKey, currentPhtMonthKey());
+  const range = monthRangePht(month);
+  if (!range) {
+    return { month, rankings: [] };
+  }
+  const rankings = await getLeaderboard({
+    since: range.since,
+    until: range.until,
+    mode: "monthly",
+  });
+  return { month, rankings };
+}
+
+export async function getAvailableRankingMonths(): Promise<string[]> {
+  const supabase = await createClient();
+  const currentMonth = currentPhtMonthKey();
+
+  const { data, error } = await supabase.rpc("leaderboard_months");
+  if (error || !data) {
+    console.error("getAvailableRankingMonths: leaderboard_months rpc failed", error);
+    return [currentMonth];
+  }
+
+  const dbMonths = data.map((row) => row.month).filter((m): m is string => typeof m === "string");
+  return buildAvailableMonths(dbMonths, currentMonth);
 }

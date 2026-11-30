@@ -66,10 +66,11 @@ export async function updateProfile(userId: string, formData: FormData) {
 
 export async function getPlayerMatchHistory(
   userId: string,
-  options: { limit?: number; includePlacements?: boolean } = {}
+  options: { limit?: number; includePlacements?: boolean; since?: string; until?: string } = {}
 ) {
   const limit = options.limit ?? 15;
   const includePlacements = options.includePlacements ?? false;
+  const hasDateRange = Boolean(options.since || options.until);
   const supabase = await createClient();
 
   // 1. Fetch match_players entries for this user
@@ -78,7 +79,7 @@ export async function getPlayerMatchHistory(
     .select("id, match_id, team, created_at")
     .eq("player_id", userId)
     .order("created_at", { ascending: false })
-    .limit(Math.max(30, limit * 2));
+    .limit(hasDateRange ? 1000 : Math.max(30, limit * 2));
 
   if (mpError || !playerEntries || playerEntries.length === 0) {
     if (mpError) console.error("Error fetching match_players:", mpError.message);
@@ -97,11 +98,19 @@ export async function getPlayerMatchHistory(
   if (matchIds.length === 0) return [];
 
   // 2. Fetch matches, courts, all match_players, and sessions in parallel
+  let matchesQuery = supabase
+    .from("matches")
+    .select("id, session_id, court_id, format, status, team_a_score, team_b_score, winning_team, started_at, ended_at, is_verified, created_at")
+    .in("id", matchIds);
+
+  if (hasDateRange) {
+    matchesQuery = matchesQuery.eq("status", "completed");
+    if (options.since) matchesQuery = matchesQuery.gte("ended_at", options.since);
+    if (options.until) matchesQuery = matchesQuery.lt("ended_at", options.until);
+  }
+
   const [matchesRes, courtsRes, allMatchPlayersRes, sessionsRes] = await Promise.all([
-    supabase
-      .from("matches")
-      .select("id, session_id, court_id, format, status, team_a_score, team_b_score, winning_team, started_at, ended_at, is_verified, created_at")
-      .in("id", matchIds),
+    matchesQuery,
     supabase
       .from("courts")
       .select("id, name"),
