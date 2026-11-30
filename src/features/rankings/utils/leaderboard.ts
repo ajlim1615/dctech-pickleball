@@ -1,5 +1,8 @@
 import type { Profile } from "@/types";
 import { RATING_RULES, type RatingRules } from "../ratingConfig";
+import { getLeaderboardModeConfig, type LeaderboardMode } from "./leaderboardModes";
+
+export type { LeaderboardMode };
 
 export interface PlayerTotals {
   player_id: string;
@@ -17,9 +20,9 @@ export type LeaderboardProfile = Pick<
 
 export interface RankedPlayer extends LeaderboardProfile {
   /**
-   * For qualified players, a shared ("competition") rank: players level on rating, win
-   * rate and wins share a number, and the next one skips (1, 2, 2, 4). Null for players
-   * still earning their first ranked games.
+   * For qualified players, a shared ("competition") rank: players level on the mode's
+   * standing criteria share a number, and the next one skips (1, 2, 2, 4). Null for
+   * players who have not yet met the qualification threshold.
    */
   rank: number | null;
   /** Shares their rank with at least one other player. */
@@ -27,6 +30,7 @@ export interface RankedPlayer extends LeaderboardProfile {
   games_played: number;
   games_won: number;
   games_lost: number;
+  point_diff: number;
   win_rate: number;
   qualified: boolean;
   gamesToQualify: number;
@@ -34,39 +38,41 @@ export interface RankedPlayer extends LeaderboardProfile {
 
 const nameOf = (p: LeaderboardProfile) => (p.full_name || p.display_name || "").toLowerCase();
 
-const winRatio = (p: { games_won: number; games_played: number }) =>
-  p.games_played > 0 ? p.games_won / p.games_played : 0;
-
 export function buildLeaderboard(
   profiles: LeaderboardProfile[],
   totals: PlayerTotals[],
   rules: RatingRules = RATING_RULES,
+  mode: LeaderboardMode = "all_time",
 ): RankedPlayer[] {
+  const config = getLeaderboardModeConfig(mode);
+  const minGames = config.qualifyGames(rules);
   const byPlayer = new Map(totals.map((t) => [t.player_id, t]));
 
-  const players = profiles.map((profile) => {
-    const t = byPlayer.get(profile.id);
-    const games = Number(t?.games ?? 0);
-    const wins = Number(t?.wins ?? 0);
-    const losses = Number(t?.losses ?? 0);
-    const qualified = games >= rules.qualifyGames;
-    return {
-      ...profile,
-      skill_rating: Number(profile.skill_rating ?? rules.start),
-      games_played: games,
-      games_won: wins,
-      games_lost: losses,
-      win_rate: games > 0 ? Math.round((wins / games) * 100) : 0,
-      qualified,
-      gamesToQualify: Math.max(0, rules.qualifyGames - games),
-      rank: null as number | null,
-      tied: false,
-    };
-  });
+  const players: RankedPlayer[] = profiles
+    .map((profile) => {
+      const t = byPlayer.get(profile.id);
+      const games = Number(t?.games ?? 0);
+      const wins = Number(t?.wins ?? 0);
+      const losses = Number(t?.losses ?? 0);
+      const pointDiff = Number(t?.points_for ?? 0) - Number(t?.points_against ?? 0);
+      const qualified = games >= minGames;
+      return {
+        ...profile,
+        skill_rating: Number(profile.skill_rating ?? rules.start),
+        games_played: games,
+        games_won: wins,
+        games_lost: losses,
+        point_diff: pointDiff,
+        win_rate: games > 0 ? Math.round((wins / games) * 100) : 0,
+        qualified,
+        gamesToQualify: Math.max(0, minGames - games),
+        rank: null,
+        tied: false,
+      };
+    })
+    .filter((p) => config.includeZeroGames || p.games_played > 0);
 
-  // Rating, win rate and wins decide the order; name only orders players who are tied.
-  const standing = (a: (typeof players)[number], b: (typeof players)[number]) =>
-    b.skill_rating - a.skill_rating || winRatio(b) - winRatio(a) || b.games_won - a.games_won;
+  const standing = config.compareStanding;
 
   const sorted = players
     .filter((p) => p.qualified)

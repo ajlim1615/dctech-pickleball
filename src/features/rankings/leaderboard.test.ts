@@ -1,17 +1,19 @@
 import { describe, it, expect } from "vitest";
 import { buildLeaderboard, type PlayerTotals } from "@/features/rankings/utils/leaderboard";
+import { formatPointDiff } from "@/features/rankings/utils/leaderboardModes";
+import { RATING_RULES } from "@/features/rankings/ratingConfig";
 import type { Profile } from "@/types";
 
 const prof = (id: string, name: string, rating: number): Profile =>
   ({ id, full_name: name, display_name: name, skill_rating: rating }) as unknown as Profile;
 
-const tot = (id: string, games: number, wins: number): PlayerTotals => ({
+const tot = (id: string, games: number, wins: number, pointsFor = 0, pointsAgainst = 0): PlayerTotals => ({
   player_id: id,
   games,
   wins,
   losses: games - wins,
-  points_for: 0,
-  points_against: 0,
+  points_for: pointsFor,
+  points_against: pointsAgainst,
 });
 
 describe("buildLeaderboard", () => {
@@ -90,5 +92,88 @@ describe("buildLeaderboard", () => {
     );
     expect(res.map((p) => p.id)).toEqual(["r", "n3", "n2", "n1"]);
     expect(res.map((p) => p.rank)).toEqual([1, null, null, null]);
+  });
+});
+
+describe("buildLeaderboard (monthly)", () => {
+  it("ranks by win rate, ignoring higher all-time skill rating", () => {
+    const res = buildLeaderboard(
+      [prof("high", "High", 3.8), prof("low", "Low", 2.2)],
+      [tot("high", 5, 3, 50, 45), tot("low", 5, 4, 52, 40)],
+      RATING_RULES,
+      "monthly",
+    );
+    expect(res.map((p) => p.id)).toEqual(["low", "high"]);
+    expect(res.map((p) => p.rank)).toEqual([1, 2]);
+  });
+
+  it("breaks equal win rate by wins, then by point_diff descending including negatives", () => {
+    const res = buildLeaderboard(
+      [prof("a", "Ann", 2.5), prof("b", "Bob", 2.5), prof("c", "Cy", 2.5), prof("d", "Dan", 2.5)],
+      [
+        // Both 50% with 2 wins: c has -5 diff, d has -12 diff -> c ahead of d
+        // a has 50% with 4 wins (beats 2 wins regardless of point diff)
+        // b has 50% with 4 wins and +10 diff (beats a's +2 diff)
+        tot("a", 8, 4, 72, 70),
+        tot("b", 8, 4, 80, 70),
+        tot("c", 4, 2, 35, 40),
+        tot("d", 4, 2, 28, 40),
+      ],
+      RATING_RULES,
+      "monthly",
+    );
+    expect(res.map((p) => p.id)).toEqual(["b", "a", "c", "d"]);
+    expect(res.map((p) => p.point_diff)).toEqual([10, 2, -5, -12]);
+    expect(res.map((p) => p.rank)).toEqual([1, 2, 3, 4]);
+  });
+
+  it("shares competition rank and sets tied when win rate, wins, and point_diff match", () => {
+    const res = buildLeaderboard(
+      [prof("z", "Zed", 2.1), prof("a", "Ann", 3.5), prof("c", "Cy", 2.9)],
+      [tot("z", 5, 4, 55, 40), tot("a", 5, 4, 55, 40), tot("c", 5, 3, 45, 40)],
+      RATING_RULES,
+      "monthly",
+    );
+    expect(res.map((p) => p.id)).toEqual(["a", "z", "c"]);
+    expect(res.map((p) => p.rank)).toEqual([1, 1, 3]);
+    expect(res.map((p) => p.tied)).toEqual([true, true, false]);
+  });
+
+  it("excludes players with 0 games in that month", () => {
+    const res = buildLeaderboard(
+      [prof("active", "Active", 2.5), prof("inactive", "Inactive", 4.0)],
+      [tot("active", 3, 2, 33, 25)],
+      RATING_RULES,
+      "monthly",
+    );
+    expect(res.map((p) => p.id)).toEqual(["active"]);
+  });
+
+  it("keeps 1-2 game players unranked after ranked players and respects monthlyQualifyGames", () => {
+    const res = buildLeaderboard(
+      [prof("r", "Ranked", 2.0), prof("u1", "One", 3.0), prof("u2", "Two", 3.0)],
+      [tot("r", 3, 1, 25, 30), tot("u1", 1, 1, 11, 5), tot("u2", 2, 2, 22, 10)],
+      RATING_RULES,
+      "monthly",
+    );
+    expect(res.map((p) => p.id)).toEqual(["r", "u2", "u1"]);
+    expect(res.map((p) => p.rank)).toEqual([1, null, null]);
+    expect(res[1].gamesToQualify).toBe(1);
+    expect(res[2].gamesToQualify).toBe(2);
+
+    const custom = buildLeaderboard(
+      [prof("r", "Ranked", 2.0)],
+      [tot("r", 4, 4, 44, 20)],
+      { ...RATING_RULES, monthlyQualifyGames: 5 },
+      "monthly",
+    );
+    expect(custom[0].qualified).toBe(false);
+    expect(custom[0].gamesToQualify).toBe(1);
+  });
+
+  it("formats point differential with sign", () => {
+    expect(formatPointDiff(12)).toBe("+12");
+    expect(formatPointDiff(-4)).toBe("-4");
+    expect(formatPointDiff(0)).toBe("0");
   });
 });

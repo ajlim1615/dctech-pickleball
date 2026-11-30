@@ -18,8 +18,10 @@ export const RATING_RULES = {
     { beforeGames: 5, multiplier: 2 },
     { beforeGames: 15, multiplier: 1.5 },
   ],
-  /** Games needed to appear on the rankings. */
+  /** Games needed to appear on the all-time rankings. */
   qualifyGames: 3,
+  /** Ranked games needed in a calendar month to qualify for the monthly rankings. */
+  monthlyQualifyGames: 3,
 };
 
 export type RatingRules = typeof RATING_RULES;
