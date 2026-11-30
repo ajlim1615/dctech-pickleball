@@ -119,10 +119,12 @@ function Finisher({
         >
           {name}
         </button>
-        <p className={`mt-1 font-mono font-black tabular-nums ${place === 1 ? "text-xl sm:text-3xl text-[#d4e938]" : "text-base sm:text-xl text-slate-100"}`}>
-          {config.formatPrimaryStat(player)}
-        </p>
-        <p className="font-mono text-[11px] text-slate-400 tabular-nums whitespace-nowrap">
+        {mode !== "monthly" && (
+          <p className={`mt-1 font-mono font-black tabular-nums ${place === 1 ? "text-xl sm:text-3xl text-[#d4e938]" : "text-base sm:text-xl text-slate-100"}`}>
+            {config.formatPrimaryStat(player)}
+          </p>
+        )}
+        <p className={`${mode === "monthly" ? "mt-1.5" : ""} font-mono text-[11px] text-slate-400 tabular-nums whitespace-nowrap`}>
           {config.formatSecondaryStat(player)}
         </p>
         {player.tied && (

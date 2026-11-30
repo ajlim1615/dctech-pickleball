@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Calendar, ChevronLeft, ChevronRight, Crown, Loader2, Search, Trophy } from "lucide-react";
+import { Calendar, ChevronLeft, ChevronRight, Loader2, Search, Trophy } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { getPlayerMatchHistory } from "@/features/players/api/playerActions";
 import {
@@ -17,7 +17,6 @@ import { RankingsPodium } from "./RankingsPodium";
 import { RankingsLadder, type SortField, type SortOrder } from "./RankingsLadder";
 import { NewPlayersList } from "./NewPlayersList";
 import { PlayerStatsModal } from "./PlayerStatsModal";
-import { ThroneRoomModal } from "./ThroneRoomModal";
 
 interface LeaderboardTableProps {
   initialRankings?: RankedPlayer[];
@@ -58,7 +57,6 @@ export function LeaderboardTable({
   const [isLoadingMatches, setIsLoadingMatches] = useState(false);
   const [sortField, setSortField] = useState<SortField>("rank");
   const [sortOrder, setSortOrder] = useState<SortOrder>("asc");
-  const [showThrone, setShowThrone] = useState(false);
 
   const cacheRef = useRef<Map<string, RankedPlayer[]>>(
     new Map([[cacheKeyFor(initialView, defaultMonth), initialRankings]]),
@@ -347,16 +345,6 @@ export function LeaderboardTable({
             periodLabel={periodLabel}
             onView={handleViewPlayer}
             onPhoto={openPhoto}
-            action={
-              <button
-                type="button"
-                onClick={() => setShowThrone(true)}
-                className="inline-flex h-11 shrink-0 items-center gap-2 self-start sm:self-auto rounded-xl border border-[#f5c84c]/40 bg-[#f5c84c]/10 px-4 text-sm font-bold text-[#f5c84c] hover:bg-[#f5c84c]/20 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#f5c84c]"
-              >
-                <Crown className="h-4 w-4" aria-hidden />
-                Throne room
-              </button>
-            }
           />
 
           {/* Everyone else */}
@@ -448,14 +436,6 @@ export function LeaderboardTable({
             );
           }
         }}
-      />
-
-      <ThroneRoomModal
-        isOpen={showThrone}
-        onClose={() => setShowThrone(false)}
-        players={rankings}
-        mode={view}
-        periodLabel={periodLabel}
       />
 
       <PlayerStatsModal
