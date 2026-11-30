@@ -1,9 +1,11 @@
 "use client";
 
-import { Eye, ArrowUpDown, ArrowUp, ArrowDown } from "lucide-react";
+import { Eye, ArrowUpDown, ArrowUp, ArrowDown, Flame } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatRating } from "@/lib/utils";
+import { ratingLevel } from "@/features/admin/utils/playerDirectory";
 import type { LeaderboardMode, RankedPlayer } from "../api/rankingActions";
+import { HOT_STREAK_MIN, type MatchOutcome } from "../utils/form";
 import { formatPointDiff, getLeaderboardModeConfig } from "../utils/leaderboardModes";
 
 export type SortField = "rank" | "name" | "rating" | "games" | "won" | "win_rate" | "point_diff";
@@ -25,6 +27,7 @@ interface RankingsLadderProps {
   /** Shown when there are no rows and no search is active. */
   emptyMessage: string;
   mode?: LeaderboardMode;
+  currentUserId?: string | null;
   sortField: SortField;
   sortOrder: SortOrder;
   onToggleSort: (field: SortField) => void;
@@ -32,11 +35,36 @@ interface RankingsLadderProps {
   onPhoto: (p: RankedPlayer) => void;
 }
 
+function FormDots({ form }: { form: MatchOutcome[] }) {
+  if (!form || form.length === 0) return null;
+  return (
+    <span
+      className="inline-flex items-center gap-0.5"
+      title={`Recent form (oldest to newest): ${form.join("-")}`}
+      aria-label={`Recent form: ${form.join(", ")}`}
+    >
+      {form.map((outcome, i) => (
+        <span
+          key={i}
+          className={`inline-block h-1.5 w-1.5 rounded-full ${
+            outcome === "W"
+              ? "bg-emerald-500"
+              : outcome === "L"
+                ? "bg-rose-400/80 dark:bg-rose-500/80"
+                : "bg-amber-400"
+          }`}
+        />
+      ))}
+    </span>
+  );
+}
+
 export function RankingsLadder({
   rows,
   search,
   emptyMessage,
   mode = "all_time",
+  currentUserId,
   sortField,
   sortOrder,
   onToggleSort,
@@ -76,7 +104,7 @@ export function RankingsLadder({
   return (
     <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/80 overflow-hidden shadow-sm">
       {/* Column headers (wider screens) */}
-      <div className="hidden sm:grid grid-cols-[64px_minmax(0,1fr)_88px_72px_72px_80px_88px] items-center gap-2 px-4 py-2.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 text-xs font-semibold text-slate-500 dark:text-slate-400 select-none">
+      <div className="hidden sm:grid grid-cols-[64px_minmax(0,1fr)_96px_72px_72px_80px_88px] items-center gap-2 px-4 py-2.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 text-xs font-semibold text-slate-500 dark:text-slate-400 select-none">
         {sortHeader("rank")}
         {sortHeader("name")}
         {isMonthly ? (
@@ -105,6 +133,7 @@ export function RankingsLadder({
         <ol className="divide-y divide-slate-100 dark:divide-slate-800/70">
           {rows.map((player) => {
             const name = player.full_name || player.display_name || "Player";
+            const isMe = Boolean(currentUserId && player.id === currentUserId);
             const medal =
               player.rank === 1
                 ? "text-[#c8961e] dark:text-[#f5c84c]"
@@ -123,7 +152,12 @@ export function RankingsLadder({
             return (
               <li
                 key={player.id}
-                className="deferred-list-row grid grid-cols-[44px_minmax(0,1fr)_auto] sm:grid-cols-[64px_minmax(0,1fr)_88px_72px_72px_80px_88px] items-center gap-2 px-3 sm:px-4 py-3 hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors"
+                id={`player-row-${player.id}`}
+                className={`deferred-list-row grid grid-cols-[44px_minmax(0,1fr)_auto] sm:grid-cols-[64px_minmax(0,1fr)_96px_72px_72px_80px_88px] items-center gap-2 px-3 sm:px-4 py-3 transition-colors ${
+                  isMe
+                    ? "bg-emerald-50/70 dark:bg-emerald-500/10 ring-1 ring-inset ring-emerald-500/30"
+                    : "hover:bg-slate-50 dark:hover:bg-slate-800/40"
+                }`}
               >
                 <span
                   className={`font-mono text-sm font-black tabular-nums leading-tight ${medal}`}
@@ -153,18 +187,51 @@ export function RankingsLadder({
                     </div>
                   )}
                   <div className="min-w-0">
-                    <div className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">{name}</div>
-                    {/* Phones: secondary stats ride under the name */}
-                    <div className="sm:hidden font-mono text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
-                      {config.formatSecondaryStat(player)}
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      <span className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">{name}</span>
+                      {isMe && (
+                        <span className="shrink-0 rounded-full bg-emerald-600/15 dark:bg-[#d4e938]/15 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wide text-emerald-700 dark:text-[#d4e938]">
+                          You
+                        </span>
+                      )}
+                      {player.win_streak >= HOT_STREAK_MIN && (
+                        <span
+                          title={`${player.win_streak}-game win streak`}
+                          className="shrink-0 inline-flex items-center gap-0.5 rounded-full bg-orange-500/15 px-1.5 py-0.5 font-mono text-[9px] font-bold text-orange-600 dark:text-orange-400"
+                        >
+                          <Flame className="h-2.5 w-2.5" aria-hidden />
+                          {player.win_streak}W
+                        </span>
+                      )}
+                    </div>
+                    {/* Desktop: recent form dots; Phones: secondary stats + form dots */}
+                    <div className="flex items-center gap-2 mt-0.5">
+                      <span className="sm:hidden font-mono text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
+                        {config.formatSecondaryStat(player)}
+                      </span>
+                      <FormDots form={player.recent_form} />
                     </div>
                   </div>
                 </div>
 
                 {/* Primary stat: on phones it sits at the end with the View button */}
                 <span className="sm:text-center font-mono text-sm font-bold tabular-nums text-slate-900 dark:text-slate-100 flex items-center justify-end sm:justify-center gap-2">
-                  <span className="sm:hidden">{config.formatPrimaryStat(player)}</span>
-                  <span className="hidden sm:inline">{isMonthly ? player.games_won : formatRating(player.skill_rating)}</span>
+                  <span className="sm:hidden flex flex-col items-end leading-tight">
+                    <span>{config.formatPrimaryStat(player)}</span>
+                    {!isMonthly && (
+                      <span className="text-[9px] font-sans font-medium text-slate-500 dark:text-slate-400">
+                        {ratingLevel(player.skill_rating)}
+                      </span>
+                    )}
+                  </span>
+                  <span className="hidden sm:flex sm:flex-col sm:items-center leading-tight">
+                    <span>{isMonthly ? player.games_won : formatRating(player.skill_rating)}</span>
+                    {!isMonthly && (
+                      <span className="text-[10px] font-sans font-medium text-slate-500 dark:text-slate-400">
+                        {ratingLevel(player.skill_rating)}
+                      </span>
+                    )}
+                  </span>
                   <button
                     type="button"
                     onClick={() => onView(player)}

@@ -1,8 +1,9 @@
 import type { Profile } from "@/types";
 import { RATING_RULES, type RatingRules } from "../ratingConfig";
+import { computeWinStreak, normalizeRecentForm, type MatchOutcome } from "./form";
 import { getLeaderboardModeConfig, type LeaderboardMode } from "./leaderboardModes";
 
-export type { LeaderboardMode };
+export type { LeaderboardMode, MatchOutcome };
 
 export interface PlayerTotals {
   player_id: string;
@@ -35,6 +36,10 @@ export interface RankedPlayer extends LeaderboardProfile {
   win_rate: number;
   qualified: boolean;
   gamesToQualify: number;
+  /** Up to last 5 ranked match outcomes ordered oldest -> newest. */
+  recent_form: MatchOutcome[];
+  /** Current consecutive ranked wins (0 if latest match was not a win). */
+  win_streak: number;
 }
 
 const nameOf = (p: LeaderboardProfile) => (p.full_name || p.display_name || "").toLowerCase();
@@ -44,6 +49,7 @@ export function buildLeaderboard(
   totals: PlayerTotals[],
   rules: RatingRules = RATING_RULES,
   mode: LeaderboardMode = "all_time",
+  recentFormByPlayer?: ReadonlyMap<string, readonly string[]>,
 ): RankedPlayer[] {
   const config = getLeaderboardModeConfig(mode);
   const minGames = config.qualifyGames(rules);
@@ -57,6 +63,7 @@ export function buildLeaderboard(
       const losses = Number(t?.losses ?? 0);
       const pointDiff = Number(t?.points_for ?? 0) - Number(t?.points_against ?? 0);
       const qualified = games >= minGames;
+      const rawForm = recentFormByPlayer?.get(profile.id);
       return {
         ...profile,
         skill_rating: Number(profile.skill_rating ?? rules.start),
@@ -69,6 +76,8 @@ export function buildLeaderboard(
         gamesToQualify: Math.max(0, minGames - games),
         rank: null,
         tied: false,
+        recent_form: normalizeRecentForm(rawForm, 5),
+        win_streak: computeWinStreak(rawForm),
       };
     })
     .filter((p) => config.includeZeroGames || p.games_played > 0);

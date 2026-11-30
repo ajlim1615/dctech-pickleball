@@ -742,6 +742,27 @@ export interface Database {
           month: string;
         }[];
       };
+      /** Most recent ranked match outcomes ('W' | 'L' | 'T', newest first) per player. */
+      leaderboard_recent_form: {
+        Args: { p_since?: string | null; p_until?: string | null; p_limit?: number };
+        Returns: {
+          player_id: string;
+          results: string[];
+        }[];
+      };
+      /** Per-month (Asia/Manila YYYY-MM) per-player ranked totals for monthly champions. */
+      leaderboard_monthly_stats: {
+        Args: Record<string, never>;
+        Returns: {
+          month: string;
+          player_id: string;
+          games: number;
+          wins: number;
+          losses: number;
+          points_for: number;
+          points_against: number;
+        }[];
+      };
     };
     Enums: {
       user_role: UserRole;

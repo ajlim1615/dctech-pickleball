@@ -2,20 +2,29 @@
 
 import { Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ratingLevel } from "@/features/admin/utils/playerDirectory";
 import type { LeaderboardMode, RankedPlayer } from "../api/rankingActions";
 import { getLeaderboardModeConfig } from "../utils/leaderboardModes";
 
 interface NewPlayersListProps {
   players: RankedPlayer[];
   mode?: LeaderboardMode;
+  currentUserId?: string | null;
   onView: (p: RankedPlayer) => void;
   onPhoto: (p: RankedPlayer) => void;
 }
 
 /** Players who have not yet reached the qualification game count for this leaderboard. */
-export function NewPlayersList({ players, mode = "all_time", onView, onPhoto }: NewPlayersListProps) {
+export function NewPlayersList({
+  players,
+  mode = "all_time",
+  currentUserId,
+  onView,
+  onPhoto,
+}: NewPlayersListProps) {
   if (players.length === 0) return null;
   const config = getLeaderboardModeConfig(mode);
+  const isMonthly = mode === "monthly";
 
   return (
     <section aria-labelledby="new-players-heading" className="space-y-3">
@@ -26,10 +35,16 @@ export function NewPlayersList({ players, mode = "all_time", onView, onPhoto }: 
         <ul className="divide-y divide-slate-100 dark:divide-slate-800/70">
           {players.map((player) => {
             const name = player.full_name || player.display_name || "Player";
+            const isMe = Boolean(currentUserId && player.id === currentUserId);
             return (
               <li
                 key={player.id}
-                className="grid grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[minmax(0,1fr)_88px_88px] items-center gap-2 px-3 sm:px-4 py-3 hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors"
+                id={`player-row-${player.id}`}
+                className={`grid grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[minmax(0,1fr)_104px_88px] items-center gap-2 px-3 sm:px-4 py-3 transition-colors ${
+                  isMe
+                    ? "bg-emerald-50/70 dark:bg-emerald-500/10 ring-1 ring-inset ring-emerald-500/30"
+                    : "hover:bg-slate-50 dark:hover:bg-slate-800/40"
+                }`}
               >
                 <div className="flex items-center gap-3 min-w-0">
                   {player.avatar_url ? (
@@ -49,7 +64,14 @@ export function NewPlayersList({ players, mode = "all_time", onView, onPhoto }: 
                     </div>
                   )}
                   <div className="min-w-0">
-                    <div className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">{name}</div>
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      <span className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">{name}</span>
+                      {isMe && (
+                        <span className="shrink-0 rounded-full bg-emerald-600/15 dark:bg-[#d4e938]/15 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wide text-emerald-700 dark:text-[#d4e938]">
+                          You
+                        </span>
+                      )}
+                    </div>
                     <div className="font-mono text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
                       {config.unrankedSubLabel(player.gamesToQualify)}
                     </div>
@@ -57,7 +79,14 @@ export function NewPlayersList({ players, mode = "all_time", onView, onPhoto }: 
                 </div>
 
                 <span className="sm:text-center font-mono text-sm font-bold tabular-nums text-slate-900 dark:text-slate-100 flex items-center justify-end sm:justify-center gap-2">
-                  {config.formatUnrankedStat(player)}
+                  <span className="flex flex-col items-end sm:items-center leading-tight">
+                    <span>{config.formatUnrankedStat(player)}</span>
+                    {!isMonthly && (
+                      <span className="text-[10px] font-sans font-medium text-slate-500 dark:text-slate-400">
+                        {ratingLevel(player.skill_rating)}
+                      </span>
+                    )}
+                  </span>
                   <button
                     type="button"
                     onClick={() => onView(player)}

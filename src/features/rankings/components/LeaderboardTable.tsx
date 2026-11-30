@@ -8,8 +8,10 @@ import {
   getLeaderboard,
   getMonthlyLeaderboard,
   type LeaderboardMode,
+  type MonthlyChampionEntry,
   type RankedPlayer,
 } from "../api/rankingActions";
+import { ratingLevel } from "@/features/admin/utils/playerDirectory";
 import { PlayerPhotoViewer, type PhotoTarget } from "@/features/players/components/PlayerPhotoViewer";
 import { currentPhtMonthKey, formatMonthLabel, mergeSelectableMonths, monthRangePht } from "../utils/months";
 import { podiumSlots } from "../utils/podium";
@@ -17,12 +19,16 @@ import { RankingsPodium } from "./RankingsPodium";
 import { RankingsLadder, type SortField, type SortOrder } from "./RankingsLadder";
 import { NewPlayersList } from "./NewPlayersList";
 import { PlayerStatsModal } from "./PlayerStatsModal";
+import { MonthlyChampionsStrip } from "./MonthlyChampionsStrip";
+import { SharePodiumButton } from "./SharePodiumButton";
 
 interface LeaderboardTableProps {
   initialRankings?: RankedPlayer[];
   initialView?: LeaderboardMode;
   initialMonth?: string;
   availableMonths?: string[];
+  champions?: MonthlyChampionEntry[];
+  currentUserId?: string | null;
   /** Only the System Admin can remove a player's photo from the photo viewer. */
   canRemovePhotos?: boolean;
 }
@@ -35,6 +41,8 @@ export function LeaderboardTable({
   initialView = "all_time",
   initialMonth,
   availableMonths,
+  champions = [],
+  currentUserId = null,
   canRemovePhotos = false,
 }: LeaderboardTableProps) {
   const defaultMonth = initialMonth || availableMonths?.[0] || currentPhtMonthKey();
@@ -63,6 +71,7 @@ export function LeaderboardTable({
   );
   const requestSeqRef = useRef(0);
   const matchReqSeqRef = useRef(0);
+  const podiumRef = useRef<HTMLElement | null>(null);
   const viewRef = useRef(view);
   const selectedMonthRef = useRef(selectedMonth);
   viewRef.current = view;
@@ -228,6 +237,22 @@ export function LeaderboardTable({
   const rankedCount = rankings.filter((p) => p.rank !== null).length;
   const listRows = isDefaultView ? sorted.filter((p) => p.rank !== null).slice(3) : sorted;
   const newPlayers = sorted.filter((p) => p.rank === null);
+  const currentPlayer = useMemo(
+    () => (currentUserId ? rankings.find((p) => p.id === currentUserId) ?? null : null),
+    [rankings, currentUserId],
+  );
+  const isCurrentPlayerInLadder = Boolean(
+    currentPlayer &&
+      (listRows.some((p) => p.id === currentPlayer.id) || newPlayers.some((p) => p.id === currentPlayer.id)),
+  );
+
+  function jumpToCurrentPlayer() {
+    if (!currentPlayer) return;
+    document.getElementById(`player-row-${currentPlayer.id}`)?.scrollIntoView({
+      behavior: "smooth",
+      block: "center",
+    });
+  }
 
   function openPhoto(p: RankedPlayer) {
     if (!p.avatar_url) return;
@@ -311,6 +336,55 @@ export function LeaderboardTable({
         )}
       </div>
 
+      {view === "monthly" && champions.length > 0 && (
+        <MonthlyChampionsStrip
+          champions={champions}
+          activeMonth={selectedMonth}
+          onSelectMonth={(m) => void loadView("monthly", m)}
+        />
+      )}
+
+      {!isLoadingView && !loadError && currentPlayer && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-emerald-500/30 bg-emerald-50/70 dark:bg-emerald-500/10 px-4 py-2.5">
+          <div className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-100">
+            <span className="rounded-full bg-emerald-600/15 dark:bg-[#d4e938]/15 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wide text-emerald-700 dark:text-[#d4e938]">
+              You
+            </span>
+            <span className="font-mono font-black">
+              {currentPlayer.rank !== null ? `#${currentPlayer.rank}` : "Unranked"}
+            </span>
+            <span className="text-slate-400">·</span>
+            {view === "monthly" ? (
+              <span className="font-mono text-xs text-slate-600 dark:text-slate-300 tabular-nums">
+                {currentPlayer.games_won}W {currentPlayer.games_lost}L · {currentPlayer.win_rate}%
+              </span>
+            ) : (
+              <span className="font-mono text-xs text-slate-600 dark:text-slate-300 tabular-nums">
+                {currentPlayer.skill_rating.toFixed(2)} ({ratingLevel(currentPlayer.skill_rating)})
+              </span>
+            )}
+          </div>
+          <div className="flex items-center gap-2">
+            {isCurrentPlayerInLadder && (
+              <button
+                type="button"
+                onClick={jumpToCurrentPlayer}
+                className="text-xs font-bold text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer"
+              >
+                Jump to row
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => void handleViewPlayer(currentPlayer)}
+              className="rounded-lg border border-emerald-500/30 bg-white/80 dark:bg-slate-900/70 px-2.5 py-1 text-xs font-bold text-slate-800 dark:text-slate-100 hover:bg-white dark:hover:bg-slate-800 cursor-pointer"
+            >
+              My stats
+            </button>
+          </div>
+        </div>
+      )}
+
       {isLoadingView ? (
         <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50 p-12 text-center shadow-sm">
           <Loader2 className="mx-auto h-8 w-8 animate-spin text-emerald-500 mb-3" />
@@ -339,12 +413,29 @@ export function LeaderboardTable({
       ) : (
         <>
           <RankingsPodium
+            podiumRef={podiumRef}
             slots={podiumSlots(rankings)}
             totalPlayers={rankings.length}
             mode={view}
             periodLabel={periodLabel}
+            currentUserId={currentUserId}
             onView={handleViewPlayer}
             onPhoto={openPhoto}
+            action={
+              <SharePodiumButton
+                targetRef={podiumRef}
+                filename={
+                  view === "monthly"
+                    ? `${selectedMonth}-rankings-podium.png`
+                    : "all-time-rankings-podium.png"
+                }
+                shareTitle={
+                  view === "monthly" && periodLabel
+                    ? `${periodLabel} Pickleball Rankings`
+                    : "All-Time Pickleball Rankings"
+                }
+              />
+            }
           />
 
           {/* Everyone else */}
@@ -406,6 +497,7 @@ export function LeaderboardTable({
                 search={search}
                 emptyMessage={view === "monthly" ? "No one is ranked this month yet." : "No one is ranked yet."}
                 mode={view}
+                currentUserId={currentUserId}
                 sortField={sortField}
                 sortOrder={sortOrder}
                 onToggleSort={toggleSort}
@@ -416,7 +508,13 @@ export function LeaderboardTable({
           </section>
 
           {isDefaultView && (
-            <NewPlayersList players={newPlayers} mode={view} onView={handleViewPlayer} onPhoto={openPhoto} />
+            <NewPlayersList
+              players={newPlayers}
+              mode={view}
+              currentUserId={currentUserId}
+              onView={handleViewPlayer}
+              onPhoto={openPhoto}
+            />
           )}
         </>
       )}

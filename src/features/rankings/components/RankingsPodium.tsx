@@ -1,9 +1,10 @@
 "use client";
 
-import type { ReactNode } from "react";
-import { Crown, Eye } from "lucide-react";
+import type { ReactNode, RefObject } from "react";
+import { Crown, Eye, Flame } from "lucide-react";
 import type { LeaderboardMode, RankedPlayer } from "../api/rankingActions";
 import { RATING_RULES } from "../ratingConfig";
+import { HOT_STREAK_MIN } from "../utils/form";
 import { getLeaderboardModeConfig } from "../utils/leaderboardModes";
 
 /** Metal finishes for the three podium places. */
@@ -52,6 +53,7 @@ function Finisher({
   place,
   delay,
   mode,
+  isCurrentUser,
   onView,
   onPhoto,
 }: {
@@ -59,6 +61,7 @@ function Finisher({
   place: Place;
   delay: number;
   mode: LeaderboardMode;
+  isCurrentUser: boolean;
   onView: (p: RankedPlayer) => void;
   onPhoto: (p: RankedPlayer) => void;
 }) {
@@ -127,13 +130,30 @@ function Finisher({
         <p className={`${mode === "monthly" ? "mt-1.5" : ""} font-mono text-[11px] text-slate-400 tabular-nums whitespace-nowrap`}>
           {config.formatSecondaryStat(player)}
         </p>
-        {player.tied && (
-          <span className="mt-1 rounded-full border border-white/15 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wide text-slate-300">
-            Tied
-          </span>
-        )}
+        <div className="mt-1 flex flex-wrap items-center justify-center gap-1">
+          {isCurrentUser && (
+            <span className="rounded-full border border-[#d4e938]/40 bg-[#d4e938]/15 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wide text-[#d4e938]">
+              You
+            </span>
+          )}
+          {player.win_streak >= HOT_STREAK_MIN && (
+            <span
+              title={`${player.win_streak}-game win streak`}
+              className="inline-flex items-center gap-0.5 rounded-full border border-orange-400/40 bg-orange-500/15 px-2 py-0.5 font-mono text-[10px] font-bold text-orange-300"
+            >
+              <Flame className="h-2.5 w-2.5" aria-hidden />
+              {player.win_streak}W
+            </span>
+          )}
+          {player.tied && (
+            <span className="rounded-full border border-white/15 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wide text-slate-300">
+              Tied
+            </span>
+          )}
+        </div>
         <button
           type="button"
+          data-share-ignore="true"
           onClick={() => onView(player)}
           className="mt-2 max-sm:hidden inline-flex h-9 items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 text-xs font-semibold text-slate-200 hover:bg-white/10 hover:border-white/30 focus-visible:outline-2 focus-visible:outline-[#d4e938] cursor-pointer"
         >
@@ -198,6 +218,8 @@ export function RankingsPodium({
   totalPlayers,
   mode = "all_time",
   periodLabel,
+  currentUserId,
+  podiumRef,
   onView,
   onPhoto,
   action,
@@ -207,9 +229,11 @@ export function RankingsPodium({
   totalPlayers: number;
   mode?: LeaderboardMode;
   periodLabel?: string;
+  currentUserId?: string | null;
+  podiumRef?: RefObject<HTMLElement | null>;
   onView: (p: RankedPlayer) => void;
   onPhoto: (p: RankedPlayer) => void;
-  /** Shown at the top right of the header (the Throne room button). */
+  /** Shown at the top right of the header (e.g. Share podium button). */
   action?: ReactNode;
 }) {
   const hasOpenSpot = slots.some((p) => p === null);
@@ -219,6 +243,7 @@ export function RankingsPodium({
 
   return (
     <section
+      ref={podiumRef}
       aria-labelledby="podium-heading"
       className="relative overflow-hidden rounded-[2rem] border border-slate-800/80 bg-slate-950 px-4 pt-6 sm:px-10 sm:pt-8 text-white shadow-2xl"
       style={{
@@ -243,7 +268,16 @@ export function RankingsPodium({
         {slots.map((player, i) => {
           const place = (i + 1) as Place;
           return player ? (
-            <Finisher key={player.id} player={player} place={place} delay={delays[place]} mode={mode} onView={onView} onPhoto={onPhoto} />
+            <Finisher
+              key={player.id}
+              player={player}
+              place={place}
+              delay={delays[place]}
+              mode={mode}
+              isCurrentUser={Boolean(currentUserId && player.id === currentUserId)}
+              onView={onView}
+              onPhoto={onPhoto}
+            />
           ) : (
             <OpenSpot key={`open-${place}`} place={place} delay={delays[place]} />
           );

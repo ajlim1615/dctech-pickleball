@@ -3,6 +3,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { isGuestProfile } from "@/features/admin/utils/playerDirectory";
 import { buildLeaderboard, type LeaderboardMode, type RankedPlayer } from "../utils/leaderboard";
+import { buildMonthlyChampions, type MonthlyChampionEntry } from "../utils/champions";
 import {
   buildAvailableMonths,
   currentPhtMonthKey,
@@ -10,7 +11,7 @@ import {
   resolveMonthKey,
 } from "../utils/months";
 
-export type { RankedPlayer, LeaderboardMode };
+export type { RankedPlayer, LeaderboardMode, MonthlyChampionEntry };
 
 export async function getLeaderboard(options?: {
   since?: string;
@@ -33,11 +34,16 @@ export async function getLeaderboard(options?: {
     profilesQuery = profilesQuery.eq("is_active", true);
   }
 
-  const [profilesRes, totalsRes] = await Promise.all([
+  const [profilesRes, totalsRes, formRes] = await Promise.all([
     profilesQuery,
     supabase.rpc("leaderboard_stats_range", {
       p_since: options?.since ?? null,
       p_until: options?.until ?? null,
+    }),
+    supabase.rpc("leaderboard_recent_form", {
+      p_since: options?.since ?? null,
+      p_until: options?.until ?? null,
+      p_limit: 10,
     }),
   ]);
 
@@ -51,8 +57,19 @@ export async function getLeaderboard(options?: {
     return [];
   }
 
+  const formByPlayer = new Map<string, readonly string[]>();
+  if (formRes.error) {
+    console.error("getLeaderboard: leaderboard_recent_form rpc failed", formRes.error);
+  } else if (formRes.data) {
+    for (const row of formRes.data) {
+      if (row.player_id && Array.isArray(row.results)) {
+        formByPlayer.set(row.player_id, row.results);
+      }
+    }
+  }
+
   const employeesOnly = profilesRes.data.filter((p) => !isGuestProfile(p));
-  return buildLeaderboard(employeesOnly, totalsRes.data, undefined, mode);
+  return buildLeaderboard(employeesOnly, totalsRes.data, undefined, mode, formByPlayer);
 }
 
 export async function getMonthlyLeaderboard(monthKey?: string): Promise<{
@@ -84,4 +101,26 @@ export async function getAvailableRankingMonths(): Promise<string[]> {
 
   const dbMonths = data.map((row) => row.month).filter((m): m is string => typeof m === "string");
   return buildAvailableMonths(dbMonths, currentMonth);
+}
+
+export async function getMonthlyChampions(): Promise<MonthlyChampionEntry[]> {
+  const supabase = await createClient();
+  const currentMonth = currentPhtMonthKey();
+
+  const [profilesRes, statsRes] = await Promise.all([
+    supabase
+      .from("profiles")
+      .select("id, email, full_name, display_name, avatar_url, skill_rating, role, is_active, employee_no, is_guest")
+      .neq("email", "admin@dctechmicro.com"),
+    supabase.rpc("leaderboard_monthly_stats"),
+  ]);
+
+  if (profilesRes.error || !profilesRes.data || statsRes.error || !statsRes.data) {
+    if (profilesRes.error) console.error("getMonthlyChampions: profiles error", profilesRes.error);
+    if (statsRes.error) console.error("getMonthlyChampions: rpc error", statsRes.error);
+    return [];
+  }
+
+  const employeesOnly = profilesRes.data.filter((p) => !isGuestProfile(p));
+  return buildMonthlyChampions(employeesOnly, statsRes.data, currentMonth);
 }

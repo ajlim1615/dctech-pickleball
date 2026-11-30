@@ -1,6 +1,7 @@
 import {
   getAvailableRankingMonths,
   getLeaderboard,
+  getMonthlyChampions,
   getMonthlyLeaderboard,
   type LeaderboardMode,
 } from "@/features/rankings/api/rankingActions";
@@ -18,11 +19,12 @@ export default async function RankingsPage({ searchParams }: RankingsPageProps) 
   const initialView: LeaderboardMode = params.view === "monthly" ? "monthly" : "all_time";
   const initialMonth = resolveMonthKey(params.month, currentPhtMonthKey());
 
-  const [availableMonths, initialRankings, authData] = await Promise.all([
+  const [availableMonths, initialRankings, champions, authData] = await Promise.all([
     getAvailableRankingMonths(),
     initialView === "monthly"
       ? getMonthlyLeaderboard(initialMonth).then((r) => r.rankings)
       : getLeaderboard(),
+    getMonthlyChampions(),
     getCurrentUser(),
   ]);
 
@@ -35,6 +37,8 @@ export default async function RankingsPage({ searchParams }: RankingsPageProps) 
       initialView={initialView}
       initialMonth={initialMonth}
       availableMonths={availableMonths}
+      champions={champions}
+      currentUserId={authData?.user?.id ?? null}
       canRemovePhotos={canRemovePhotos}
     />
   );
