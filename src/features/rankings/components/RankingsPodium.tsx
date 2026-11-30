@@ -256,7 +256,7 @@ export function RankingsPodium({
           <h1 id="podium-heading" className="text-3xl sm:text-4xl font-black tracking-tight">
             {config.podiumHeading(periodLabel)}
           </h1>
-          <p className="mt-1 text-sm text-slate-400">
+          <p data-share-ignore="true" className="mt-1 text-sm text-slate-400">
             {config.podiumSubtitle(totalPlayers)}
           </p>
         </div>
@@ -285,7 +285,7 @@ export function RankingsPodium({
       </ol>
 
       {hasOpenSpot && (
-        <p className="relative -mx-4 sm:-mx-10 border-t border-white/10 bg-black/20 px-4 py-2.5 text-center text-xs text-slate-400">
+        <p data-share-ignore="true" className="relative -mx-4 sm:-mx-10 border-t border-white/10 bg-black/20 px-4 py-2.5 text-center text-xs text-slate-400">
           {config.podiumOpenSpotFooter(RATING_RULES)}
         </p>
       )}
