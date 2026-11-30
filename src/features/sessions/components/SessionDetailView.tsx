@@ -32,6 +32,7 @@ import { PlayerAvatar } from "@/components/ui/PlayerAvatar";
 import { Modal } from "@/components/ui/modal";
 import { CourtMatrix } from "@/features/courts/components/CourtMatrix";
 import { SessionLeaderboard } from "./SessionLeaderboard";
+import { SessionDescription } from "./SessionDescription";
 import { formatPHTDate, formatPHTTime } from "@/lib/timezone";
 import { SessionQueueLiveBoard } from "./SessionQueueLiveBoard";
 import { FinalStandingsModal } from "./FinalStandingsModal";
@@ -699,7 +700,7 @@ export function SessionDetailView({
             </div>
 
             {!isEditingDetails && displayDescription && (
-              <p className="text-xs text-slate-500 dark:text-slate-400 max-w-2xl leading-relaxed">{displayDescription}</p>
+              <SessionDescription text={displayDescription} variant="surface" />
             )}
 
             {/* Check-ins only exist once the session is live */}

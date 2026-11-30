@@ -24,6 +24,7 @@ import { getCourts } from "@/features/courts/api/courtActions";
 import { getSessions, getSessionMatches } from "@/features/sessions/api/sessionActions";
 import { getMyRsvpSessionIds, getRsvpCounts } from "@/features/sessions/api/rsvpActions";
 import { RsvpButton } from "@/features/sessions/components/RsvpButton";
+import { SessionDescription } from "@/features/sessions/components/SessionDescription";
 import { CourtsBadge, RankedBadge } from "@/features/sessions/components/RankedBadge";
 import { pastGamesFromMatches, type MatchRowForHistory } from "@/features/queue/api/matchmakingData";
 import { getCurrentUser } from "@/features/auth/api/authActions";
@@ -162,14 +163,15 @@ export default async function HomePage() {
 
           {/* Hero Main Content & Nested CTA Hub */}
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-            <div className="space-y-2 max-w-2xl">
+            <div className="space-y-3 max-w-2xl">
               <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-white leading-tight text-balance">
                 {heroSession ? heroSession.title : "DCTECH Open Play & Arena Matrix"}
               </h1>
-              <p className="text-xs sm:text-sm text-slate-300 font-normal leading-relaxed">
-                {heroDescription ||
-                  "Real-time court match matrices, referee scoreboards, and FIFO paddle rotation queue for DCTECH pickleball athletes."}
-              </p>
+              <SessionDescription
+                text={heroDescription}
+                variant="hero"
+                fallback="Real-time court match matrices, referee scoreboards, and FIFO paddle rotation queue for DCTECH pickleball athletes."
+              />
             </div>
 
             {/* Contextual Action Hub (Button-in-Button Architecture) */}
