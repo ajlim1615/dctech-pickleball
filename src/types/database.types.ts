@@ -723,6 +723,25 @@ export interface Database {
           points_against: number;
         }[];
       };
+      /** Games, wins, losses and points per player from counted games in [p_since, p_until). */
+      leaderboard_stats_range: {
+        Args: { p_since?: string | null; p_until?: string | null };
+        Returns: {
+          player_id: string;
+          games: number;
+          wins: number;
+          losses: number;
+          points_for: number;
+          points_against: number;
+        }[];
+      };
+      /** Distinct Asia/Manila YYYY-MM months that have completed ranked matches. */
+      leaderboard_months: {
+        Args: Record<string, never>;
+        Returns: {
+          month: string;
+        }[];
+      };
     };
     Enums: {
       user_role: UserRole;
