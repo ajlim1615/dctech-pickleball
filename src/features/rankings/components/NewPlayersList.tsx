@@ -2,23 +2,25 @@
 
 import { Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { formatRating } from "@/lib/utils";
-import type { RankedPlayer } from "../api/rankingActions";
+import type { LeaderboardMode, RankedPlayer } from "../api/rankingActions";
+import { getLeaderboardModeConfig } from "../utils/leaderboardModes";
 
 interface NewPlayersListProps {
   players: RankedPlayer[];
+  mode?: LeaderboardMode;
   onView: (p: RankedPlayer) => void;
   onPhoto: (p: RankedPlayer) => void;
 }
 
-/** Players still earning their first ranked games. They have a rating but no rank yet. */
-export function NewPlayersList({ players, onView, onPhoto }: NewPlayersListProps) {
+/** Players who have not yet reached the qualification game count for this leaderboard. */
+export function NewPlayersList({ players, mode = "all_time", onView, onPhoto }: NewPlayersListProps) {
   if (players.length === 0) return null;
+  const config = getLeaderboardModeConfig(mode);
 
   return (
     <section aria-labelledby="new-players-heading" className="space-y-3">
       <h2 id="new-players-heading" className="text-lg font-extrabold text-slate-900 dark:text-slate-100">
-        New players
+        {config.unrankedHeading}
       </h2>
       <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/80 overflow-hidden shadow-sm">
         <ul className="divide-y divide-slate-100 dark:divide-slate-800/70">
@@ -49,13 +51,13 @@ export function NewPlayersList({ players, onView, onPhoto }: NewPlayersListProps
                   <div className="min-w-0">
                     <div className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">{name}</div>
                     <div className="font-mono text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
-                      {player.gamesToQualify} more ranked {player.gamesToQualify === 1 ? "game" : "games"}
+                      {config.unrankedSubLabel(player.gamesToQualify)}
                     </div>
                   </div>
                 </div>
 
                 <span className="sm:text-center font-mono text-sm font-bold tabular-nums text-slate-900 dark:text-slate-100 flex items-center justify-end sm:justify-center gap-2">
-                  {formatRating(player.skill_rating)}
+                  {config.formatUnrankedStat(player)}
                   <button
                     type="button"
                     onClick={() => onView(player)}

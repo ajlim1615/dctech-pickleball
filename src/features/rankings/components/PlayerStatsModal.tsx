@@ -13,18 +13,30 @@ import {
   normalizePlayerMatches,
 } from "@/features/players/utils/sessionHistory";
 import type { PhotoTarget } from "@/features/players/components/PlayerPhotoViewer";
-import type { RankedPlayer } from "../api/rankingActions";
+import type { LeaderboardMode, RankedPlayer } from "../api/rankingActions";
+import { formatPointDiff } from "../utils/leaderboardModes";
 
 interface PlayerStatsModalProps {
   player: RankedPlayer | null;
   /** Raw match history rows for the player. */
   matches: any[];
   isLoading: boolean;
+  mode?: LeaderboardMode;
+  periodLabel?: string;
   onClose: () => void;
   onViewPhoto: (target: PhotoTarget) => void;
 }
 
-export function PlayerStatsModal({ player, matches, isLoading: isLoadingMatches, onClose, onViewPhoto }: PlayerStatsModalProps) {
+export function PlayerStatsModal({
+  player,
+  matches,
+  isLoading: isLoadingMatches,
+  mode = "all_time",
+  periodLabel,
+  onClose,
+  onViewPhoto,
+}: PlayerStatsModalProps) {
+  const isMonthly = mode === "monthly";
   const formattedMatches = useMemo(() => normalizePlayerMatches(matches), [matches]);
   const sessionGroups = useMemo(() => groupMatchesBySession(formattedMatches), [formattedMatches]);
   const [selectedSessionKey, setSelectedSessionKey] = useState<string | null>(null);
@@ -77,8 +89,17 @@ export function PlayerStatsModal({ player, matches, isLoading: isLoadingMatches,
                       {player.full_name || player.display_name}
                     </h2>
                     <Badge variant="volt" className="text-xs font-mono font-bold">
-                      {player.rank === null ? "New" : `#${player.rank} Rank${player.tied ? " (tied)" : ""}`}
+                      {player.rank === null
+                        ? isMonthly
+                          ? "Unranked"
+                          : "New"
+                        : `#${player.rank} Rank${player.tied ? " (tied)" : ""}`}
                     </Badge>
+                    {isMonthly && periodLabel && (
+                      <Badge variant="secondary" className="text-xs font-mono font-semibold">
+                        {periodLabel}
+                      </Badge>
+                    )}
                   </div>
                   <p className="text-xs text-slate-500 dark:text-slate-400 font-mono">
                     {player.email}
@@ -127,9 +148,11 @@ export function PlayerStatsModal({ player, matches, isLoading: isLoadingMatches,
               </Card>
 
               <Card className="border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 p-3.5 text-center shadow-2xs">
-                <div className="text-[10px] font-mono text-slate-500 dark:text-slate-400 font-bold uppercase">SKILL RATING</div>
+                <div className="text-[10px] font-mono text-slate-500 dark:text-slate-400 font-bold uppercase">
+                  {isMonthly ? "POINT DIFF" : "SKILL RATING"}
+                </div>
                 <div className="text-2xl font-extrabold text-sky-600 dark:text-sky-400 mt-0.5 font-mono">
-                  {formatRating(player.skill_rating)}
+                  {isMonthly ? formatPointDiff(player.point_diff) : formatRating(player.skill_rating)}
                 </div>
               </Card>
             </div>
@@ -149,7 +172,7 @@ export function PlayerStatsModal({ player, matches, isLoading: isLoadingMatches,
                 ) : (
                   <h3 className="font-bold text-sm text-slate-900 dark:text-slate-100 flex items-center gap-2">
                     <Trophy className="h-4 w-4 text-emerald-500" />
-                    Recent Match History
+                    {isMonthly && periodLabel ? `${periodLabel} Match History` : "Recent Match History"}
                   </h3>
                 )}
                 <span className="text-xs font-mono text-slate-500 truncate">

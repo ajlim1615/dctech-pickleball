@@ -1,11 +1,17 @@
 "use client";
 
-import { useState, useMemo } from "react";
-import { Trophy, Search, Crown } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Calendar, ChevronLeft, ChevronRight, Crown, Loader2, Search, Trophy } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { getPlayerMatchHistory } from "@/features/players/api/playerActions";
-import type { RankedPlayer } from "../api/rankingActions";
+import {
+  getLeaderboard,
+  getMonthlyLeaderboard,
+  type LeaderboardMode,
+  type RankedPlayer,
+} from "../api/rankingActions";
 import { PlayerPhotoViewer, type PhotoTarget } from "@/features/players/components/PlayerPhotoViewer";
+import { currentPhtMonthKey, formatMonthLabel, monthRangePht } from "../utils/months";
 import { podiumSlots } from "../utils/podium";
 import { RankingsPodium } from "./RankingsPodium";
 import { RankingsLadder, type SortField, type SortOrder } from "./RankingsLadder";
@@ -15,13 +21,35 @@ import { ThroneRoomModal } from "./ThroneRoomModal";
 
 interface LeaderboardTableProps {
   initialRankings?: RankedPlayer[];
+  initialView?: LeaderboardMode;
+  initialMonth?: string;
+  availableMonths?: string[];
   /** Only the System Admin can remove a player's photo from the photo viewer. */
   canRemovePhotos?: boolean;
 }
 
-export function LeaderboardTable({ initialRankings = [], canRemovePhotos = false }: LeaderboardTableProps) {
-  const [search, setSearch] = useState("");
+const cacheKeyFor = (mode: LeaderboardMode, month: string) =>
+  mode === "monthly" ? `monthly:${month}` : "all_time";
+
+export function LeaderboardTable({
+  initialRankings = [],
+  initialView = "all_time",
+  initialMonth,
+  availableMonths,
+  canRemovePhotos = false,
+}: LeaderboardTableProps) {
+  const defaultMonth = initialMonth || availableMonths?.[0] || currentPhtMonthKey();
+  const months = useMemo(
+    () => (availableMonths && availableMonths.length > 0 ? availableMonths : [defaultMonth]),
+    [availableMonths, defaultMonth],
+  );
+
+  const [view, setView] = useState<LeaderboardMode>(initialView);
+  const [selectedMonth, setSelectedMonth] = useState<string>(defaultMonth);
   const [rankings, setRankings] = useState<RankedPlayer[]>(initialRankings);
+  const [isLoadingView, setIsLoadingView] = useState(false);
+
+  const [search, setSearch] = useState("");
   const [photoTarget, setPhotoTarget] = useState<PhotoTarget | null>(null);
   const [selectedPlayer, setSelectedPlayer] = useState<RankedPlayer | null>(null);
   const [playerMatches, setPlayerMatches] = useState<any[]>([]);
@@ -29,6 +57,67 @@ export function LeaderboardTable({ initialRankings = [], canRemovePhotos = false
   const [sortField, setSortField] = useState<SortField>("rank");
   const [sortOrder, setSortOrder] = useState<SortOrder>("asc");
   const [showThrone, setShowThrone] = useState(false);
+
+  const cacheRef = useRef<Map<string, RankedPlayer[]>>(
+    new Map([[cacheKeyFor(initialView, defaultMonth), initialRankings]]),
+  );
+  const requestSeqRef = useRef(0);
+
+  // Keep local state and cache fresh when SSR props update (e.g. router.refresh()).
+  useEffect(() => {
+    const key = cacheKeyFor(initialView, defaultMonth);
+    cacheRef.current.set(key, initialRankings);
+    if (view === initialView && (initialView === "all_time" || selectedMonth === defaultMonth)) {
+      setRankings(initialRankings);
+    }
+  }, [initialRankings, initialView, defaultMonth, view, selectedMonth]);
+
+  async function loadView(nextView: LeaderboardMode, nextMonth: string) {
+    setView(nextView);
+    setSelectedMonth(nextMonth);
+    setSortField("rank");
+    setSortOrder("asc");
+
+    if (typeof window !== "undefined") {
+      const nextUrl =
+        nextView === "monthly"
+          ? `/rankings?view=monthly&month=${encodeURIComponent(nextMonth)}`
+          : "/rankings";
+      window.history.replaceState(null, "", nextUrl);
+    }
+
+    const key = cacheKeyFor(nextView, nextMonth);
+    const cached = cacheRef.current.get(key);
+    if (cached) {
+      setRankings(cached);
+      setIsLoadingView(false);
+      return;
+    }
+
+    const seq = ++requestSeqRef.current;
+    setIsLoadingView(true);
+    try {
+      const data =
+        nextView === "monthly"
+          ? (await getMonthlyLeaderboard(nextMonth)).rankings
+          : await getLeaderboard();
+      cacheRef.current.set(key, data);
+      if (requestSeqRef.current === seq) {
+        setRankings(data);
+      }
+    } catch (err) {
+      console.error("Failed to load rankings view:", err);
+    } finally {
+      if (requestSeqRef.current === seq) {
+        setIsLoadingView(false);
+      }
+    }
+  }
+
+  const monthIndex = months.indexOf(selectedMonth);
+  const canGoNewer = monthIndex > 0;
+  const canGoOlder = monthIndex >= 0 && monthIndex < months.length - 1;
+  const periodLabel = view === "monthly" ? formatMonthLabel(selectedMonth) : undefined;
 
   function toggleSort(field: SortField) {
     if (sortField === field) {
@@ -51,7 +140,7 @@ export function LeaderboardTable({ initialRankings = [], canRemovePhotos = false
       let comparison = 0;
       switch (sortField) {
         case "rank":
-          // New players have no rank: last in either direction.
+          // Unranked players have no rank: last in either direction.
           if (a.rank === null || b.rank === null) {
             return a.rank === b.rank ? 0 : a.rank === null ? 1 : -1;
           }
@@ -83,6 +172,12 @@ export function LeaderboardTable({ initialRankings = [], canRemovePhotos = false
             comparison = (a.games_won || 0) - (b.games_won || 0);
           }
           break;
+        case "point_diff":
+          comparison = (a.point_diff || 0) - (b.point_diff || 0);
+          if (comparison === 0) {
+            comparison = (a.games_won || 0) - (b.games_won || 0);
+          }
+          break;
         default:
           comparison = 0;
       }
@@ -95,7 +190,12 @@ export function LeaderboardTable({ initialRankings = [], canRemovePhotos = false
     setIsLoadingMatches(true);
     setPlayerMatches([]);
     try {
-      const history = await getPlayerMatchHistory(player.id, { limit: 100, includePlacements: true });
+      const range = view === "monthly" ? monthRangePht(selectedMonth) : null;
+      const history = await getPlayerMatchHistory(player.id, {
+        limit: 100,
+        includePlacements: true,
+        ...(range ? { since: range.since, until: range.until } : {}),
+      });
       setPlayerMatches(history || []);
     } catch (err) {
       console.error("Error fetching player match history:", err);
@@ -117,13 +217,99 @@ export function LeaderboardTable({ initialRankings = [], canRemovePhotos = false
   }
 
   return (
-    <div className="mx-auto max-w-5xl px-3.5 sm:px-6 py-6 sm:py-8 space-y-8">
-      {rankings.length === 0 ? (
+    <div className="mx-auto max-w-5xl px-3.5 sm:px-6 py-6 sm:py-8 space-y-6 sm:space-y-8">
+      {/* Period switcher: always visible so empty months never trap the user */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div
+          role="tablist"
+          aria-label="Rankings period"
+          className="inline-flex rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-900 p-1 self-start"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={view === "all_time"}
+            onClick={() => void loadView("all_time", selectedMonth)}
+            className={`rounded-lg px-4 py-2 text-sm font-bold transition-colors cursor-pointer ${
+              view === "all_time"
+                ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs"
+                : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
+            }`}
+          >
+            All-Time
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={view === "monthly"}
+            onClick={() => void loadView("monthly", selectedMonth)}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-bold transition-colors cursor-pointer ${
+              view === "monthly"
+                ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs"
+                : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
+            }`}
+          >
+            <Calendar className="h-3.5 w-3.5" aria-hidden />
+            Monthly
+          </button>
+        </div>
+
+        {view === "monthly" && (
+          <div className="inline-flex items-center gap-1.5 self-start sm:self-auto">
+            <button
+              type="button"
+              disabled={!canGoOlder || isLoadingView}
+              onClick={() => canGoOlder && void loadView("monthly", months[monthIndex + 1])}
+              aria-label="Previous month"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+            >
+              <ChevronLeft className="h-4 w-4" aria-hidden />
+            </button>
+
+            <select
+              aria-label="Select ranking month"
+              value={selectedMonth}
+              disabled={isLoadingView}
+              onChange={(e) => void loadView("monthly", e.target.value)}
+              className="h-10 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 text-sm font-semibold text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/50"
+            >
+              {months.map((m) => (
+                <option key={m} value={m}>
+                  {formatMonthLabel(m)}
+                </option>
+              ))}
+            </select>
+
+            <button
+              type="button"
+              disabled={!canGoNewer || isLoadingView}
+              onClick={() => canGoNewer && void loadView("monthly", months[monthIndex - 1])}
+              aria-label="Next month"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+            >
+              <ChevronRight className="h-4 w-4" aria-hidden />
+            </button>
+          </div>
+        )}
+      </div>
+
+      {isLoadingView ? (
+        <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50 p-12 text-center shadow-sm">
+          <Loader2 className="mx-auto h-8 w-8 animate-spin text-emerald-500 mb-3" />
+          <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
+            Loading {view === "monthly" ? `${periodLabel} rankings` : "all-time rankings"}...
+          </p>
+        </Card>
+      ) : rankings.length === 0 ? (
         <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50 p-12 text-center shadow-sm">
           <Trophy className="mx-auto h-12 w-12 text-slate-300 dark:text-slate-600 mb-3" />
-          <h1 className="text-base font-bold text-slate-900 dark:text-slate-100">No rankings yet</h1>
+          <h1 className="text-base font-bold text-slate-900 dark:text-slate-100">
+            {view === "monthly" ? `No ranked games in ${periodLabel} yet` : "No rankings yet"}
+          </h1>
           <p className="text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-md mx-auto">
-            Rankings show up once players are added. Ratings move after every ranked game.
+            {view === "monthly"
+              ? "Finished ranked games from this month will appear here automatically."
+              : "Rankings show up once players are added. Ratings move after every ranked game."}
           </p>
         </Card>
       ) : (
@@ -131,6 +317,8 @@ export function LeaderboardTable({ initialRankings = [], canRemovePhotos = false
           <RankingsPodium
             slots={podiumSlots(rankings)}
             totalPlayers={rankings.length}
+            mode={view}
+            periodLabel={periodLabel}
             onView={handleViewPlayer}
             onPhoto={openPhoto}
             action={
@@ -175,10 +363,21 @@ export function LeaderboardTable({ initialRankings = [], canRemovePhotos = false
                   className="sm:hidden h-10 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2 text-sm text-slate-900 dark:text-slate-100"
                 >
                   <option value="rank:asc">Rank</option>
-                  <option value="rating:desc">Rating</option>
-                  <option value="won:desc">Wins</option>
-                  <option value="win_rate:desc">Win rate</option>
-                  <option value="games:desc">Games</option>
+                  {view === "monthly" ? (
+                    <>
+                      <option value="win_rate:desc">Win rate</option>
+                      <option value="won:desc">Wins</option>
+                      <option value="point_diff:desc">Point diff</option>
+                      <option value="games:desc">Games</option>
+                    </>
+                  ) : (
+                    <>
+                      <option value="rating:desc">Rating</option>
+                      <option value="won:desc">Wins</option>
+                      <option value="win_rate:desc">Win rate</option>
+                      <option value="games:desc">Games</option>
+                    </>
+                  )}
                   <option value="name:asc">Name</option>
                 </select>
               </div>
@@ -191,7 +390,8 @@ export function LeaderboardTable({ initialRankings = [], canRemovePhotos = false
               <RankingsLadder
                 rows={listRows}
                 search={search}
-                emptyMessage="No one is ranked yet."
+                emptyMessage={view === "monthly" ? "No one is ranked this month yet." : "No one is ranked yet."}
+                mode={view}
                 sortField={sortField}
                 sortOrder={sortOrder}
                 onToggleSort={toggleSort}
@@ -201,7 +401,9 @@ export function LeaderboardTable({ initialRankings = [], canRemovePhotos = false
             )}
           </section>
 
-          {isDefaultView && <NewPlayersList players={newPlayers} onView={handleViewPlayer} onPhoto={openPhoto} />}
+          {isDefaultView && (
+            <NewPlayersList players={newPlayers} mode={view} onView={handleViewPlayer} onPhoto={openPhoto} />
+          )}
         </>
       )}
 
@@ -213,15 +415,29 @@ export function LeaderboardTable({ initialRankings = [], canRemovePhotos = false
         onRemoved={(id) => {
           setRankings((prev) => prev.map((p) => (p.id === id ? { ...p, avatar_url: null } : p)));
           setSelectedPlayer((prev) => (prev && prev.id === id ? { ...prev, avatar_url: null } : prev));
+          for (const [k, list] of cacheRef.current.entries()) {
+            cacheRef.current.set(
+              k,
+              list.map((p) => (p.id === id ? { ...p, avatar_url: null } : p)),
+            );
+          }
         }}
       />
 
-      <ThroneRoomModal isOpen={showThrone} onClose={() => setShowThrone(false)} players={rankings} />
+      <ThroneRoomModal
+        isOpen={showThrone}
+        onClose={() => setShowThrone(false)}
+        players={rankings}
+        mode={view}
+        periodLabel={periodLabel}
+      />
 
       <PlayerStatsModal
         player={selectedPlayer}
         matches={playerMatches}
         isLoading={isLoadingMatches}
+        mode={view}
+        periodLabel={periodLabel}
         onClose={() => setSelectedPlayer(null)}
         onViewPhoto={setPhotoTarget}
       />

@@ -9,7 +9,7 @@ export const RATING_GUIDE_COPY = {
   change:
     "Your rating changes after every ranked game. Beating a stronger team moves it more; losing to a weaker one costs more. Casual sessions don't count.",
   start: `Everyone starts at ${formatRating(RATING_RULES.start)}. Your first ${LAST_NEW_PLAYER_GAMES} games move your rating faster so you reach your level quickly.`,
-  ranked: `You're ranked after ${RATING_RULES.qualifyGames} ranked games. Rankings are ordered by rating; wins and win rate are shown too.`,
+  ranked: `You're ranked after ${RATING_RULES.qualifyGames} ranked games. Rankings are ordered by rating; wins and win rate are shown too. Monthly rankings reset each calendar month (PHT) and rank players by win rate, wins, and point differential after ${RATING_RULES.monthlyQualifyGames} ranked games.`,
 };
 
 export type GuideTabId = "rules" | "flow" | "matchstyles" | "faq" | "staff" | "admin";

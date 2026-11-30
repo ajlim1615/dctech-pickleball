@@ -2,9 +2,9 @@
 
 import type { ReactNode } from "react";
 import { Crown, Eye } from "lucide-react";
-import { formatRating } from "@/lib/utils";
-import type { RankedPlayer } from "../api/rankingActions";
+import type { LeaderboardMode, RankedPlayer } from "../api/rankingActions";
 import { RATING_RULES } from "../ratingConfig";
+import { getLeaderboardModeConfig } from "../utils/leaderboardModes";
 
 /** Metal finishes for the three podium places. */
 const PLACES = {
@@ -51,12 +51,14 @@ function Finisher({
   player,
   place,
   delay,
+  mode,
   onView,
   onPhoto,
 }: {
   player: RankedPlayer;
   place: Place;
   delay: number;
+  mode: LeaderboardMode;
   onView: (p: RankedPlayer) => void;
   onPhoto: (p: RankedPlayer) => void;
 }) {
@@ -66,7 +68,7 @@ function Finisher({
   const look = PLACES[Math.min(3, rank) as Place];
   const p = { ...look, height: PLACES[place].height, avatar: PLACES[place].avatar };
   const name = player.full_name || player.display_name || "Player";
-  const losses = player.games_lost || 0;
+  const config = getLeaderboardModeConfig(mode);
 
   return (
     <li className={`flex flex-col items-center ${place === 1 ? "order-2" : place === 2 ? "order-1" : "order-3"}`}>
@@ -118,10 +120,10 @@ function Finisher({
           {name}
         </button>
         <p className={`mt-1 font-mono font-black tabular-nums ${place === 1 ? "text-xl sm:text-3xl text-[#d4e938]" : "text-base sm:text-xl text-slate-100"}`}>
-          {formatRating(player.skill_rating)}
+          {config.formatPrimaryStat(player)}
         </p>
         <p className="font-mono text-[11px] text-slate-400 tabular-nums whitespace-nowrap">
-          {player.games_won}W {losses}L · {player.win_rate}%
+          {config.formatSecondaryStat(player)}
         </p>
         {player.tied && (
           <span className="mt-1 rounded-full border border-white/15 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wide text-slate-300">
@@ -192,6 +194,8 @@ function OpenSpot({ place, delay }: { place: Place; delay: number }) {
 export function RankingsPodium({
   slots,
   totalPlayers,
+  mode = "all_time",
+  periodLabel,
   onView,
   onPhoto,
   action,
@@ -199,12 +203,15 @@ export function RankingsPodium({
   /** Always three entries, 1st to 3rd; null is an open spot. */
   slots: (RankedPlayer | null)[];
   totalPlayers: number;
+  mode?: LeaderboardMode;
+  periodLabel?: string;
   onView: (p: RankedPlayer) => void;
   onPhoto: (p: RankedPlayer) => void;
   /** Shown at the top right of the header (the Throne room button). */
   action?: ReactNode;
 }) {
   const hasOpenSpot = slots.some((p) => p === null);
+  const config = getLeaderboardModeConfig(mode);
   // Rise order: 3rd, 2nd, then 1st last for the payoff.
   const delays: Record<Place, number> = { 3: 0, 2: 150, 1: 300 };
 
@@ -220,10 +227,10 @@ export function RankingsPodium({
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
         <div>
           <h1 id="podium-heading" className="text-3xl sm:text-4xl font-black tracking-tight">
-            Rankings
+            {config.podiumHeading(periodLabel)}
           </h1>
           <p className="mt-1 text-sm text-slate-400">
-            {totalPlayers} players. Ratings move after every ranked game; casual games don&apos;t count.
+            {config.podiumSubtitle(totalPlayers)}
           </p>
         </div>
         {action}
@@ -234,7 +241,7 @@ export function RankingsPodium({
         {slots.map((player, i) => {
           const place = (i + 1) as Place;
           return player ? (
-            <Finisher key={player.id} player={player} place={place} delay={delays[place]} onView={onView} onPhoto={onPhoto} />
+            <Finisher key={player.id} player={player} place={place} delay={delays[place]} mode={mode} onView={onView} onPhoto={onPhoto} />
           ) : (
             <OpenSpot key={`open-${place}`} place={place} delay={delays[place]} />
           );
@@ -243,7 +250,7 @@ export function RankingsPodium({
 
       {hasOpenSpot && (
         <p className="relative -mx-4 sm:-mx-10 border-t border-white/10 bg-black/20 px-4 py-2.5 text-center text-xs text-slate-400">
-          Players need {RATING_RULES.qualifyGames} ranked games to get ranked.
+          {config.podiumOpenSpotFooter(RATING_RULES)}
         </p>
       )}
     </section>

@@ -2,8 +2,8 @@
 
 import { Crown, X } from "lucide-react";
 import { Modal } from "@/components/ui/modal";
-import { formatRating } from "@/lib/utils";
-import type { RankedPlayer } from "../utils/leaderboard";
+import type { LeaderboardMode, RankedPlayer } from "../utils/leaderboard";
+import { getLeaderboardModeConfig } from "../utils/leaderboardModes";
 import { throneRoom } from "../utils/throneRoom";
 
 /*
@@ -112,12 +112,17 @@ export function ThroneRoomModal({
   isOpen,
   onClose,
   players,
+  mode = "all_time",
+  periodLabel,
 }: {
   isOpen: boolean;
   onClose: () => void;
   players: RankedPlayer[];
+  mode?: LeaderboardMode;
+  periodLabel?: string;
 }) {
   const { ruler, guards, kneeling, tieBrokenBy } = throneRoom(players);
+  const config = getLeaderboardModeConfig(mode);
 
   return (
     <Modal isOpen={isOpen} onClose={onClose}>
@@ -142,8 +147,9 @@ export function ThroneRoomModal({
             role="img"
             aria-label={
               ruler
-                ? `${nameOf(ruler)}, ranked number 1, on the throne.${guards.left ? ` Guarded by ${nameOf(guards.left)}${guards.right ? ` and ${nameOf(guards.right)}` : ""}.` : ""
-                } ${kneeling.length} players kneel before them.`
+                ? `${nameOf(ruler)}, ranked number 1, on the throne.${
+                    guards.left ? ` Guarded by ${nameOf(guards.left)}${guards.right ? ` and ${nameOf(guards.right)}` : ""}.` : ""
+                  } ${kneeling.length} players kneel before them.`
                 : "An empty throne. No one is ranked yet."
             }
           >
@@ -224,11 +230,18 @@ export function ThroneRoomModal({
           <figcaption className="space-y-1 border-t border-slate-800 bg-slate-950 px-5 py-4 text-center">
             {ruler ? (
               <>
-                <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#f5c84c]">All hail the #1</p>
+                <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#f5c84c]">
+                  {config.throneEyebrow(periodLabel)}
+                </p>
                 <p className="text-xl font-black text-white">{nameOf(ruler)}</p>
                 <p className="font-mono text-xs text-slate-400">
-                  {formatRating(ruler.skill_rating)} rating · {ruler.games_won}-{ruler.games_lost} · {ruler.games_played} games
+                  {config.formatThroneStats(ruler)}
                 </p>
+                {tieBrokenBy && (
+                  <p className="text-xs text-slate-400">
+                    Tied at #1. Takes the throne on {tieBrokenBy === "games" ? "more games played" : "name (A to Z)"}.
+                  </p>
+                )}
               </>
             ) : (
               <p className="text-sm text-slate-300">No one is ranked yet. Play ranked games to claim the throne.</p>
