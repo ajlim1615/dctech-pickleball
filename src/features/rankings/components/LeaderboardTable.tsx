@@ -423,16 +423,14 @@ export function LeaderboardTable({
             onPhoto={openPhoto}
             action={
               <SharePodiumButton
-                targetRef={podiumRef}
+                slots={podiumSlots(rankings)}
+                totalPlayers={rankings.length}
+                mode={view}
+                periodLabel={periodLabel}
                 filename={
                   view === "monthly"
                     ? `${selectedMonth}-rankings-podium.png`
                     : "all-time-rankings-podium.png"
-                }
-                shareTitle={
-                  view === "monthly" && periodLabel
-                    ? `${periodLabel} Pickleball Rankings`
-                    : "All-Time Pickleball Rankings"
                 }
               />
             }
