@@ -57,21 +57,21 @@ const MODE_CONFIGS: Record<LeaderboardMode, LeaderboardModeConfig> = {
     includeZeroGames: false,
     qualifyGames: (rules) => rules.monthlyQualifyGames,
     compareStanding: (a, b) =>
-      winRatio(b) - winRatio(a) || b.games_won - a.games_won || b.point_diff - a.point_diff,
+      b.games_won - a.games_won || winRatio(b) - winRatio(a) || b.point_diff - a.point_diff,
     unrankedRankBadge: "—",
     unrankedHeading: "Not yet ranked this month",
     unrankedSubLabel: (n) => `${n} more ranked ${n === 1 ? "game" : "games"} this month`,
     podiumHeading: (periodLabel) => (periodLabel ? `${periodLabel} Rankings` : "Monthly Rankings"),
     podiumSubtitle: (total) =>
-      `${total} active ${total === 1 ? "player" : "players"}. Ranked by win rate, then wins, then point diff.`,
+      `${total} active ${total === 1 ? "player" : "players"}. Ranked by wins, then win rate, then point diff.`,
     podiumOpenSpotFooter: (rules) =>
       `Players need ${rules.monthlyQualifyGames} ranked games this month to get ranked.`,
     throneEyebrow: (periodLabel) => `All hail the ${periodLabel ?? "Monthly"} #1`,
-    formatPrimaryStat: (p) => `${p.win_rate}%`,
+    formatPrimaryStat: (p) => `${p.games_won}W`,
     formatSecondaryStat: (p) =>
-      `${p.games_won}W ${p.games_lost}L · ${formatPointDiff(p.point_diff)} pts`,
+      `${p.win_rate}% · ${p.games_won}-${p.games_lost} · ${formatPointDiff(p.point_diff)} pts`,
     formatThroneStats: (p) =>
-      `${p.win_rate}% win rate · ${p.games_won}-${p.games_lost} · ${formatPointDiff(p.point_diff)} pts`,
+      `${p.games_won} ${p.games_won === 1 ? "win" : "wins"} · ${p.win_rate}% · ${p.games_won}-${p.games_lost} · ${formatPointDiff(p.point_diff)} pts`,
     formatUnrankedStat: (p) => `${p.games_won}W ${p.games_lost}L`,
   },
 };

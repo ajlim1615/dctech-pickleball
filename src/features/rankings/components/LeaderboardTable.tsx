@@ -391,8 +391,8 @@ export function LeaderboardTable({
                   <option value="rank:asc">Rank</option>
                   {view === "monthly" ? (
                     <>
-                      <option value="win_rate:desc">Win rate</option>
                       <option value="won:desc">Wins</option>
+                      <option value="win_rate:desc">Win rate</option>
                       <option value="point_diff:desc">Point diff</option>
                       <option value="games:desc">Games</option>
                     </>

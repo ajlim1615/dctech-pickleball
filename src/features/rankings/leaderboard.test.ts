@@ -96,34 +96,40 @@ describe("buildLeaderboard", () => {
 });
 
 describe("buildLeaderboard (monthly)", () => {
-  it("ranks by win rate, ignoring higher all-time skill rating", () => {
+  it("ranks by wins first, ignoring higher all-time skill rating or 100% small-sample win rate", () => {
     const res = buildLeaderboard(
-      [prof("high", "High", 3.8), prof("low", "Low", 2.2)],
-      [tot("high", 5, 3, 50, 45), tot("low", 5, 4, 52, 40)],
-      RATING_RULES,
-      "monthly",
-    );
-    expect(res.map((p) => p.id)).toEqual(["low", "high"]);
-    expect(res.map((p) => p.rank)).toEqual([1, 2]);
-  });
-
-  it("breaks equal win rate by wins, then by point_diff descending including negatives", () => {
-    const res = buildLeaderboard(
-      [prof("a", "Ann", 2.5), prof("b", "Bob", 2.5), prof("c", "Cy", 2.5), prof("d", "Dan", 2.5)],
+      [prof("erika", "Erika", 3.8), prof("efren", "Efren", 2.2), prof("dean", "Dean", 3.0)],
       [
-        // Both 50% with 2 wins: c has -5 diff, d has -12 diff -> c ahead of d
-        // a has 50% with 4 wins (beats 2 wins regardless of point diff)
-        // b has 50% with 4 wins and +10 diff (beats a's +2 diff)
-        tot("a", 8, 4, 72, 70),
-        tot("b", 8, 4, 80, 70),
-        tot("c", 4, 2, 35, 40),
-        tot("d", 4, 2, 28, 40),
+        tot("erika", 4, 4, 44, 40),
+        tot("efren", 8, 7, 88, 50),
+        tot("dean", 9, 9, 99, 55),
       ],
       RATING_RULES,
       "monthly",
     );
-    expect(res.map((p) => p.id)).toEqual(["b", "a", "c", "d"]);
-    expect(res.map((p) => p.point_diff)).toEqual([10, 2, -5, -12]);
+    expect(res.map((p) => p.id)).toEqual(["dean", "efren", "erika"]);
+    expect(res.map((p) => p.rank)).toEqual([1, 2, 3]);
+  });
+
+  it("breaks equal wins by win rate, then by point_diff descending including negatives", () => {
+    const res = buildLeaderboard(
+      [prof("a", "Ann", 2.5), prof("b", "Bob", 2.5), prof("c", "Cy", 2.5), prof("d", "Dan", 2.5)],
+      [
+        // All have 4 wins:
+        // a: 4/5 (80%) -> #1
+        // b: 4/8 (50%, +10 diff) -> #2
+        // c: 4/8 (50%, -5 diff) -> #3
+        // d: 4/8 (50%, -12 diff) -> #4
+        tot("a", 5, 4, 50, 45),
+        tot("b", 8, 4, 80, 70),
+        tot("c", 8, 4, 65, 70),
+        tot("d", 8, 4, 58, 70),
+      ],
+      RATING_RULES,
+      "monthly",
+    );
+    expect(res.map((p) => p.id)).toEqual(["a", "b", "c", "d"]);
+    expect(res.map((p) => p.point_diff)).toEqual([5, 10, -5, -12]);
     expect(res.map((p) => p.rank)).toEqual([1, 2, 3, 4]);
   });
 

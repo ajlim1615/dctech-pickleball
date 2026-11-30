@@ -81,8 +81,8 @@ export function RankingsLadder({
         {sortHeader("name")}
         {isMonthly ? (
           <>
-            {sortHeader("win_rate", "center")}
             {sortHeader("won", "center")}
+            {sortHeader("win_rate", "center")}
             {sortHeader("games", "center")}
             {sortHeader("point_diff", "right")}
           </>
@@ -163,7 +163,8 @@ export function RankingsLadder({
 
                 {/* Primary stat: on phones it sits at the end with the View button */}
                 <span className="sm:text-center font-mono text-sm font-bold tabular-nums text-slate-900 dark:text-slate-100 flex items-center justify-end sm:justify-center gap-2">
-                  {isMonthly ? `${player.win_rate}%` : formatRating(player.skill_rating)}
+                  <span className="sm:hidden">{config.formatPrimaryStat(player)}</span>
+                  <span className="hidden sm:inline">{isMonthly ? player.games_won : formatRating(player.skill_rating)}</span>
                   <button
                     type="button"
                     onClick={() => onView(player)}
@@ -176,7 +177,7 @@ export function RankingsLadder({
 
                 {isMonthly ? (
                   <>
-                    <span className="hidden sm:block text-center font-mono text-sm tabular-nums text-slate-700 dark:text-slate-300">{player.games_won}</span>
+                    <span className="hidden sm:block text-center font-mono text-sm font-bold tabular-nums text-emerald-600 dark:text-emerald-400">{player.win_rate}%</span>
                     <span className="hidden sm:block text-center font-mono text-sm tabular-nums text-slate-700 dark:text-slate-300">{player.games_played}</span>
                     <span className={`hidden sm:block text-right font-mono text-sm font-bold tabular-nums ${diffColor}`}>
                       {formatPointDiff(player.point_diff)}
