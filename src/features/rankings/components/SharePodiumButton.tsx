@@ -19,146 +19,44 @@ interface SharePodiumButtonProps {
   filename: string;
 }
 
+const PODIUM_PLACES = {
+  1: {
+    accent: "#f5c84c",
+    blockBg: "#172636",
+    blockBorder: "#253a50",
+    stepHeight: 270,
+    avatarSize: 168,
+    order: 2,
+    tag: "CHAMPION",
+  },
+  2: {
+    accent: "#cbd5e1",
+    blockBg: "#121f2d",
+    blockBorder: "#223447",
+    stepHeight: 200,
+    avatarSize: 136,
+    order: 1,
+    tag: "2ND PLACE",
+  },
+  3: {
+    accent: "#d98b4a",
+    blockBg: "#121f2d",
+    blockBorder: "#223447",
+    stepHeight: 152,
+    avatarSize: 136,
+    order: 3,
+    tag: "3RD PLACE",
+  },
+} as const;
+
+type Place = 1 | 2 | 3;
+
 function initials(name: string) {
   const parts = name.trim().split(/\s+/);
   return ((parts[0]?.[0] ?? "") + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase() || "P";
 }
 
-function padRank(rank: number) {
-  return rank < 10 ? `#0${rank}` : `#${rank}`;
-}
-
-function RunnerUpCard({
-  player,
-  place,
-  mode,
-}: {
-  player: RankedPlayer | null;
-  place: 2 | 3;
-  mode: LeaderboardMode;
-}) {
-  const isMonthly = mode === "monthly";
-  const rank = player?.rank ?? place;
-  const accent = rank === 1 ? "#f5c84c" : rank === 2 ? "#cbd5e1" : "#d98b4a";
-  const label = player?.tied ? "TIED" : place === 2 ? "RUNNER-UP" : "THIRD PLACE";
-  const name = player ? player.full_name || player.display_name || "Player" : "Open spot";
-
-  return (
-    <div
-      style={{
-        backgroundColor: "#131e2c",
-        border: player ? "1px solid #243245" : "2px dashed #243245",
-        borderTop: `4px solid ${accent}`,
-        borderRadius: "24px",
-        padding: "26px 28px",
-        display: "flex",
-        flexDirection: "column",
-        justifyContent: "space-between",
-        gap: "18px",
-        boxSizing: "border-box",
-      }}
-    >
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-        <span
-          style={{
-            fontSize: "24px",
-            fontWeight: 900,
-            letterSpacing: "0.02em",
-            color: accent,
-          }}
-        >
-          {padRank(rank)}
-        </span>
-        <span
-          style={{
-            fontSize: "13px",
-            fontWeight: 800,
-            letterSpacing: "0.14em",
-            color: "#8fa1b8",
-          }}
-        >
-          {label}
-        </span>
-      </div>
-
-      <div style={{ display: "flex", alignItems: "center", gap: "18px" }}>
-        {player?.avatar_url ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={player.avatar_url}
-            alt=""
-            crossOrigin="anonymous"
-            style={{
-              width: "84px",
-              height: "84px",
-              borderRadius: "18px",
-              objectFit: "cover",
-              border: `2px solid ${accent}`,
-              backgroundColor: "#0c131c",
-              flexShrink: 0,
-              display: "block",
-            }}
-          />
-        ) : (
-          <div
-            style={{
-              width: "84px",
-              height: "84px",
-              borderRadius: "18px",
-              border: player ? `2px solid ${accent}` : "2px dashed #334155",
-              backgroundColor: "#0c131c",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontSize: "28px",
-              fontWeight: 800,
-              color: player ? "#e2e8f0" : "#475569",
-              flexShrink: 0,
-            }}
-          >
-            {player ? initials(name) : "—"}
-          </div>
-        )}
-
-        <div style={{ minWidth: 0, flex: 1 }}>
-          <div
-            style={{
-              fontSize: "25px",
-              fontWeight: 800,
-              lineHeight: 1.15,
-              color: player ? "#ffffff" : "#64748b",
-              overflow: "hidden",
-              textOverflow: "ellipsis",
-              whiteSpace: "nowrap",
-            }}
-          >
-            {name}
-          </div>
-          {player ? (
-            <div
-              style={{
-                marginTop: "6px",
-                fontSize: "17px",
-                fontWeight: 700,
-                color: "#cbd5e1",
-              }}
-            >
-              {isMonthly
-                ? `${player.games_won}-${player.games_lost} · ${player.win_rate}% · ${formatPointDiff(player.point_diff)} pts`
-                : `${formatRating(player.skill_rating)} · ${ratingLevel(player.skill_rating)} · ${player.win_rate}%`}
-            </div>
-          ) : (
-            <div style={{ marginTop: "6px", fontSize: "15px", fontWeight: 600, color: "#64748b" }}>
-              Unclaimed
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function EditorialPosterCanvas({
+function PodiumPosterCanvas({
   slots,
   totalPlayers,
   mode,
@@ -170,16 +68,11 @@ function EditorialPosterCanvas({
   periodLabel?: string;
 }) {
   const isMonthly = mode === "monthly";
-  const champion = slots[0] ?? null;
-  const second = slots[1] ?? null;
-  const third = slots[2] ?? null;
-
   const title = isMonthly ? (periodLabel ?? "Monthly").toUpperCase() : "ALL-TIME";
   const subtitle = isMonthly
-    ? "MONTHLY STANDINGS · WINS, WIN RATE & POINT DIFF"
-    : "CLUB ELO STANDINGS · OFFICIAL RANKED LADDER";
+    ? "MONTHLY PODIUM · WINS, WIN RATE & POINT DIFF"
+    : "CLUB ELO PODIUM · OFFICIAL TOP 3 STANDINGS";
   const dateStamp = formatPHTDate(new Date(), { month: "short", day: "numeric", year: "numeric" }).toUpperCase();
-  const championName = champion ? champion.full_name || champion.display_name || "Player" : "No champion yet";
 
   return (
     <div
@@ -188,17 +81,17 @@ function EditorialPosterCanvas({
         width: "1080px",
         height: "1080px",
         overflow: "hidden",
-        backgroundColor: "#0c131c",
+        backgroundColor: "#0b1622",
         color: "#ffffff",
         fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
         display: "flex",
         flexDirection: "column",
         justifyContent: "space-between",
-        padding: "58px 64px 48px",
+        padding: "56px 64px 44px",
         boxSizing: "border-box",
       }}
     >
-      {/* Crisp solid top accent bar */}
+      {/* Solid top volt-lime bar */}
       <div
         style={{
           position: "absolute",
@@ -210,22 +103,33 @@ function EditorialPosterCanvas({
         }}
       />
 
-      {/* Masthead */}
+      {/* Subtle flat architectural court lines */}
+      <svg
+        viewBox="0 0 1080 1080"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        style={{ position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none" }}
+      >
+        <line x1="64" y1="215" x2="1016" y2="215" stroke="#172638" strokeWidth="2" />
+        <line x1="64" y1="976" x2="1016" y2="976" stroke="#172638" strokeWidth="2" />
+      </svg>
+
+      {/* Editorial Masthead (single club badge, no footer repeat) */}
       <div
         style={{
+          position: "relative",
+          zIndex: 2,
           display: "flex",
           alignItems: "flex-start",
           justifyContent: "space-between",
           gap: "24px",
-          borderBottom: "1px solid #1e2c3e",
-          paddingBottom: "28px",
         }}
       >
         <div>
           <h1
             style={{
               margin: 0,
-              fontSize: "64px",
+              fontSize: "62px",
               fontWeight: 900,
               letterSpacing: "-0.03em",
               lineHeight: 0.98,
@@ -237,9 +141,9 @@ function EditorialPosterCanvas({
           <p
             style={{
               margin: "12px 0 0",
-              fontSize: "16px",
+              fontSize: "15px",
               fontWeight: 700,
-              letterSpacing: "0.12em",
+              letterSpacing: "0.14em",
               color: "#8fa1b8",
             }}
           >
@@ -250,7 +154,7 @@ function EditorialPosterCanvas({
         <div
           style={{
             backgroundColor: "#d4e938",
-            color: "#0c131c",
+            color: "#0b1622",
             padding: "10px 18px",
             borderRadius: "10px",
             fontSize: "15px",
@@ -265,203 +169,219 @@ function EditorialPosterCanvas({
         </div>
       </div>
 
-      {/* Hero #01 Champion Spotlight */}
+      {/* Stepped Podium Stage (2 · 1 · 3) */}
       <div
         style={{
-          backgroundColor: "#131e2c",
-          border: "2px solid #f5c84c",
-          borderRadius: "28px",
-          padding: "36px",
-          display: "flex",
-          alignItems: "center",
-          gap: "36px",
-          boxSizing: "border-box",
+          position: "relative",
+          zIndex: 2,
+          display: "grid",
+          gridTemplateColumns: "1fr 1.14fr 1fr",
+          alignItems: "end",
+          gap: "24px",
+          flex: 1,
+          paddingTop: "24px",
+          paddingBottom: "8px",
         }}
       >
-        {champion?.avatar_url ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={champion.avatar_url}
-            alt=""
-            crossOrigin="anonymous"
-            style={{
-              width: "236px",
-              height: "236px",
-              borderRadius: "24px",
-              objectFit: "cover",
-              border: "3px solid #f5c84c",
-              backgroundColor: "#0c131c",
-              flexShrink: 0,
-              display: "block",
-            }}
-          />
-        ) : (
-          <div
-            style={{
-              width: "236px",
-              height: "236px",
-              borderRadius: "24px",
-              border: champion ? "3px solid #f5c84c" : "2px dashed #334155",
-              backgroundColor: "#0c131c",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontSize: "68px",
-              fontWeight: 900,
-              color: champion ? "#f5c84c" : "#475569",
-              flexShrink: 0,
-            }}
-          >
-            {champion ? initials(championName) : "?"}
-          </div>
-        )}
+        {slots.map((player, idx) => {
+          const place = (idx + 1) as Place;
+          const rank = player?.rank ?? place;
+          const look = PODIUM_PLACES[Math.min(3, rank) as Place];
+          const geometry = PODIUM_PLACES[place];
+          const name = player ? player.full_name || player.display_name || "Player" : "Open spot";
+          const blockTag = player?.tied ? "TIED" : look.tag;
 
-        <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: "14px" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
-            <span
+          return (
+            <div
+              key={player ? player.id : `open-${place}`}
               style={{
-                display: "inline-flex",
+                order: geometry.order,
+                display: "flex",
+                flexDirection: "column",
                 alignItems: "center",
-                gap: "8px",
-                backgroundColor: "#f5c84c",
-                color: "#2b1a00",
-                padding: "6px 14px",
-                borderRadius: "8px",
-                fontSize: "15px",
-                fontWeight: 900,
-                letterSpacing: "0.1em",
+                textAlign: "center",
               }}
             >
-              <Crown size={16} strokeWidth={2.6} />
-              {champion?.tied ? "#01 · TIED LEADER" : "#01 · CHAMPION"}
-            </span>
+              {/* Player Info Above Step */}
+              <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
+                {rank === 1 && player && (
+                  <Crown
+                    size={40}
+                    strokeWidth={2.4}
+                    style={{ color: "#f5c84c", marginBottom: "10px" }}
+                  />
+                )}
 
-            {champion && champion.win_streak >= HOT_STREAK_MIN && (
-              <span
+                {player?.avatar_url ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={player.avatar_url}
+                    alt=""
+                    crossOrigin="anonymous"
+                    style={{
+                      width: `${geometry.avatarSize}px`,
+                      height: `${geometry.avatarSize}px`,
+                      borderRadius: "999px",
+                      objectFit: "cover",
+                      border: `5px solid ${look.accent}`,
+                      backgroundColor: "#121f2d",
+                      display: "block",
+                    }}
+                  />
+                ) : (
+                  <div
+                    style={{
+                      width: `${geometry.avatarSize}px`,
+                      height: `${geometry.avatarSize}px`,
+                      borderRadius: "999px",
+                      border: player ? `5px solid ${look.accent}` : "3px dashed #334155",
+                      backgroundColor: "#121f2d",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      fontSize: place === 1 ? "46px" : "36px",
+                      fontWeight: 900,
+                      color: player ? "#f1f5f9" : "#475569",
+                    }}
+                  >
+                    {player ? initials(name) : "?"}
+                  </div>
+                )}
+
+                <div
+                  style={{
+                    marginTop: "18px",
+                    fontSize: place === 1 ? "27px" : "22px",
+                    fontWeight: 900,
+                    lineHeight: 1.15,
+                    color: player ? "#ffffff" : "#64748b",
+                    maxWidth: "290px",
+                  }}
+                >
+                  {name}
+                </div>
+
+                {player && (
+                  <>
+                    {!isMonthly ? (
+                      <>
+                        <div
+                          style={{
+                            marginTop: "6px",
+                            fontSize: place === 1 ? "34px" : "26px",
+                            fontWeight: 900,
+                            color: place === 1 ? "#d4e938" : "#e2e8f0",
+                            lineHeight: 1.1,
+                          }}
+                        >
+                          {formatRating(player.skill_rating)}
+                        </div>
+                        <div
+                          style={{
+                            marginTop: "4px",
+                            fontSize: "15px",
+                            fontWeight: 700,
+                            color: "#8fa1b8",
+                          }}
+                        >
+                          {ratingLevel(player.skill_rating)} · {player.games_won}W {player.games_lost}L
+                        </div>
+                      </>
+                    ) : (
+                      <div
+                        style={{
+                          marginTop: "8px",
+                          fontSize: place === 1 ? "19px" : "17px",
+                          fontWeight: 800,
+                          color: place === 1 ? "#d4e938" : "#cbd5e1",
+                        }}
+                      >
+                        {player.games_won}-{player.games_lost} · {player.win_rate}% · {formatPointDiff(player.point_diff)} pts
+                      </div>
+                    )}
+
+                    {player.win_streak >= HOT_STREAK_MIN && (
+                      <div
+                        style={{
+                          marginTop: "8px",
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: "5px",
+                          padding: "4px 11px",
+                          borderRadius: "8px",
+                          backgroundColor: "#2a1b12",
+                          border: "1px solid #f97316",
+                          color: "#fdba74",
+                          fontSize: "13px",
+                          fontWeight: 800,
+                          letterSpacing: "0.06em",
+                        }}
+                      >
+                        <Flame size={13} />
+                        {player.win_streak}W STREAK
+                      </div>
+                    )}
+                  </>
+                )}
+              </div>
+
+              {/* Architectural Flat Stepped Block (rank shown once, bold & clean) */}
+              <div
                 style={{
-                  display: "inline-flex",
+                  marginTop: "20px",
+                  width: "100%",
+                  height: `${geometry.stepHeight}px`,
+                  borderTopLeftRadius: "24px",
+                  borderTopRightRadius: "24px",
+                  backgroundColor: look.blockBg,
+                  borderTop: `6px solid ${look.accent}`,
+                  borderLeft: `1px solid ${look.blockBorder}`,
+                  borderRight: `1px solid ${look.blockBorder}`,
+                  display: "flex",
+                  flexDirection: "column",
                   alignItems: "center",
-                  gap: "5px",
-                  backgroundColor: "#2a1b12",
-                  border: "1px solid #f97316",
-                  color: "#fdba74",
-                  padding: "6px 12px",
-                  borderRadius: "8px",
-                  fontSize: "14px",
-                  fontWeight: 800,
-                  letterSpacing: "0.06em",
+                  justifyContent: "space-between",
+                  padding: "24px 16px 20px",
+                  boxSizing: "border-box",
                 }}
               >
-                <Flame size={15} />
-                {champion.win_streak}W STREAK
-              </span>
-            )}
-          </div>
-
-          <div
-            style={{
-              fontSize: "46px",
-              fontWeight: 900,
-              lineHeight: 1.06,
-              letterSpacing: "-0.02em",
-              color: "#ffffff",
-            }}
-          >
-            {championName}
-          </div>
-
-          {champion && (
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(3, 1fr)",
-                gap: "12px",
-                marginTop: "6px",
-                paddingTop: "18px",
-                borderTop: "1px solid #243245",
-              }}
-            >
-              {isMonthly ? (
-                <>
-                  <div>
-                    <div style={{ fontSize: "12px", fontWeight: 700, letterSpacing: "0.12em", color: "#8fa1b8" }}>
-                      RECORD
-                    </div>
-                    <div style={{ marginTop: "4px", fontSize: "30px", fontWeight: 900, color: "#d4e938" }}>
-                      {champion.games_won}-{champion.games_lost}
-                    </div>
-                  </div>
-                  <div>
-                    <div style={{ fontSize: "12px", fontWeight: 700, letterSpacing: "0.12em", color: "#8fa1b8" }}>
-                      WIN RATE
-                    </div>
-                    <div style={{ marginTop: "4px", fontSize: "30px", fontWeight: 900, color: "#ffffff" }}>
-                      {champion.win_rate}%
-                    </div>
-                  </div>
-                  <div>
-                    <div style={{ fontSize: "12px", fontWeight: 700, letterSpacing: "0.12em", color: "#8fa1b8" }}>
-                      POINT DIFF
-                    </div>
-                    <div style={{ marginTop: "4px", fontSize: "30px", fontWeight: 900, color: "#34d399" }}>
-                      {formatPointDiff(champion.point_diff)}
-                    </div>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <div>
-                    <div style={{ fontSize: "12px", fontWeight: 700, letterSpacing: "0.12em", color: "#8fa1b8" }}>
-                      RATING
-                    </div>
-                    <div style={{ marginTop: "4px", fontSize: "30px", fontWeight: 900, color: "#d4e938" }}>
-                      {formatRating(champion.skill_rating)}
-                    </div>
-                  </div>
-                  <div>
-                    <div style={{ fontSize: "12px", fontWeight: 700, letterSpacing: "0.12em", color: "#8fa1b8" }}>
-                      TIER
-                    </div>
-                    <div style={{ marginTop: "4px", fontSize: "24px", fontWeight: 800, color: "#ffffff", lineHeight: 1.25 }}>
-                      {ratingLevel(champion.skill_rating)}
-                    </div>
-                  </div>
-                  <div>
-                    <div style={{ fontSize: "12px", fontWeight: 700, letterSpacing: "0.12em", color: "#8fa1b8" }}>
-                      RECORD
-                    </div>
-                    <div style={{ marginTop: "4px", fontSize: "28px", fontWeight: 900, color: "#34d399" }}>
-                      {champion.games_won}W-{champion.games_lost}L
-                    </div>
-                  </div>
-                </>
-              )}
+                <span
+                  style={{
+                    fontSize: place === 1 ? "104px" : "80px",
+                    fontWeight: 900,
+                    lineHeight: 0.9,
+                    color: look.accent,
+                    opacity: player ? 1 : 0.35,
+                  }}
+                >
+                  {rank}
+                </span>
+                <span
+                  style={{
+                    fontSize: "13px",
+                    fontWeight: 800,
+                    letterSpacing: "0.16em",
+                    color: player ? "#94a3b8" : "#475569",
+                  }}
+                >
+                  {blockTag}
+                </span>
+              </div>
             </div>
-          )}
-        </div>
+          );
+        })}
       </div>
 
-      {/* #02 & #03 Split Row */}
+      {/* Minimal Footer */}
       <div
         style={{
-          display: "grid",
-          gridTemplateColumns: "1fr 1fr",
-          gap: "24px",
-        }}
-      >
-        <RunnerUpCard player={second} place={2} mode={mode} />
-        <RunnerUpCard player={third} place={3} mode={mode} />
-      </div>
-
-      {/* Single Minimal Footer */}
-      <div
-        style={{
+          position: "relative",
+          zIndex: 2,
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
-          borderTop: "1px solid #1e2c3e",
-          paddingTop: "20px",
-          fontSize: "15px",
+          paddingTop: "18px",
+          fontSize: "14px",
           fontWeight: 700,
           letterSpacing: "0.1em",
           color: "#8fa1b8",
@@ -478,7 +398,7 @@ function EditorialPosterCanvas({
   );
 }
 
-/** Opens a preview modal of the 1080×1080 flat editorial standings poster and exports/shares as PNG. */
+/** Opens a preview modal of the 1080×1080 flat stepped podium poster and exports/shares as PNG. */
 export function SharePodiumButton({
   slots,
   totalPlayers,
@@ -511,7 +431,7 @@ export function SharePodiumButton({
         if (typeof navigator !== "undefined" && navigator.canShare?.({ files: [file] })) {
           try {
             await navigator.share({
-              title: mode === "monthly" && periodLabel ? `${periodLabel} Standings` : "DCTECH Pickleball Standings",
+              title: mode === "monthly" && periodLabel ? `${periodLabel} Podium` : "DCTECH Pickleball Podium",
               files: [file],
             });
             setStatus("done");
@@ -533,7 +453,7 @@ export function SharePodiumButton({
       setStatus("done");
       setTimeout(() => setStatus("idle"), 2000);
     } catch (err) {
-      console.error("Failed to export standings poster:", err);
+      console.error("Failed to export podium poster:", err);
       setStatus("idle");
     }
   }
@@ -553,7 +473,7 @@ export function SharePodiumButton({
         <div className="relative w-[min(92vw,440px)] rounded-3xl border border-slate-800 bg-slate-950 p-4 sm:p-5 shadow-2xl space-y-4 cursor-default">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-sm font-extrabold text-white">Share Standings Poster</h2>
+              <h2 className="text-sm font-extrabold text-white">Share Podium Card</h2>
               <p className="text-xs text-slate-400">1080×1080 PNG ready for group chats & posts</p>
             </div>
             <button
@@ -567,7 +487,7 @@ export function SharePodiumButton({
           </div>
 
           {/* Scaled Live Preview */}
-          <div className="relative mx-auto aspect-square w-full max-w-[380px] overflow-hidden rounded-2xl border border-slate-800 shadow-lg bg-[#0c131c]">
+          <div className="relative mx-auto aspect-square w-full max-w-[380px] overflow-hidden rounded-2xl border border-slate-800 shadow-lg bg-[#0b1622]">
             <div
               style={{
                 width: "1080px",
@@ -577,7 +497,7 @@ export function SharePodiumButton({
                 pointerEvents: "none",
               }}
             >
-              <EditorialPosterCanvas
+              <PodiumPosterCanvas
                 slots={slots}
                 totalPlayers={totalPlayers}
                 mode={mode}
@@ -599,7 +519,7 @@ export function SharePodiumButton({
             }}
           >
             <div ref={exportRef}>
-              <EditorialPosterCanvas
+              <PodiumPosterCanvas
                 slots={slots}
                 totalPlayers={totalPlayers}
                 mode={mode}
