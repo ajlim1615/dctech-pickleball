@@ -2,6 +2,12 @@ import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/features/auth/api/authActions";
 import { getPlayerMatchHistory, getPlayerRatingHistory } from "@/features/players/api/playerActions";
 import { ProfileView } from "@/features/players/components/ProfileView";
+import {
+  getLeaderboard,
+  getMonthlyChampions,
+  getMonthlyLeaderboard,
+} from "@/features/rankings/api/rankingActions";
+import { currentPhtMonthKey, formatMonthLabel } from "@/features/rankings/utils/months";
 import type { Profile } from "@/types";
 
 export default async function ProfilePage() {
@@ -27,10 +33,33 @@ export default async function ProfilePage() {
     updated_at: new Date().toISOString(),
   };
 
-  const [matches, ratingHistory] = await Promise.all([
+  const currentMonth = currentPhtMonthKey();
+  const [matches, ratingHistory, allTimeBoard, monthlyRes, champions] = await Promise.all([
     getPlayerMatchHistory(authData.user.id, { limit: 100, includePlacements: true }),
     getPlayerRatingHistory(authData.user.id),
+    getLeaderboard(),
+    getMonthlyLeaderboard(currentMonth),
+    getMonthlyChampions(),
   ]);
 
-  return <ProfileView profile={profile} matches={matches} ratingHistory={ratingHistory} />;
+  const allTimeStanding = allTimeBoard.find((p) => p.id === authData.user.id) ?? null;
+  const monthlyStanding = monthlyRes.rankings.find((p) => p.id === authData.user.id) ?? null;
+  const championMonths = champions
+    .filter((entry) => entry.winners.some((w) => w.id === authData.user.id))
+    .map((entry) => ({ month: entry.month, label: formatMonthLabel(entry.month) }));
+
+  return (
+    <ProfileView
+      profile={profile}
+      matches={matches}
+      ratingHistory={ratingHistory}
+      rankingSnapshot={{
+        monthKey: currentMonth,
+        monthLabel: formatMonthLabel(currentMonth),
+        allTimeStanding,
+        monthlyStanding,
+        championMonths,
+      }}
+    />
+  );
 }

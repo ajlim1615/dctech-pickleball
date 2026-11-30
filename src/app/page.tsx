@@ -461,9 +461,11 @@ export default async function HomePage() {
                             </div>
                           </div>
 
-                          <p className="text-xs text-slate-600 dark:text-slate-400 line-clamp-2">
-                            {cleanSessionDescription(session.description) || "DCTECH open play on all arena courts."}
-                          </p>
+                          <SessionDescription
+                            text={cleanSessionDescription(session.description)}
+                            variant="surface"
+                            fallback="DCTECH open play on all arena courts."
+                          />
                         </div>
 
                         <div className="pt-2.5 border-t border-slate-200/70 dark:border-slate-800/70 flex items-center justify-between gap-2 flex-wrap">
