@@ -410,7 +410,7 @@ function PodiumPosterCanvas({
           color: "#94a3b8",
         }}
       >
-        <span>DCPaddl · DCTECH Pickleball</span>
+        <span>DCTECH Pickleball Club</span>
         <span>Updated {dateStamp} (PHT)</span>
       </div>
     </div>
