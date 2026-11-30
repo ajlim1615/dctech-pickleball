@@ -72,3 +72,12 @@ export function resolveMonthKey(requested: string | null | undefined, currentMon
   }
   return currentMonth;
 }
+
+/** Ensures a valid past selectedMonth (even with 0 games) stays selectable in the month picker. */
+export function mergeSelectableMonths(
+  availableMonths: string[],
+  selectedMonth: string,
+  currentMonth: string,
+): string[] {
+  return buildAvailableMonths([...availableMonths, selectedMonth], currentMonth);
+}

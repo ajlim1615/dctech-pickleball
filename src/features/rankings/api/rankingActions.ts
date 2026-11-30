@@ -18,7 +18,7 @@ export async function getLeaderboard(options?: {
   mode?: LeaderboardMode;
 }): Promise<RankedPlayer[]> {
   const supabase = await createClient();
-  const mode: LeaderboardMode = options?.mode ?? "all_time";
+  const mode: LeaderboardMode = options?.mode === "monthly" ? "monthly" : "all_time";
 
   // Totals come from the database: only completed matches in active/completed,
   // non-[ranked:false] sessions count (see ranked_completed_matches / leaderboard_stats_range).
@@ -26,7 +26,7 @@ export async function getLeaderboard(options?: {
   // played in that month so past-month archives stay accurate if someone is later deactivated.
   let profilesQuery = supabase
     .from("profiles")
-    .select("id, email, full_name, display_name, avatar_url, skill_rating, role, is_active, employee_no")
+    .select("id, email, full_name, display_name, avatar_url, skill_rating, role, is_active, employee_no, is_guest")
     .neq("email", "admin@dctechmicro.com");
 
   if (mode === "all_time") {

@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { Profile, Match, PlayerRatingHistory, Database } from "@/types";
 import { deleteAvatar, saveAvatar } from "@/features/players/server/avatarStorage";
 import { computeSessionLeaderboard } from "@/features/sessions/utils/sessionLeaderboard";
-import type { SessionPlacement } from "@/features/players/utils/sessionHistory";
+import { isCountedRankedSession, type SessionPlacement } from "@/features/players/utils/sessionHistory";
 
 export async function getProfile(userId: string): Promise<Profile | null> {
   const supabase = await createClient();
@@ -66,51 +66,109 @@ export async function updateProfile(userId: string, formData: FormData) {
 
 export async function getPlayerMatchHistory(
   userId: string,
-  options: { limit?: number; includePlacements?: boolean; since?: string; until?: string } = {}
+  options: {
+    limit?: number;
+    includePlacements?: boolean;
+    since?: string;
+    until?: string;
+    rankedOnly?: boolean;
+  } = {}
 ) {
   const limit = options.limit ?? 15;
   const includePlacements = options.includePlacements ?? false;
+  const rankedOnly = options.rankedOnly ?? false;
   const hasDateRange = Boolean(options.since || options.until);
   const supabase = await createClient();
 
-  // 1. Fetch match_players entries for this user
-  const { data: playerEntries, error: mpError } = await supabase
-    .from("match_players")
-    .select("id, match_id, team, created_at")
-    .eq("player_id", userId)
-    .order("created_at", { ascending: false })
-    .limit(hasDateRange ? 1000 : Math.max(30, limit * 2));
-
-  if (mpError || !playerEntries || playerEntries.length === 0) {
-    if (mpError) console.error("Error fetching match_players:", mpError.message);
-    return [];
-  }
-
-  // Deduplicate by match_id so each match is only represented once
-  const seenMatchIds = new Set<string>();
-  const uniquePlayerEntries = playerEntries.filter((pe) => {
-    if (!pe.match_id || seenMatchIds.has(pe.match_id)) return false;
-    seenMatchIds.add(pe.match_id);
-    return true;
-  });
-
-  const matchIds = Array.from(seenMatchIds);
-  if (matchIds.length === 0) return [];
-
-  // 2. Fetch matches, courts, all match_players, and sessions in parallel
-  let matchesQuery = supabase
-    .from("matches")
-    .select("id, session_id, court_id, format, status, team_a_score, team_b_score, winning_team, started_at, ended_at, is_verified, created_at")
-    .in("id", matchIds);
+  type PlayerMatchEntry = { id: string; match_id: string; team: string; created_at: string | null };
+  let uniquePlayerEntries: PlayerMatchEntry[] = [];
+  let preloadedMatches: Array<{
+    id: string;
+    session_id: string | null;
+    court_id: string | null;
+    format: string;
+    status: string;
+    team_a_score: number;
+    team_b_score: number;
+    winning_team: string | null;
+    started_at: string | null;
+    ended_at: string | null;
+    is_verified: boolean;
+    created_at: string;
+  }> | null = null;
 
   if (hasDateRange) {
-    matchesQuery = matchesQuery.eq("status", "completed");
-    if (options.since) matchesQuery = matchesQuery.gte("ended_at", options.since);
-    if (options.until) matchesQuery = matchesQuery.lt("ended_at", options.until);
+    // Query matches in [since, until) first via inner join on match_players so we never
+    // send hundreds of lifetime match UUIDs in PostgREST `.in(...)` URL query strings.
+    let rangedQuery = supabase
+      .from("matches")
+      .select(
+        "id, session_id, court_id, format, status, team_a_score, team_b_score, winning_team, started_at, ended_at, is_verified, created_at, my_entry:match_players!inner(id, match_id, team, created_at, player_id)"
+      )
+      .eq("status", "completed")
+      .eq("my_entry.player_id", userId)
+      .order("ended_at", { ascending: false })
+      .limit(limit);
+
+    if (options.since) rangedQuery = rangedQuery.gte("ended_at", options.since);
+    if (options.until) rangedQuery = rangedQuery.lt("ended_at", options.until);
+
+    const { data: rangedMatches, error: rangedError } = await rangedQuery;
+    if (rangedError || !rangedMatches || rangedMatches.length === 0) {
+      if (rangedError) console.error("Error fetching ranged matches:", rangedError.message);
+      return [];
+    }
+
+    const seen = new Set<string>();
+    preloadedMatches = [];
+    for (const row of rangedMatches as any[]) {
+      if (!row?.id || seen.has(row.id)) continue;
+      seen.add(row.id);
+      const entry = Array.isArray(row.my_entry) ? row.my_entry[0] : row.my_entry;
+      if (!entry) continue;
+      uniquePlayerEntries.push({
+        id: entry.id,
+        match_id: row.id,
+        team: entry.team,
+        created_at: entry.created_at ?? row.ended_at ?? row.created_at,
+      });
+      const { my_entry: _ignored, ...matchCols } = row;
+      preloadedMatches.push(matchCols);
+    }
+  } else {
+    // 1. Fetch match_players entries for this user
+    const { data: playerEntries, error: mpError } = await supabase
+      .from("match_players")
+      .select("id, match_id, team, created_at")
+      .eq("player_id", userId)
+      .order("created_at", { ascending: false })
+      .limit(Math.max(30, limit * 2));
+
+    if (mpError || !playerEntries || playerEntries.length === 0) {
+      if (mpError) console.error("Error fetching match_players:", mpError.message);
+      return [];
+    }
+
+    // Deduplicate by match_id so each match is only represented once
+    const seenMatchIds = new Set<string>();
+    uniquePlayerEntries = playerEntries.filter((pe) => {
+      if (!pe.match_id || seenMatchIds.has(pe.match_id)) return false;
+      seenMatchIds.add(pe.match_id);
+      return true;
+    });
   }
 
+  const matchIds = uniquePlayerEntries.map((pe) => pe.match_id);
+  if (matchIds.length === 0) return [];
+
+  // 2. Fetch matches (if not preloaded), courts, all match_players, and sessions in parallel
   const [matchesRes, courtsRes, allMatchPlayersRes, sessionsRes] = await Promise.all([
-    matchesQuery,
+    preloadedMatches
+      ? Promise.resolve({ data: preloadedMatches, error: null })
+      : supabase
+          .from("matches")
+          .select("id, session_id, court_id, format, status, team_a_score, team_b_score, winning_team, started_at, ended_at, is_verified, created_at")
+          .in("id", matchIds),
     supabase
       .from("courts")
       .select("id, name"),
@@ -120,7 +178,7 @@ export async function getPlayerMatchHistory(
       .in("match_id", matchIds),
     supabase
       .from("sessions")
-      .select("id, title, status"),
+      .select("id, title, status, description"),
   ]);
 
   if (matchesRes.error) {
@@ -223,6 +281,7 @@ export async function getPlayerMatchHistory(
 
       const courtName = match.court_id ? courtMap.get(match.court_id) || `Court` : "Court";
       const sessionObj = match.session_id ? sessionMap.get(match.session_id) : null;
+      if (rankedOnly && !isCountedRankedSession(sessionObj)) return null;
       const sessionTitle = sessionObj?.title || "Open Play Session";
       const sessionStatus = sessionObj?.status || "active";
 

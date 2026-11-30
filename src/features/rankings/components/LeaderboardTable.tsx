@@ -11,7 +11,7 @@ import {
   type RankedPlayer,
 } from "../api/rankingActions";
 import { PlayerPhotoViewer, type PhotoTarget } from "@/features/players/components/PlayerPhotoViewer";
-import { currentPhtMonthKey, formatMonthLabel, monthRangePht } from "../utils/months";
+import { currentPhtMonthKey, formatMonthLabel, mergeSelectableMonths, monthRangePht } from "../utils/months";
 import { podiumSlots } from "../utils/podium";
 import { RankingsPodium } from "./RankingsPodium";
 import { RankingsLadder, type SortField, type SortOrder } from "./RankingsLadder";
@@ -39,15 +39,17 @@ export function LeaderboardTable({
   canRemovePhotos = false,
 }: LeaderboardTableProps) {
   const defaultMonth = initialMonth || availableMonths?.[0] || currentPhtMonthKey();
-  const months = useMemo(
-    () => (availableMonths && availableMonths.length > 0 ? availableMonths : [defaultMonth]),
-    [availableMonths, defaultMonth],
-  );
 
   const [view, setView] = useState<LeaderboardMode>(initialView);
   const [selectedMonth, setSelectedMonth] = useState<string>(defaultMonth);
   const [rankings, setRankings] = useState<RankedPlayer[]>(initialRankings);
   const [isLoadingView, setIsLoadingView] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  const months = useMemo(
+    () => mergeSelectableMonths(availableMonths ?? [], selectedMonth, currentPhtMonthKey()),
+    [availableMonths, selectedMonth],
+  );
 
   const [search, setSearch] = useState("");
   const [photoTarget, setPhotoTarget] = useState<PhotoTarget | null>(null);
@@ -62,21 +64,29 @@ export function LeaderboardTable({
     new Map([[cacheKeyFor(initialView, defaultMonth), initialRankings]]),
   );
   const requestSeqRef = useRef(0);
+  const matchReqSeqRef = useRef(0);
+  const viewRef = useRef(view);
+  const selectedMonthRef = useRef(selectedMonth);
+  viewRef.current = view;
+  selectedMonthRef.current = selectedMonth;
 
-  // Keep local state and cache fresh when SSR props update (e.g. router.refresh()).
+  // Sync local state when Next.js navigation or router.refresh() delivers new SSR props.
   useEffect(() => {
     const key = cacheKeyFor(initialView, defaultMonth);
     cacheRef.current.set(key, initialRankings);
-    if (view === initialView && (initialView === "all_time" || selectedMonth === defaultMonth)) {
-      setRankings(initialRankings);
-    }
-  }, [initialRankings, initialView, defaultMonth, view, selectedMonth]);
+    setView(initialView);
+    setSelectedMonth(defaultMonth);
+    setRankings(initialRankings);
+    setLoadError(null);
+  }, [initialRankings, initialView, defaultMonth]);
 
   async function loadView(nextView: LeaderboardMode, nextMonth: string) {
+    const seq = ++requestSeqRef.current;
     setView(nextView);
     setSelectedMonth(nextMonth);
     setSortField("rank");
     setSortOrder("asc");
+    setLoadError(null);
 
     if (typeof window !== "undefined") {
       const nextUrl =
@@ -94,7 +104,6 @@ export function LeaderboardTable({
       return;
     }
 
-    const seq = ++requestSeqRef.current;
     setIsLoadingView(true);
     try {
       const data =
@@ -107,6 +116,10 @@ export function LeaderboardTable({
       }
     } catch (err) {
       console.error("Failed to load rankings view:", err);
+      if (requestSeqRef.current === seq) {
+        setRankings([]);
+        setLoadError("Could not load rankings right now. Please try again.");
+      }
     } finally {
       if (requestSeqRef.current === seq) {
         setIsLoadingView(false);
@@ -186,21 +199,28 @@ export function LeaderboardTable({
   }, [rankings, search, sortField, sortOrder]);
 
   async function handleViewPlayer(player: RankedPlayer) {
+    const seq = ++matchReqSeqRef.current;
     setSelectedPlayer(player);
     setIsLoadingMatches(true);
     setPlayerMatches([]);
     try {
-      const range = view === "monthly" ? monthRangePht(selectedMonth) : null;
+      const activeView = viewRef.current;
+      const range = activeView === "monthly" ? monthRangePht(selectedMonthRef.current) : null;
       const history = await getPlayerMatchHistory(player.id, {
         limit: 100,
         includePlacements: true,
+        rankedOnly: activeView === "monthly",
         ...(range ? { since: range.since, until: range.until } : {}),
       });
-      setPlayerMatches(history || []);
+      if (matchReqSeqRef.current === seq) {
+        setPlayerMatches(history || []);
+      }
     } catch (err) {
       console.error("Error fetching player match history:", err);
     } finally {
-      setIsLoadingMatches(false);
+      if (matchReqSeqRef.current === seq) {
+        setIsLoadingMatches(false);
+      }
     }
   }
 
@@ -299,6 +319,12 @@ export function LeaderboardTable({
           <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
             Loading {view === "monthly" ? `${periodLabel} rankings` : "all-time rankings"}...
           </p>
+        </Card>
+      ) : loadError ? (
+        <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50 p-12 text-center shadow-sm">
+          <Trophy className="mx-auto h-12 w-12 text-slate-300 dark:text-slate-600 mb-3" />
+          <h1 className="text-base font-bold text-slate-900 dark:text-slate-100">Unable to load rankings</h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-md mx-auto">{loadError}</p>
         </Card>
       ) : rankings.length === 0 ? (
         <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50 p-12 text-center shadow-sm">

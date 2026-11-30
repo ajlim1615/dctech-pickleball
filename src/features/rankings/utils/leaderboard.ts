@@ -16,7 +16,8 @@ export interface PlayerTotals {
 export type LeaderboardProfile = Pick<
   Profile,
   "id" | "email" | "full_name" | "display_name" | "avatar_url" | "skill_rating" | "role" | "is_active" | "employee_no"
->;
+> &
+  Partial<Pick<Profile, "is_guest">>;
 
 export interface RankedPlayer extends LeaderboardProfile {
   /**

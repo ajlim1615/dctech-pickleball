@@ -197,3 +197,12 @@ export function normalizePlayerMatches(matches: RawPlayerMatchRow[]): FormattedP
     };
   });
 }
+
+/** Matches `public.ranked_completed_matches`: active/completed sessions without `[ranked:false]`. */
+export function isCountedRankedSession(
+  session: { status?: string | null; description?: string | null } | null | undefined,
+): boolean {
+  if (!session) return false;
+  if (session.status !== "active" && session.status !== "completed") return false;
+  return !(session.description || "").includes("[ranked:false]");
+}

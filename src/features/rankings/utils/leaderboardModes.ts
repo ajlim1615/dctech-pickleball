@@ -77,5 +77,5 @@ const MODE_CONFIGS: Record<LeaderboardMode, LeaderboardModeConfig> = {
 };
 
 export function getLeaderboardModeConfig(mode: LeaderboardMode = "all_time"): LeaderboardModeConfig {
-  return MODE_CONFIGS[mode];
+  return MODE_CONFIGS[mode] ?? MODE_CONFIGS.all_time;
 }
