@@ -16,7 +16,7 @@ interface RankingsPageProps {
 
 export default async function RankingsPage({ searchParams }: RankingsPageProps) {
   const params = await searchParams;
-  const initialView: LeaderboardMode = params.view === "monthly" ? "monthly" : "all_time";
+  const initialView: LeaderboardMode = params.view === "all_time" ? "all_time" : "monthly";
   const initialMonth = resolveMonthKey(params.month, currentPhtMonthKey());
 
   const [availableMonths, initialRankings, champions, authData] = await Promise.all([

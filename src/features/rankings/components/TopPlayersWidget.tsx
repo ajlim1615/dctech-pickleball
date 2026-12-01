@@ -30,10 +30,12 @@ export function TopPlayersWidget({
   monthLabel,
   currentUserId,
 }: TopPlayersWidgetProps) {
-  const [mode, setMode] = useState<LeaderboardMode>("all_time");
+  const [mode, setMode] = useState<LeaderboardMode>("monthly");
   const isMonthly = mode === "monthly";
   const players = isMonthly ? monthlyTop : allTimeTop;
-  const rankingsHref = isMonthly ? `/rankings?view=monthly&month=${encodeURIComponent(monthKey)}` : "/rankings";
+  const rankingsHref = isMonthly
+    ? `/rankings?view=monthly&month=${encodeURIComponent(monthKey)}`
+    : "/rankings?view=all_time";
 
   return (
     <div className="lg:absolute lg:inset-0 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/80 p-6 space-y-4 shadow-sm backdrop-blur-md flex flex-col">
@@ -61,25 +63,12 @@ export function TopPlayersWidget({
           </Link>
         </div>
 
-        {/* Compact All-Time / Monthly toggle */}
+        {/* Compact Monthly / All-Time toggle */}
         <div
           role="tablist"
           aria-label="Top players period"
           className="inline-flex rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-950/70 p-0.5"
         >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={!isMonthly}
-            onClick={() => setMode("all_time")}
-            className={`rounded-lg px-3 py-1 text-[11px] font-bold transition-colors cursor-pointer ${
-              !isMonthly
-                ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-2xs"
-                : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
-            }`}
-          >
-            All-Time
-          </button>
           <button
             type="button"
             role="tab"
@@ -92,6 +81,19 @@ export function TopPlayersWidget({
             }`}
           >
             {monthLabel}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={!isMonthly}
+            onClick={() => setMode("all_time")}
+            className={`rounded-lg px-3 py-1 text-[11px] font-bold transition-colors cursor-pointer ${
+              !isMonthly
+                ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-2xs"
+                : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
+            }`}
+          >
+            All-Time
           </button>
         </div>
       </div>

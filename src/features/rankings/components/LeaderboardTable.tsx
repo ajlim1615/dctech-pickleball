@@ -38,7 +38,7 @@ const cacheKeyFor = (mode: LeaderboardMode, month: string) =>
 
 export function LeaderboardTable({
   initialRankings = [],
-  initialView = "all_time",
+  initialView = "monthly",
   initialMonth,
   availableMonths,
   champions = [],
@@ -97,9 +97,9 @@ export function LeaderboardTable({
 
     if (typeof window !== "undefined") {
       const nextUrl =
-        nextView === "monthly"
-          ? `/rankings?view=monthly&month=${encodeURIComponent(nextMonth)}`
-          : "/rankings";
+        nextView === "all_time"
+          ? "/rankings?view=all_time"
+          : `/rankings?view=monthly&month=${encodeURIComponent(nextMonth)}`;
       window.history.replaceState(null, "", nextUrl);
     }
 
@@ -271,19 +271,6 @@ export function LeaderboardTable({
           <button
             type="button"
             role="tab"
-            aria-selected={view === "all_time"}
-            onClick={() => void loadView("all_time", selectedMonth)}
-            className={`rounded-lg px-4 py-2 text-sm font-bold transition-colors cursor-pointer ${
-              view === "all_time"
-                ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs"
-                : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
-            }`}
-          >
-            All-Time
-          </button>
-          <button
-            type="button"
-            role="tab"
             aria-selected={view === "monthly"}
             onClick={() => void loadView("monthly", selectedMonth)}
             className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-bold transition-colors cursor-pointer ${
@@ -294,6 +281,19 @@ export function LeaderboardTable({
           >
             <Calendar className="h-3.5 w-3.5" aria-hidden />
             Monthly
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={view === "all_time"}
+            onClick={() => void loadView("all_time", selectedMonth)}
+            className={`rounded-lg px-4 py-2 text-sm font-bold transition-colors cursor-pointer ${
+              view === "all_time"
+                ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs"
+                : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
+            }`}
+          >
+            All-Time
           </button>
         </div>
 

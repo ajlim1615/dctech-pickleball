@@ -845,36 +845,6 @@ export function ProfileView({
       {/* Rankings Snapshot: All-Time Rank, Current Month Standing, and Past Champion Badges */}
       {rankingSnapshot && profile.email?.toLowerCase() !== "admin@dctechmicro.com" && (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <Link href="/rankings" className="group block">
-            <Card className="h-full border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-4 shadow-xs transition-colors group-hover:border-emerald-500/50">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-                  <Trophy className="h-3.5 w-3.5 text-amber-500" />
-                  All-Time Ranking
-                </span>
-                {rankingSnapshot.allTimeStanding &&
-                  rankingSnapshot.allTimeStanding.win_streak >= HOT_STREAK_MIN && (
-                    <span className="inline-flex items-center gap-0.5 rounded-full bg-orange-500/15 px-2 py-0.5 font-mono text-[10px] font-bold text-orange-600 dark:text-orange-400">
-                      <Flame className="h-3 w-3" aria-hidden />
-                      {rankingSnapshot.allTimeStanding.win_streak}W streak
-                    </span>
-                  )}
-              </div>
-              <div className="mt-2 flex items-baseline justify-between gap-2">
-                <div className="text-2xl font-black font-mono text-slate-900 dark:text-slate-100">
-                  {rankingSnapshot.allTimeStanding?.rank != null
-                    ? `#${rankingSnapshot.allTimeStanding.rank}${rankingSnapshot.allTimeStanding.tied ? " (tied)" : ""}`
-                    : "Unranked"}
-                </div>
-                <span className="text-xs font-mono text-slate-500 dark:text-slate-400">
-                  {rankingSnapshot.allTimeStanding?.rank != null
-                    ? `${ratingLevel(rankingSnapshot.allTimeStanding.skill_rating)} · View ladder →`
-                    : `${rankingSnapshot.allTimeStanding?.gamesToQualify ?? 3} more ranked games`}
-                </span>
-              </div>
-            </Card>
-          </Link>
-
           <Link
             href={`/rankings?view=monthly&month=${encodeURIComponent(rankingSnapshot.monthKey)}`}
             className="group block"
@@ -905,6 +875,36 @@ export function ProfileView({
                   {rankingSnapshot.monthlyStanding
                     ? `${rankingSnapshot.monthlyStanding.games_won}W-${rankingSnapshot.monthlyStanding.games_lost}L · ${rankingSnapshot.monthlyStanding.win_rate}% · ${formatPointDiff(rankingSnapshot.monthlyStanding.point_diff)}`
                     : "View monthly board →"}
+                </span>
+              </div>
+            </Card>
+          </Link>
+
+          <Link href="/rankings?view=all_time" className="group block">
+            <Card className="h-full border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-4 shadow-xs transition-colors group-hover:border-emerald-500/50">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                  <Trophy className="h-3.5 w-3.5 text-amber-500" />
+                  All-Time Ranking
+                </span>
+                {rankingSnapshot.allTimeStanding &&
+                  rankingSnapshot.allTimeStanding.win_streak >= HOT_STREAK_MIN && (
+                    <span className="inline-flex items-center gap-0.5 rounded-full bg-orange-500/15 px-2 py-0.5 font-mono text-[10px] font-bold text-orange-600 dark:text-orange-400">
+                      <Flame className="h-3 w-3" aria-hidden />
+                      {rankingSnapshot.allTimeStanding.win_streak}W streak
+                    </span>
+                  )}
+              </div>
+              <div className="mt-2 flex items-baseline justify-between gap-2">
+                <div className="text-2xl font-black font-mono text-slate-900 dark:text-slate-100">
+                  {rankingSnapshot.allTimeStanding?.rank != null
+                    ? `#${rankingSnapshot.allTimeStanding.rank}${rankingSnapshot.allTimeStanding.tied ? " (tied)" : ""}`
+                    : "Unranked"}
+                </div>
+                <span className="text-xs font-mono text-slate-500 dark:text-slate-400">
+                  {rankingSnapshot.allTimeStanding?.rank != null
+                    ? `${ratingLevel(rankingSnapshot.allTimeStanding.skill_rating)} · View ladder →`
+                    : `${rankingSnapshot.allTimeStanding?.gamesToQualify ?? 3} more ranked games`}
                 </span>
               </div>
             </Card>
