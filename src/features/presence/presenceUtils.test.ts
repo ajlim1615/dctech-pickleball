@@ -101,6 +101,17 @@ describe("presenceUtils", () => {
     });
   });
 
+  it("rejects protocol-relative avatar URLs like // and /\\", () => {
+    const raw = {
+      u1: [{ userId: "u1", displayName: "A", avatarUrl: "//evil.example/p.png", status: "active" }],
+      u2: [{ userId: "u2", displayName: "B", avatarUrl: "/\\evil.example/p.png", status: "active" }],
+    };
+
+    const result = normalizePresenceState(raw);
+    expect(result.find((u) => u.userId === "u1")?.avatarUrl).toBeNull();
+    expect(result.find((u) => u.userId === "u2")?.avatarUrl).toBeNull();
+  });
+
   it("sorts active before idle, current user first within their group, then A-Z", () => {
     const users: OnlineUser[] = [
       { userId: "u3", displayName: "Zoe", avatarUrl: null, skillRating: 3, role: "player", status: "idle" },

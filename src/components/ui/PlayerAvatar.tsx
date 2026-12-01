@@ -60,6 +60,7 @@ export function PlayerAvatar({
     <span className="relative inline-flex shrink-0">
       {avatarEl}
       <span
+        role="img"
         title={statusLabel}
         aria-label={statusLabel}
         className={`absolute bottom-0 right-0 block rounded-full ring-2 ring-white dark:ring-slate-900 ${

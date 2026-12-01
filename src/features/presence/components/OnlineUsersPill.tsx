@@ -34,7 +34,7 @@ function OnlineUsersPopover({
     <div
       role="dialog"
       aria-label="Online players"
-      className="absolute right-0 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-2 shadow-2xl animate-in fade-in zoom-in-95 duration-150 z-50"
+      className="fixed right-4 top-[4.25rem] sm:absolute sm:right-0 sm:top-auto sm:mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-2 shadow-2xl animate-in fade-in zoom-in-95 duration-150 z-50"
     >
       <div className="flex items-center justify-between gap-2 px-2.5 py-2 border-b border-slate-100 dark:border-slate-800/80 mb-1">
         <span className="text-xs font-extrabold tracking-tight text-slate-900 dark:text-slate-100">
@@ -116,10 +116,13 @@ export function OnlineUsersPill({
 }: {
   currentUserId: string;
 }) {
-  const { totalCount, isSynced } = useOnlineCount();
-  const [isOpen, setIsOpen] = useState(false);
+  const { totalCount, isSynced, syncEpoch } = useOnlineCount();
+  const [openSyncEpoch, setOpenSyncEpoch] = useState<number | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
+
+  const isVisible = isSynced && totalCount > 0;
+  const isOpen = isVisible && openSyncEpoch === syncEpoch;
 
   useEffect(() => {
     if (!isOpen) return;
@@ -128,7 +131,7 @@ export function OnlineUsersPill({
         containerRef.current &&
         !containerRef.current.contains(event.target as Node)
       ) {
-        setIsOpen(false);
+        setOpenSyncEpoch(null);
       }
     }
     document.addEventListener("mousedown", handleClickOutside);
@@ -137,12 +140,12 @@ export function OnlineUsersPill({
     };
   }, [isOpen]);
 
-  if (!isSynced || totalCount === 0) {
+  if (!isVisible) {
     return null;
   }
 
   const handleClose = () => {
-    setIsOpen(false);
+    setOpenSyncEpoch(null);
     buttonRef.current?.focus();
   };
 
@@ -151,7 +154,9 @@ export function OnlineUsersPill({
       <button
         ref={buttonRef}
         type="button"
-        onClick={() => setIsOpen((prev) => !prev)}
+        onClick={() =>
+          setOpenSyncEpoch((prev) => (prev === syncEpoch ? null : syncEpoch))
+        }
         aria-expanded={isOpen}
         aria-haspopup="dialog"
         aria-label={`${totalCount} ${totalCount === 1 ? "player" : "players"} online`}

@@ -20,13 +20,22 @@ interface MockChannel extends PresenceChannelLike {
   untrackMock: ReturnType<typeof vi.fn>;
 }
 
-function createMockEnv() {
+function createMockEnv(opts?: { asyncRemoveDelayMs?: number }) {
   const channels: MockChannel[] = [];
+  const activeByName = new Map<string, MockChannel>();
   const removedChannels: unknown[] = [];
 
   const createChannel = vi.fn((name: string, presenceKey: string): PresenceChannelLike => {
+    // Replicate SupabaseClient.channel() topic reuse while an earlier channel
+    // has not finished removeChannel() teardown yet.
+    const existing = activeByName.get(name);
+    if (existing) {
+      return existing;
+    }
+
     let syncCb: (() => void) | null = null;
     let subCb: ((status: string) => void) | null = null;
+    let subscribedOnce = false;
     let currentState: Record<string, ReadonlyArray<Record<string, unknown>>> = {};
 
     const trackMock = vi.fn<(payload: PresencePayload) => Promise<string>>(async () => "ok");
@@ -36,10 +45,14 @@ function createMockEnv() {
       name,
       presenceKey,
       on(_event, _filter, cb) {
+        if (subscribedOnce) {
+          throw new Error(`cannot add 'presence' callbacks for realtime:${name} after 'subscribe()'`);
+        }
         syncCb = cb;
         return ch;
       },
       subscribe(cb) {
+        subscribedOnce = true;
         subCb = cb;
         return ch;
       },
@@ -63,10 +76,18 @@ function createMockEnv() {
       untrackMock,
     };
     channels.push(ch);
+    activeByName.set(name, ch);
     return ch;
   });
 
   const removeChannel = vi.fn(async (ch: unknown) => {
+    if (opts?.asyncRemoveDelayMs) {
+      await new Promise((resolve) => setTimeout(resolve, opts.asyncRemoveDelayMs));
+    }
+    const mockCh = ch as MockChannel;
+    if (activeByName.get(mockCh.name) === mockCh) {
+      activeByName.delete(mockCh.name);
+    }
     removedChannels.push(ch);
     return "ok";
   });
@@ -102,6 +123,7 @@ describe("createPresenceStore", () => {
     });
 
     const release1 = store.retain(SAMPLE_PROFILE);
+    env.channels[0].triggerSubscribe("SUBSCRIBED");
     const release2 = store.retain(SAMPLE_PROFILE);
     expect(env.createChannel).toHaveBeenCalledTimes(1);
 
@@ -110,7 +132,7 @@ describe("createPresenceStore", () => {
     expect(env.removeChannel).toHaveBeenCalledTimes(0);
 
     release2();
-    await Promise.resolve();
+    await vi.advanceTimersByTimeAsync(0);
     expect(env.channels[0].untrackMock).toHaveBeenCalledTimes(1);
     expect(env.removeChannel).toHaveBeenCalledTimes(1);
   });
@@ -128,6 +150,7 @@ describe("createPresenceStore", () => {
     release1();
 
     const release2 = store.retain(SAMPLE_PROFILE);
+    await vi.advanceTimersByTimeAsync(0);
     const secondChannel = env.channels[1];
     expect(env.createChannel).toHaveBeenCalledTimes(2);
 
@@ -196,13 +219,13 @@ describe("createPresenceStore", () => {
 
     // Hide for full 60s: should disconnect.
     store.handleVisibilityChange(true);
-    vi.advanceTimersByTime(PRESENCE_HIDDEN_DISCONNECT_MS);
-    await Promise.resolve();
+    await vi.advanceTimersByTimeAsync(PRESENCE_HIDDEN_DISCONNECT_MS);
     expect(env.removeChannel).toHaveBeenCalledTimes(1);
     expect(store.getSnapshot().isSynced).toBe(false);
 
     // Become visible again: should reconnect on a fresh channel.
     store.handleVisibilityChange(false);
+    await vi.advanceTimersByTimeAsync(0);
     expect(env.createChannel).toHaveBeenCalledTimes(2);
 
     release();
@@ -254,24 +277,99 @@ describe("createPresenceStore", () => {
     expect(store.getSnapshot().isSynced).toBe(true);
 
     env.channels[0].triggerSubscribe("CHANNEL_ERROR");
-    await Promise.resolve();
+    await vi.advanceTimersByTimeAsync(0);
     expect(store.getSnapshot().isSynced).toBe(false);
     expect(store.getSnapshot().users).toHaveLength(0);
     expect(env.removeChannel).toHaveBeenCalledTimes(1);
 
     // First retry fires after 2s backoff.
-    vi.advanceTimersByTime(1999);
+    await vi.advanceTimersByTimeAsync(1999);
     expect(env.createChannel).toHaveBeenCalledTimes(1);
-    vi.advanceTimersByTime(1);
+    await vi.advanceTimersByTimeAsync(1);
     expect(env.createChannel).toHaveBeenCalledTimes(2);
 
     // Second error backs off 4s.
     env.channels[1].triggerSubscribe("TIMED_OUT");
-    await Promise.resolve();
-    vi.advanceTimersByTime(3999);
+    await vi.advanceTimersByTimeAsync(0);
+    await vi.advanceTimersByTimeAsync(3999);
     expect(env.createChannel).toHaveBeenCalledTimes(2);
-    vi.advanceTimersByTime(1);
+    await vi.advanceTimersByTimeAsync(1);
     expect(env.createChannel).toHaveBeenCalledTimes(3);
+
+    release();
+  });
+
+  it("serializes channel teardown before re-creating the fixed channel name (StrictMode / error recovery)", async () => {
+    const env = createMockEnv({ asyncRemoveDelayMs: 50 });
+    const store = createPresenceStore({
+      createChannel: env.createChannel,
+      removeChannel: env.removeChannel,
+      now: () => Date.now(),
+    });
+
+    const release1 = store.retain(SAMPLE_PROFILE);
+    env.channels[0].triggerSubscribe("SUBSCRIBED");
+    // Release and immediately re-retain (React StrictMode double-mount).
+    release1();
+    const release2 = store.retain(SAMPLE_PROFILE);
+
+    // Must not collide while removeChannel is still in flight.
+    expect(env.channels).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(60);
+
+    expect(env.removedChannels).toHaveLength(1);
+    expect(env.channels).toHaveLength(2);
+    env.channels[1].triggerSubscribe("SUBSCRIBED");
+    expect(env.channels[1].trackMock).toHaveBeenCalledTimes(1);
+
+    // On CHANNEL_ERROR, must skip untrack() and removeChannel() immediately.
+    env.channels[1].triggerSubscribe("CHANNEL_ERROR");
+    expect(env.channels[1].untrackMock).toHaveBeenCalledTimes(0);
+
+    release2();
+  });
+
+  it("clears activeProfile when the last consumer releases so retain(null) does not reconnect as the old user", async () => {
+    const env = createMockEnv();
+    const store = createPresenceStore({
+      createChannel: env.createChannel,
+      removeChannel: env.removeChannel,
+      now: () => Date.now(),
+    });
+
+    const release1 = store.retain(SAMPLE_PROFILE);
+    release1();
+    await Promise.resolve();
+
+    const release2 = store.retain(null);
+    await Promise.resolve();
+    expect(env.createChannel).toHaveBeenCalledTimes(1);
+
+    release2();
+  });
+
+  it("treats unexpected CLOSED status like CHANNEL_ERROR and schedules reconnect", async () => {
+    const env = createMockEnv();
+    const store = createPresenceStore({
+      createChannel: env.createChannel,
+      removeChannel: env.removeChannel,
+      now: () => Date.now(),
+    });
+
+    const release = store.retain(SAMPLE_PROFILE);
+    env.channels[0].triggerSubscribe("SUBSCRIBED");
+    env.channels[0].triggerSync({
+      u1: [{ v: 1, userId: "u1", displayName: "Juan Dela Cruz", avatarUrl: null, skillRating: 3.5, role: "player", status: "active" }],
+    });
+    expect(store.getSnapshot().isSynced).toBe(true);
+
+    env.channels[0].triggerSubscribe("CLOSED");
+    await Promise.resolve();
+    expect(store.getSnapshot().isSynced).toBe(false);
+    expect(store.getSnapshot().users).toHaveLength(0);
+
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(env.channels).toHaveLength(2);
 
     release();
   });

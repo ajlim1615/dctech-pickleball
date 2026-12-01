@@ -29,6 +29,7 @@ export interface OnlinePresenceSnapshot {
   activeCount: number;
   idleCount: number;
   isSynced: boolean;
+  syncEpoch: number;
 }
 
 export interface PresenceChannelLike {
@@ -59,6 +60,7 @@ const EMPTY_SNAPSHOT: OnlinePresenceSnapshot = {
   activeCount: 0,
   idleCount: 0,
   isSynced: false,
+  syncEpoch: 0,
 };
 
 const INITIAL_BACKOFF_MS = 2_000;
@@ -76,8 +78,10 @@ export function createPresenceStore(deps: {
   let refCount = 0;
   let activeProfile: ClientUserProfile | null = null;
   let channel: PresenceChannelLike | null = null;
+  let teardownPromise: Promise<void> | null = null;
   let isSubscribed = false;
   let generation = 0;
+  let syncEpoch = 0;
   let isHiddenPaused = false;
   let status: PresenceStatus = "active";
   let lastTrackedPayload: PresencePayload | null = null;
@@ -165,7 +169,8 @@ export function createPresenceStore(deps: {
     }
   }
 
-  function teardownChannel(resetSnapshot: boolean) {
+  function teardownChannel(resetSnapshot: boolean, skipUntrack = false) {
+    const wasSubscribed = isSubscribed;
     generation += 1;
     isSubscribed = false;
     lastTrackedPayload = null;
@@ -177,14 +182,34 @@ export function createPresenceStore(deps: {
     channel = null;
 
     if (prev) {
-      const cleanup = () => {
-        void deps.removeChannel(prev).catch(() => {});
-      };
-      void prev.untrack().then(cleanup, cleanup);
+      const removePrev = () =>
+        deps.removeChannel(prev).then(
+          () => undefined,
+          () => undefined
+        );
+      const pending =
+        wasSubscribed && !skipUntrack
+          ? prev.untrack().then(removePrev, removePrev)
+          : removePrev();
+      const tracked = pending.then(() => {
+        if (teardownPromise === tracked) {
+          teardownPromise = null;
+        }
+      });
+      teardownPromise = tracked;
     }
 
-    if (resetSnapshot && snapshot !== EMPTY_SNAPSHOT) {
-      emit(EMPTY_SNAPSHOT);
+    if (resetSnapshot && snapshot.isSynced) {
+      syncEpoch += 1;
+      emit({
+        ...EMPTY_SNAPSHOT,
+        syncEpoch,
+      });
+    } else if (resetSnapshot && snapshot.users.length > 0) {
+      emit({
+        ...EMPTY_SNAPSHOT,
+        syncEpoch,
+      });
     }
   }
 
@@ -206,6 +231,16 @@ export function createPresenceStore(deps: {
     if (refCount <= 0 || !activeProfile || isHiddenPaused) return;
     if (channel !== null) return;
 
+    if (teardownPromise !== null) {
+      const waitingOn = teardownPromise;
+      void waitingOn.then(() => {
+        if (teardownPromise === null) {
+          connectIfNeeded();
+        }
+      });
+      return;
+    }
+
     retryTimer = clearTimer(retryTimer);
     const currentGen = ++generation;
     const profile = activeProfile;
@@ -222,6 +257,9 @@ export function createPresenceStore(deps: {
       for (const user of sorted) {
         byUserId.set(user.userId, user);
       }
+      if (!snapshot.isSynced) {
+        syncEpoch += 1;
+      }
       emit({
         users: sorted,
         byUserId,
@@ -229,6 +267,7 @@ export function createPresenceStore(deps: {
         activeCount: summary.active,
         idleCount: summary.idle,
         isSynced: true,
+        syncEpoch,
       });
     });
 
@@ -239,8 +278,12 @@ export function createPresenceStore(deps: {
         backoffAttempt = 0;
         scheduleTrack(true);
         resetIdleTimer();
-      } else if (subStatus === "CHANNEL_ERROR" || subStatus === "TIMED_OUT") {
-        teardownChannel(true);
+      } else if (
+        subStatus === "CHANNEL_ERROR" ||
+        subStatus === "TIMED_OUT" ||
+        subStatus === "CLOSED"
+      ) {
+        teardownChannel(true, true);
         scheduleReconnect();
       }
     });
@@ -272,6 +315,7 @@ export function createPresenceStore(deps: {
         refCount = Math.max(0, refCount - 1);
         if (refCount === 0) {
           clearAllTimers();
+          activeProfile = null;
           isHiddenPaused = false;
           status = "active";
           backoffAttempt = 0;
@@ -444,25 +488,31 @@ export function useOnlinePresence(enabled = true): OnlinePresenceSnapshot {
   return enabled ? snapshot : EMPTY_SNAPSHOT;
 }
 
-/** Primitive count + synced flag (re-renders only when count or synced changes). */
+/** Primitive count + synced flag (re-renders only when count, synced, or syncEpoch changes). */
 export function useOnlineCount(enabled = true): {
   totalCount: number;
   isSynced: boolean;
+  syncEpoch: number;
 } {
   const store = usePresenceLifecycle(enabled);
   const encoded = useSyncExternalStore(
     store.subscribe,
     () => {
       const s = store.getSnapshot();
-      return s.isSynced ? s.totalCount : -1;
+      return s.isSynced ? `${s.syncEpoch}:${s.totalCount}` : "";
     },
-    () => -1
+    () => ""
   );
 
-  if (!enabled || encoded < 0) {
-    return { totalCount: 0, isSynced: false };
+  if (!enabled || !encoded) {
+    return { totalCount: 0, isSynced: false, syncEpoch: 0 };
   }
-  return { totalCount: encoded, isSynced: true };
+  const [epochStr, countStr] = encoded.split(":");
+  return {
+    totalCount: Number(countStr),
+    isSynced: true,
+    syncEpoch: Number(epochStr),
+  };
 }
 
 /** Single-user status primitive (re-renders only when that user's status changes). */

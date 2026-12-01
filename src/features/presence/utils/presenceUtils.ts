@@ -45,7 +45,12 @@ function sanitizeAvatarUrl(raw: unknown): string | null {
   if (typeof raw !== "string") return null;
   const trimmed = raw.trim();
   if (!trimmed) return null;
-  if (trimmed.startsWith("https://") || trimmed.startsWith("/")) {
+  if (
+    trimmed.startsWith("https://") ||
+    (trimmed.startsWith("/") &&
+      !trimmed.startsWith("//") &&
+      !trimmed.startsWith("/\\"))
+  ) {
     return trimmed;
   }
   return null;
