@@ -22,6 +22,7 @@ import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PlayerAvatar } from "@/components/ui/PlayerAvatar";
+import { LivePlayerAvatar } from "@/features/presence/components/LivePlayerAvatar";
 import { formatRating } from "@/lib/utils";
 import { formatPHTTime } from "@/lib/timezone";
 import { formatMatchDuration } from "@/lib/duration";
@@ -284,7 +285,8 @@ export function SessionLeaderboard({
                     </div>
 
                     <div className="flex items-center gap-3">
-                      <PlayerAvatar
+                      <LivePlayerAvatar
+                        playerId={player.id}
                         name={player.full_name || player.display_name}
                         avatarUrl={player.avatar_url}
                         size="md"
@@ -445,7 +447,8 @@ export function SessionLeaderboard({
                           </td>
                           <td className="py-3 px-4">
                             <div className="flex items-center gap-2.5 min-w-0">
-                              <PlayerAvatar
+                              <LivePlayerAvatar
+                                playerId={player.id}
                                 name={player.full_name || player.display_name}
                                 avatarUrl={player.avatar_url}
                                 size="sm"
@@ -518,7 +521,8 @@ export function SessionLeaderboard({
                         className="flex items-center justify-between px-4 py-2.5 text-xs font-mono"
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <PlayerAvatar
+                          <LivePlayerAvatar
+                            playerId={player.id}
                             name={player.full_name || player.display_name}
                             avatarUrl={player.avatar_url}
                             size="sm"

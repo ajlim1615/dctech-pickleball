@@ -28,7 +28,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { PlayerAvatar } from "@/components/ui/PlayerAvatar";
+import { LivePlayerAvatar } from "@/features/presence/components/LivePlayerAvatar";
 import { Modal } from "@/components/ui/modal";
 import { CourtMatrix } from "@/features/courts/components/CourtMatrix";
 import { SessionLeaderboard } from "./SessionLeaderboard";
@@ -1141,7 +1141,7 @@ export function SessionDetailView({
                         }`}
                       >
                         <div className="flex flex-1 items-center gap-2.5 min-w-0">
-                          <PlayerAvatar name={playerName} avatarUrl={c.player?.avatar_url} size="md" />
+                          <LivePlayerAvatar playerId={c.player_id || c.player?.id} name={playerName} avatarUrl={c.player?.avatar_url} size="md" />
                           <div className="min-w-0 flex-1">
                             <div className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-1 min-w-0">
                               <span className="truncate" title={playerName}>{playerName}</span>
@@ -1365,7 +1365,7 @@ export function SessionDetailView({
                               {isQueued && <Check className="h-3 w-3" />}
                             </div>
 
-                            <PlayerAvatar name={playerName} avatarUrl={emp.avatar_url} size="md" />
+                            <LivePlayerAvatar playerId={emp.id} name={playerName} avatarUrl={emp.avatar_url} size="md" />
 
                             <div className="min-w-0">
                               <div className="text-sm font-bold text-slate-900 dark:text-slate-100 truncate">
