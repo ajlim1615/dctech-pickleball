@@ -29,7 +29,7 @@ function createMockEnv() {
     let subCb: ((status: string) => void) | null = null;
     let currentState: Record<string, ReadonlyArray<Record<string, unknown>>> = {};
 
-    const trackMock = vi.fn(async (_payload: PresencePayload) => "ok");
+    const trackMock = vi.fn<(payload: PresencePayload) => Promise<string>>(async () => "ok");
     const untrackMock = vi.fn(async () => "ok");
 
     const ch: MockChannel = {
