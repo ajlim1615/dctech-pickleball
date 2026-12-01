@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { MessageCircle, Send, Trash2, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useClientUserProfile } from "@/hooks/useClientUserProfile";
+import { useOnlineCount } from "@/features/presence/hooks/useOnlinePresence";
 import { formatPHTFull, formatPHTTime } from "@/lib/timezone";
 import {
   canUnsendMessage,
@@ -51,6 +52,9 @@ export function FloatingChatbox() {
   const pathname = usePathname();
   const isAuthPage = pathname === "/login" || pathname === "/set-password";
   const userProfile = useClientUserProfile(!isAuthPage);
+  const { totalCount: onlineCount, isSynced: isPresenceSynced } = useOnlineCount(
+    !isAuthPage && Boolean(userProfile)
+  );
 
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<ClubMessage[]>([]);
@@ -370,6 +374,11 @@ export function FloatingChatbox() {
               <h2 className="text-xs font-extrabold tracking-tight text-slate-900 dark:text-slate-100">
                 Chat
               </h2>
+              {isPresenceSynced && onlineCount > 0 && (
+                <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                  · {onlineCount} online
+                </span>
+              )}
             </div>
 
             <button
