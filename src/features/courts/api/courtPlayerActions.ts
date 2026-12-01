@@ -7,12 +7,19 @@ import { gameStateErrorMessage } from "@/features/matches/utils/gameStateErrors"
 import { MATCH_COURT } from "@/features/matches/utils/queryShapes";
 import { recordSessionEvent, resolveSessionCourtName } from "@/features/activity/server/logEvent";
 import { afterLineChange } from "@/features/queue/server/afterLineChange";
-import { pickReplacement } from "@/features/queue/upNext/buildCards";
+import { selectCourtReplacement } from "@/features/courts/utils/courtRules";
 import type { SessionEventType } from "@/types";
 
 type Team = "team_a" | "team_b";
 export type CourtChangeResult =
-  | { success: true; changeId: string | null; unpaired: string[]; abandoned?: boolean; replacementId?: string }
+  | {
+      success: true;
+      changeId: string | null;
+      unpaired: string[];
+      abandoned?: boolean;
+      replacementId?: string;
+      replacementName?: string;
+    }
   | { error: string };
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
@@ -139,7 +146,12 @@ export async function undoCourtChange(matchId: string, changeId: string) {
 }
 
 /** Who Auto-pick would choose for an open slot on `team` (or to replace `outId`). */
-async function bestFor(supabase: Supabase, matchId: string, team: Team, outId?: string): Promise<string | null> {
+async function bestFor(
+  supabase: Supabase,
+  matchId: string,
+  team: Team,
+  outId?: string
+): Promise<{ id: string; name: string } | null> {
   const info = await matchInfo(supabase, matchId);
   if (!info) return null;
   const [{ data: session }, { data: roster }, { data: waiting }, { data: carded }] = await Promise.all([
@@ -147,31 +159,40 @@ async function bestFor(supabase: Supabase, matchId: string, team: Team, outId?: 
     supabase.from("match_players").select("player_id, team, player:profiles ( skill_rating )").eq("match_id", matchId),
     supabase
       .from("queue_entries")
-      .select("player_id, group_id, player:profiles ( skill_rating )")
+      .select("player_id, group_id, joined_at, player:profiles ( full_name, display_name, skill_rating )")
       .eq("session_id", info.sessionId)
       .eq("status", "waiting")
       .order("joined_at", { ascending: true }),
     supabase.from("up_next_players").select("player_id").eq("session_id", info.sessionId),
   ]);
-  const rating = (p: unknown) => (p as { skill_rating: number | null } | null)?.skill_rating ?? undefined;
-  const staying = (roster ?? []).filter((r) => r.player_id !== outId);
-  const ratings: Record<string, number> = {};
-  for (const r of staying) {
-    const v = rating(r.player);
-    if (v !== undefined) ratings[r.player_id] = v;
-  }
-  return pickReplacement({
+  const ratingOf = (p: unknown) => (p as { skill_rating: number | null } | null)?.skill_rating ?? null;
+  const nameOf = (p: unknown) => {
+    const profile = p as { full_name?: string | null; display_name?: string | null } | null;
+    return profile?.full_name || profile?.display_name || "Player";
+  };
+
+  const pickedId = selectCourtReplacement({
     style: parseSessionMetadata(session?.description).matchingMode,
-    line: (waiting ?? []).map((q) => ({ playerId: q.player_id, rating: rating(q.player) ?? null, pairId: q.group_id })),
-    staying: {
-      teamA: staying.filter((r) => r.team === "team_a").map((r) => r.player_id),
-      teamB: staying.filter((r) => r.team === "team_b").map((r) => r.player_id),
-    },
-    missingTeam: team,
+    roster: (roster ?? []).map((r) => ({
+      playerId: r.player_id,
+      team: r.team as Team,
+      rating: ratingOf(r.player),
+    })),
+    waiting: (waiting ?? []).map((q) => ({
+      playerId: q.player_id,
+      rating: ratingOf(q.player),
+      pairId: q.group_id,
+      joinedAt: q.joined_at,
+    })),
     inCards: new Set((carded ?? []).map((c) => c.player_id)),
+    missingTeam: team,
+    outId,
     random: Math.random,
-    ratings,
   });
+  if (!pickedId) return null;
+
+  const pickedEntry = (waiting ?? []).find((q) => q.player_id === pickedId);
+  return { id: pickedId, name: nameOf(pickedEntry?.player) };
 }
 
 /** Replace with whoever Auto-pick chooses. */
@@ -181,9 +202,11 @@ export async function autoPickReplacement(matchId: string, outId: string): Promi
   const supabase = await createClient();
   const { data: out } = await supabase.from("match_players").select("team").eq("match_id", matchId).eq("player_id", outId).maybeSingle();
   if (!out) return { error: gameStateErrorMessage("not_in_game") };
-  const inId = await bestFor(supabase, matchId, out.team as Team, outId);
-  if (!inId) return { error: gameStateErrorMessage("no_replacement") };
-  return replacePlayer(matchId, outId, inId);
+  const picked = await bestFor(supabase, matchId, out.team as Team, outId);
+  if (!picked) return { error: gameStateErrorMessage("no_replacement") };
+  const res = await replacePlayer(matchId, outId, picked.id);
+  if ("error" in res) return res;
+  return { ...res, replacementId: picked.id, replacementName: picked.name };
 }
 
 /** Fill one empty slot on `team` with whoever Auto-pick chooses. */
@@ -191,7 +214,9 @@ export async function autoFillSlot(matchId: string, team: Team): Promise<CourtCh
   const auth = await requireAdminUser();
   if (auth.error) return { error: auth.error };
   const supabase = await createClient();
-  const inId = await bestFor(supabase, matchId, team);
-  if (!inId) return { error: gameStateErrorMessage("no_replacement") };
-  return fillSlot(matchId, team, inId);
+  const picked = await bestFor(supabase, matchId, team);
+  if (!picked) return { error: gameStateErrorMessage("no_replacement") };
+  const res = await fillSlot(matchId, team, picked.id);
+  if ("error" in res) return res;
+  return { ...res, replacementId: picked.id, replacementName: picked.name };
 }

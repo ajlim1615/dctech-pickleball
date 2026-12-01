@@ -1673,6 +1673,7 @@ export function SessionDetailView({
             trackScores={sessionMeta.trackScores}
             courtNames={sessionMeta.courtNames}
             gamesPlayed={gamesPlayed}
+            matchingMode={sessionMeta.matchingMode}
           />
           {currentStatus === "active" && (
             <div className="mt-6">

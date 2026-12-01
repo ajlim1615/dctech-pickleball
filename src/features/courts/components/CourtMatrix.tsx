@@ -7,6 +7,7 @@ import { CourtCard } from "./CourtCard";
 import { useLiveCourts } from "../hooks/useLiveCourts";
 import { useCourtActions } from "../hooks/useCourtActions";
 import type { UpNextCard } from "@/features/queue/upNext/types";
+import type { MatchingStyle } from "@/features/queue/matchmaking";
 import { UndoToast } from "./UndoToast";
 import { applySessionCourtNames } from "@/lib/utils";
 import type { ActiveCourtView, CourtStatus, QueueEntryWithPlayer } from "@/types";
@@ -77,6 +78,7 @@ interface CourtMatrixProps {
   courtNames?: Record<string, string>;
   syncArenaList?: boolean;
   gamesPlayed?: Record<string, number>;
+  matchingMode?: MatchingStyle;
   /** Hands the live courts to the page, so other panels (the queue) see games start and end live. */
   onLiveCourts?: (courts: ActiveCourtView[]) => void;
 }
@@ -97,6 +99,7 @@ export function CourtMatrix({
   courtNames,
   syncArenaList = false,
   gamesPlayed,
+  matchingMode,
   onLiveCourts,
 }: CourtMatrixProps) {
   const [filter, setFilter] = useState<"all" | "occupied" | "available">("all");
@@ -214,6 +217,7 @@ export function CourtMatrix({
               freeCourtIds={freeCourtIds}
               actions={isAdministrator && sessionId ? courtActions : undefined}
               gamesPlayed={gamesPlayed}
+              matchingMode={matchingMode}
             />
           ))}
         </div>

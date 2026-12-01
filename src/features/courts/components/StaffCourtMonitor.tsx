@@ -24,6 +24,7 @@ import { Modal } from "@/components/ui/modal";
 import { CourtStatusIndicator } from "@/components/layout/CourtStatusIndicator";
 import { finalizeMatch, updateMatchScore, createMatch } from "@/features/matches/api/matchActions";
 import { FinishGameDialog } from "./FinishGameDialog";
+import { extractTeamPlayers } from "@/features/courts/utils/courtRules";
 import { FINISH_EARLY_ENABLED } from "@/features/matches/utils/featureFlags";
 import { ScoreInput } from "./ScoreInput";
 import { callNextUp } from "@/features/queue/api/queueActions";
@@ -67,36 +68,20 @@ export function StaffCourtMonitor({
   const currentMatch = court?.current_match;
   const isCurrentlyInPlay = Boolean(currentMatch && currentMatch.status === "in_progress");
 
-  // Player Names
+  // Player Names (stable slot order across live replacements)
   const initialTeamA = useMemo(() => {
     return (
-      currentMatch?.players
-        ?.filter((p) => p.team === "team_a")
-        ?.map(
-          (p: any) =>
-            p.profile?.full_name ||
-            p.profile?.display_name ||
-            p.player?.full_name ||
-            p.player?.display_name ||
-            "Player"
-        )
-        ?.join(" & ") || ""
+      extractTeamPlayers(currentMatch?.players, "team_a")
+        .map((p) => p.full_name || p.display_name || "Player")
+        .join(" & ") || ""
     );
   }, [currentMatch?.players]);
 
   const initialTeamB = useMemo(() => {
     return (
-      currentMatch?.players
-        ?.filter((p) => p.team === "team_b")
-        ?.map(
-          (p: any) =>
-            p.profile?.full_name ||
-            p.profile?.display_name ||
-            p.player?.full_name ||
-            p.player?.display_name ||
-            "Player"
-        )
-        ?.join(" & ") || ""
+      extractTeamPlayers(currentMatch?.players, "team_b")
+        .map((p) => p.full_name || p.display_name || "Player")
+        .join(" & ") || ""
     );
   }, [currentMatch?.players]);
 

@@ -10,7 +10,14 @@ import { courtTimerTone, elapsedSeconds, formatClockDuration, type CourtTimerTon
 import { useFlashMessage } from "@/hooks/useFlashMessage";
 import { finalizeMatch, updateMatchScore } from "@/features/matches/api/matchActions";
 import { removeSessionCourt, toggleCourtStatus, updateSessionCourtName } from "@/features/admin/api/adminActions";
-import { canSaveResult, canSendCard, cardForFreeCourt } from "@/features/courts/utils/courtRules";
+import {
+  canSaveResult,
+  canSendCard,
+  cardForFreeCourt,
+  extractTeamPlayers,
+  selectCourtReplacement,
+} from "@/features/courts/utils/courtRules";
+import type { MatchingStyle } from "@/features/queue/matchmaking";
 import type { UpNextCard } from "@/features/queue/upNext/types";
 import type { CourtActions } from "@/features/courts/hooks/useCourtActions";
 import { CourtHalf } from "./CourtHalf";
@@ -82,6 +89,8 @@ export interface CourtCardProps {
   actions?: CourtActions;
   /** Completed games played per player in this session. */
   gamesPlayed?: Record<string, number>;
+  /** Session matching style, used to preview who Auto-pick will choose. */
+  matchingMode?: MatchingStyle;
 }
 
 export function CourtCard({
@@ -104,6 +113,7 @@ export function CourtCard({
   freeCourtIds,
   actions,
   gamesPlayed,
+  matchingMode = "fifo",
 }: CourtCardProps) {
   const [isPending, startTransition] = useTransition();
   const savingResult = useRef(false);
@@ -147,18 +157,9 @@ export function CourtCard({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- scorers resync only when the game changes
   }, [matchId, followSavedScore ? savedA : null, followSavedScore ? savedB : null]);
 
-  // Extract players currently in active match
-  const activeTeamAPlayers: Profile[] =
-    activeMatch?.players
-      ?.filter((p) => p.team === "team_a")
-      ?.map((p) => ((p as any).player || (p as any).profile || p) as Profile)
-      ?.filter((p): p is Profile => Boolean(p && p.id)) || [];
-
-  const activeTeamBPlayers: Profile[] =
-    activeMatch?.players
-      ?.filter((p) => p.team === "team_b")
-      ?.map((p) => ((p as any).player || (p as any).profile || p) as Profile)
-      ?.filter((p): p is Profile => Boolean(p && p.id)) || [];
+  // Extract players currently in active match in stable (created_at, id) slot order.
+  const activeTeamAPlayers: Profile[] = extractTeamPlayers(activeMatch?.players, "team_a");
+  const activeTeamBPlayers: Profile[] = extractTeamPlayers(activeMatch?.players, "team_b");
 
   // A live game, even with a slot left empty after a Remove.
   const hasPlayersOnCourt = isExistingLiveMatch && activeTeamAPlayers.length + activeTeamBPlayers.length > 0;
@@ -174,7 +175,7 @@ export function CourtCard({
   const waiting = (queue ?? []).filter((q) => q.status === "waiting");
   const [sheet, setSheet] = useState<
     | { kind: "player"; player: Profile; team: ScoringTeam }
-    | { kind: "replace"; player: Profile }
+    | { kind: "replace"; player: Profile; team: ScoringTeam }
     | { kind: "switch"; player: Profile; team: ScoringTeam }
     | { kind: "fill"; team: ScoringTeam }
     | { kind: "choose" }
@@ -770,7 +771,7 @@ export function CourtCard({
           teamLabel={sheet.team === "A" ? "Team 1" : "Team 2"}
           otherTeamLabel={sheet.team === "A" ? "Team 2" : "Team 1"}
           canSwitch={(sheet.team === "A" ? activeTeamBPlayers : activeTeamAPlayers).length > 0}
-          onReplace={() => setSheet({ kind: "replace", player: sheet.player })}
+          onReplace={() => setSheet({ kind: "replace", player: sheet.player, team: sheet.team })}
           onSwitch={() => setSheet({ kind: "switch", player: sheet.player, team: sheet.team })}
           onNoShow={() => {
             actions.noShow(activeMatch.id, sheet.player.id, nameOf(sheet.player));
@@ -779,23 +780,56 @@ export function CourtCard({
           onClose={() => setSheet(null)}
         />
       )}
-      {actions && activeMatch && sheet?.kind === "replace" && (
-        <PlayerPickerSheet
-          title={`Replace ${nameOf(sheet.player)}`}
-          subtitle={`${cleanCourtName}. ${nameOf(sheet.player)} goes to the back of the line.`}
-          candidates={waiting}
-          gamesPlayed={gamesPlayed}
-          onAutoPick={() => {
-            actions.autoPick(activeMatch.id, sheet.player.id);
-            setSheet(null);
-          }}
-          onPick={(id, name) => {
-            actions.replace(activeMatch.id, sheet.player.id, id, name);
-            setSheet(null);
-          }}
-          onClose={() => setSheet(null)}
-        />
-      )}
+      {actions && activeMatch && sheet?.kind === "replace" && (() => {
+        const previewId = selectCourtReplacement({
+          style: matchingMode,
+          roster: [
+            ...activeTeamAPlayers.map((p) => ({ playerId: p.id, team: "team_a" as const, rating: p.skill_rating ?? null })),
+            ...activeTeamBPlayers.map((p) => ({ playerId: p.id, team: "team_b" as const, rating: p.skill_rating ?? null })),
+          ],
+          waiting: waiting.map((q) => ({
+            playerId: q.player_id,
+            rating: q.player?.skill_rating ?? null,
+            pairId: q.group_id ?? null,
+            joinedAt: q.joined_at,
+          })),
+          inCards: new Set((cards ?? []).flatMap((c) => [...c.teamA, ...c.teamB])),
+          missingTeam: teamKey(sheet.team),
+          outId: sheet.player.id,
+        });
+        const previewEntry = previewId ? waiting.find((q) => q.player_id === previewId) : null;
+        const previewRating =
+          previewEntry?.player?.skill_rating != null ? ` (${Number(previewEntry.player.skill_rating).toFixed(1)})` : "";
+        const autoPickLabel = previewEntry?.player
+          ? `Auto-pick: ${nameOf(previewEntry.player)}${previewRating}`
+          : "Auto-pick best match";
+        const autoPickDisabledReason =
+          !previewId && waiting.length > 0
+            ? "No unpaired player for Auto-pick — pick manually below"
+            : !previewId
+              ? "No one waiting for Auto-pick"
+              : null;
+
+        return (
+          <PlayerPickerSheet
+            title={`Replace ${nameOf(sheet.player)}`}
+            subtitle={`${cleanCourtName}. ${nameOf(sheet.player)} goes to the back of the line.`}
+            candidates={waiting}
+            gamesPlayed={gamesPlayed}
+            autoPickLabel={autoPickLabel}
+            autoPickDisabledReason={autoPickDisabledReason}
+            onAutoPick={() => {
+              actions.autoPick(activeMatch.id, sheet.player.id, nameOf(sheet.player));
+              setSheet(null);
+            }}
+            onPick={(id, name) => {
+              actions.replace(activeMatch.id, sheet.player.id, id, name);
+              setSheet(null);
+            }}
+            onClose={() => setSheet(null)}
+          />
+        );
+      })()}
       {actions && activeMatch && sheet?.kind === "switch" && (
         <PlayerPickerSheet
           title={`Switch ${nameOf(sheet.player)} with…`}
@@ -815,22 +849,54 @@ export function CourtCard({
           onClose={() => setSheet(null)}
         />
       )}
-      {actions && activeMatch && sheet?.kind === "fill" && (
-        <PlayerPickerSheet
-          title={`Add a player to ${sheet.team === "A" ? "Team 1" : "Team 2"}`}
-          candidates={waiting}
-          gamesPlayed={gamesPlayed}
-          onAutoPick={() => {
-            actions.autoFill(activeMatch.id, teamKey(sheet.team));
-            setSheet(null);
-          }}
-          onPick={(id, name) => {
-            actions.fill(activeMatch.id, teamKey(sheet.team), id, name);
-            setSheet(null);
-          }}
-          onClose={() => setSheet(null)}
-        />
-      )}
+      {actions && activeMatch && sheet?.kind === "fill" && (() => {
+        const previewId = selectCourtReplacement({
+          style: matchingMode,
+          roster: [
+            ...activeTeamAPlayers.map((p) => ({ playerId: p.id, team: "team_a" as const, rating: p.skill_rating ?? null })),
+            ...activeTeamBPlayers.map((p) => ({ playerId: p.id, team: "team_b" as const, rating: p.skill_rating ?? null })),
+          ],
+          waiting: waiting.map((q) => ({
+            playerId: q.player_id,
+            rating: q.player?.skill_rating ?? null,
+            pairId: q.group_id ?? null,
+            joinedAt: q.joined_at,
+          })),
+          inCards: new Set((cards ?? []).flatMap((c) => [...c.teamA, ...c.teamB])),
+          missingTeam: teamKey(sheet.team),
+        });
+        const previewEntry = previewId ? waiting.find((q) => q.player_id === previewId) : null;
+        const previewRating =
+          previewEntry?.player?.skill_rating != null ? ` (${Number(previewEntry.player.skill_rating).toFixed(1)})` : "";
+        const autoPickLabel = previewEntry?.player
+          ? `Auto-pick: ${nameOf(previewEntry.player)}${previewRating}`
+          : "Auto-pick best match";
+        const autoPickDisabledReason =
+          !previewId && waiting.length > 0
+            ? "No unpaired player for Auto-pick — pick manually below"
+            : !previewId
+              ? "No one waiting for Auto-pick"
+              : null;
+
+        return (
+          <PlayerPickerSheet
+            title={`Add a player to ${sheet.team === "A" ? "Team 1" : "Team 2"}`}
+            candidates={waiting}
+            gamesPlayed={gamesPlayed}
+            autoPickLabel={autoPickLabel}
+            autoPickDisabledReason={autoPickDisabledReason}
+            onAutoPick={() => {
+              actions.autoFill(activeMatch.id, teamKey(sheet.team));
+              setSheet(null);
+            }}
+            onPick={(id, name) => {
+              actions.fill(activeMatch.id, teamKey(sheet.team), id, name);
+              setSheet(null);
+            }}
+            onClose={() => setSheet(null)}
+          />
+        );
+      })()}
       {actions && sheet?.kind === "choose" && (
         <ChoosePlayersSheet
           courtName={cleanCourtName}

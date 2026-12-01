@@ -1,6 +1,13 @@
 import { describe, it, expect } from "vitest";
 import type { UpNextCard } from "@/features/queue/upNext/types";
-import { canSaveResult, canSendCard, cardForFreeCourt, chooseSlotsReducer } from "./courtRules";
+import {
+  canSaveResult,
+  canSendCard,
+  cardForFreeCourt,
+  chooseSlotsReducer,
+  extractTeamPlayers,
+  selectCourtReplacement,
+} from "./courtRules";
 
 const card = (id: string, over: Partial<UpNextCard> = {}): UpNextCard => ({
   id,
@@ -92,5 +99,103 @@ describe("cardForFreeCourt skips incomplete cards", () => {
   it("an incomplete hand-edited card doesn't block the full ones behind it", () => {
     const cards = [card("half", { isAuto: false, teamB: ["b1"] }), card("full", { position: 2 })];
     expect(cardForFreeCourt("c1", ["c1"], cards)?.id).toBe("full");
+  });
+});
+
+describe("extractTeamPlayers", () => {
+  it("preserves original slot order by (created_at, id) even when Postgres returns updated rows last", () => {
+    const alice = { id: "p-alice", full_name: "Alice" } as never;
+    const bob = { id: "p-bob", full_name: "Bob" } as never;
+    const charlie = { id: "p-charlie", full_name: "Charlie" } as never;
+
+    const before = extractTeamPlayers(
+      [
+        { id: "row-1", created_at: "2026-12-01T01:00:00Z", team: "team_a", player: alice },
+        { id: "row-2", created_at: "2026-12-01T01:00:01Z", team: "team_a", player: bob },
+      ],
+      "team_a"
+    );
+    expect(before.map((p) => p.id)).toEqual(["p-alice", "p-bob"]);
+
+    // After UPDATE match_players SET player_id = charlie WHERE id = 'row-1', Postgres heap order puts row-1 after row-2.
+    const after = extractTeamPlayers(
+      [
+        { id: "row-2", created_at: "2026-12-01T01:00:01Z", team: "team_a", player: bob },
+        { id: "row-1", created_at: "2026-12-01T01:00:00Z", team: "team_a", player: charlie },
+      ],
+      "team_a"
+    );
+    expect(after.map((p) => p.id)).toEqual(["p-charlie", "p-bob"]);
+  });
+
+  it("falls back to row id when created_at is absent", () => {
+    const bob = { id: "p-bob", full_name: "Bob" } as never;
+    const charlie = { id: "p-charlie", full_name: "Charlie" } as never;
+    const result = extractTeamPlayers(
+      [
+        { id: "row-2", team: "team_b", player: bob },
+        { id: "row-1", team: "team_b", player: charlie },
+      ],
+      "team_b"
+    );
+    expect(result.map((p) => p.id)).toEqual(["p-charlie", "p-bob"]);
+  });
+});
+
+describe("selectCourtReplacement", () => {
+  it("sorts waiting entries by joinedAt ascending before picking in fifo mode", () => {
+    const picked = selectCourtReplacement({
+      style: "fifo",
+      roster: [
+        { playerId: "a1", team: "team_a", rating: 3.5 },
+        { playerId: "a2", team: "team_a", rating: 3.5 },
+        { playerId: "b1", team: "team_b", rating: 3.5 },
+        { playerId: "b2", team: "team_b", rating: 3.5 },
+      ],
+      waiting: [
+        { playerId: "later", rating: 3.5, pairId: null, joinedAt: "2026-12-01T01:05:00Z" },
+        { playerId: "earlier", rating: 3.5, pairId: null, joinedAt: "2026-12-01T01:01:00Z" },
+      ],
+      inCards: new Set(),
+      missingTeam: "team_a",
+      outId: "a1",
+    });
+    expect(picked).toBe("earlier");
+  });
+
+  it("picks the closest rating match in balanced mode and returns null if only paired players wait", () => {
+    const picked = selectCourtReplacement({
+      style: "balanced",
+      roster: [
+        { playerId: "a1", team: "team_a", rating: 4.0 },
+        { playerId: "a2", team: "team_a", rating: 3.0 },
+        { playerId: "b1", team: "team_b", rating: 3.6 },
+        { playerId: "b2", team: "team_b", rating: 3.4 },
+      ],
+      waiting: [
+        { playerId: "low", rating: 2.2, pairId: null, joinedAt: "2026-12-01T01:00:00Z" },
+        { playerId: "fit", rating: 4.0, pairId: null, joinedAt: "2026-12-01T01:02:00Z" },
+      ],
+      inCards: new Set(),
+      missingTeam: "team_a",
+      outId: "a1",
+    });
+    expect(picked).toBe("fit");
+
+    const none = selectCourtReplacement({
+      style: "balanced",
+      roster: [
+        { playerId: "a1", team: "team_a", rating: 4.0 },
+        { playerId: "a2", team: "team_a", rating: 3.0 },
+      ],
+      waiting: [
+        { playerId: "p1", rating: 3.5, pairId: "pair-1", joinedAt: "2026-12-01T01:00:00Z" },
+        { playerId: "p2", rating: 3.5, pairId: "pair-1", joinedAt: "2026-12-01T01:00:01Z" },
+      ],
+      inCards: new Set(),
+      missingTeam: "team_a",
+      outId: "a1",
+    });
+    expect(none).toBeNull();
   });
 });

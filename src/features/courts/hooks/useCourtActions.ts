@@ -33,7 +33,11 @@ export function useCourtActions(sessionId?: string) {
   // so a fast second tap could still get in; this lock stops it straight away.
   const busy = useRef(false);
 
-  function run(matchId: string, text: string, action: () => Promise<CourtChangeResult>) {
+  function run(
+    matchId: string,
+    text: string | ((res: Extract<CourtChangeResult, { success: true }>) => string),
+    action: () => Promise<CourtChangeResult>
+  ) {
     if (busy.current) return;
     busy.current = true;
     clear();
@@ -44,8 +48,9 @@ export function useCourtActions(sessionId?: string) {
           flash("error", res.error);
           return;
         }
-        flash("success", res.unpaired.length > 0 ? `${text} They are no longer paired.` : text);
-        setLastChange(res.changeId ? { matchId, changeId: res.changeId, message: text, at: Date.now() } : null);
+        const label = typeof text === "function" ? text(res) : text;
+        flash("success", res.unpaired.length > 0 ? `${label} They are no longer paired.` : label);
+        setLastChange(res.changeId ? { matchId, changeId: res.changeId, message: label, at: Date.now() } : null);
       } finally {
         busy.current = false;
       }
@@ -76,13 +81,30 @@ export function useCourtActions(sessionId?: string) {
     dismissUndo: () => setLastChange(null),
     replace: (matchId: string, outId: string, inId: string, name: string) =>
       run(matchId, `${name} is in.`, () => replacePlayer(matchId, outId, inId)),
-    autoPick: (matchId: string, outId: string) => run(matchId, "Replaced.", () => autoPickReplacement(matchId, outId)),
+    autoPick: (matchId: string, outId: string, outName?: string) =>
+      run(
+        matchId,
+        (res) =>
+          res.replacementName
+            ? outName
+              ? `Replaced ${outName} with ${res.replacementName}.`
+              : `${res.replacementName} is in.`
+            : outName
+              ? `Replaced ${outName}.`
+              : "Replaced.",
+        () => autoPickReplacement(matchId, outId)
+      ),
     switchTeams: (matchId: string, p1: string, p2: string) => run(matchId, "Teams switched.", () => switchTeams(matchId, p1, p2)),
     remove: (matchId: string, playerId: string, name: string) =>
       run(matchId, `${name} is back at the front of the line.`, () => removeFromCourt(matchId, playerId)),
     fill: (matchId: string, team: Team, playerId: string, name: string) =>
       run(matchId, `${name} is in.`, () => fillSlot(matchId, team, playerId)),
-    autoFill: (matchId: string, team: Team) => run(matchId, "Slot filled.", () => autoFillSlot(matchId, team)),
+    autoFill: (matchId: string, team: Team) =>
+      run(
+        matchId,
+        (res) => (res.replacementName ? `${res.replacementName} is in.` : "Slot filled."),
+        () => autoFillSlot(matchId, team)
+      ),
     noShow: (matchId: string, playerId: string, name: string) =>
       run(matchId, `${name} is on a break; the next in line is in.`, () => markNoShow(matchId, playerId)),
     undo: (change: LastCourtChange) => {
