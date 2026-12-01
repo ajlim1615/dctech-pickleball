@@ -163,7 +163,7 @@ export function Navbar() {
 
           <BackgroundSpotlightButton />
 
-          <ThemeToggle />
+          {(isLoginPage || !userProfile) && <ThemeToggle />}
 
           {/* User Profile & Sign Out Dropdown Menu */}
           {!isLoginPage && userProfile && (
@@ -254,6 +254,8 @@ export function Navbar() {
                       <BookOpen className="h-4 w-4 text-sky-500" />
                       <span>Pickleball Rules & Guide</span>
                     </Link>
+
+                    <ThemeToggle variant="menu-item" />
                   </div>
 
                   <div className="my-1.5 border-t border-slate-100 dark:border-slate-800/80" />
