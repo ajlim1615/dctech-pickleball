@@ -78,3 +78,14 @@ export function sameAutoCards(
       c.teamB.join() === built[i].teamB.join()
   );
 }
+
+/** How a game was started, recorded on every game_started event. */
+export type GameStartSource = "card" | "chosen" | "call_next" | "fill";
+
+/** The how-it-started part of a game_started event's details. */
+export function gameStartDetails(
+  source: GameStartSource,
+  card: { id: string; isAuto: boolean } | null
+): { source: GameStartSource; cardId: string | null; cardAuto: boolean | null } {
+  return { source, cardId: card?.id ?? null, cardAuto: card ? card.isAuto : null };
+}

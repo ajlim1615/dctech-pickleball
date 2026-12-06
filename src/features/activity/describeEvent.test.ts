@@ -185,3 +185,15 @@ describe("live-court and Up Next events", () => {
     expect(describeEvent(e, names)).toBe(text);
   });
 });
+
+describe("game_start_failed", () => {
+  it("describes a failed start with the court, source and code", () => {
+    const e = ev({
+      type: "game_start_failed",
+      actor_role: "admin",
+      court_id: "c1",
+      details: { source: "card", cardId: "k1", courtId: "c1", code: "not_found", courtName: "Court 1" },
+    });
+    expect(describeEvent(e, names)).toBe("A game failed to start on Court 1 (card): not_found");
+  });
+});

@@ -8,7 +8,7 @@ import { parseSessionMetadata } from "@/lib/utils";
 import { seededRandom, type LineEntry } from "@/features/queue/matchmaking";
 import { loadOpenCourtIds, loadSessionArrivals, loadSessionHistory } from "@/features/queue/api/matchmakingData";
 import { autoCardCount, buildAutoCards } from "@/features/queue/upNext/buildCards";
-import { sameAutoCards, toUpNextCards, type UpNextCard, type UpNextCardRow, type UpNextPlayerRow } from "@/features/queue/upNext/types";
+import { gameStartDetails, type GameStartSource, sameAutoCards, toUpNextCards, type UpNextCard, type UpNextCardRow, type UpNextPlayerRow } from "@/features/queue/upNext/types";
 import { gameStateErrorMessage } from "@/features/matches/utils/gameStateErrors";
 import { recordSessionEvent, resolveSessionCourtName } from "@/features/activity/server/logEvent";
 
@@ -195,7 +195,14 @@ export async function deleteUpNextCard(sessionId: string, cardId: string): Promi
   return { success: true };
 }
 
-async function logGameStarted(supabase: Supabase, sessionId: string, courtId: string, matchId: string, actorId: string) {
+async function logGameStarted(
+  supabase: Supabase,
+  sessionId: string,
+  courtId: string,
+  matchId: string,
+  actorId: string,
+  how: ReturnType<typeof gameStartDetails>
+) {
   recordSessionEvent(async () => {
     const [courtName, { data: players }] = await Promise.all([
       resolveSessionCourtName(supabase, sessionId, courtId),
@@ -211,20 +218,62 @@ async function logGameStarted(supabase: Supabase, sessionId: string, courtId: st
       subjectIds: [...teamA, ...teamB],
       courtId,
       matchId,
-      details: { courtName, teamA, teamB },
+      details: { courtName, teamA, teamB, ...how },
     };
   });
+}
+
+/** A start that did not happen, for the admin audit. Never throws and never changes what the admin sees. */
+function logGameStartFailed(
+  supabase: Supabase,
+  sessionId: string,
+  courtId: string,
+  actorId: string,
+  source: GameStartSource,
+  cardId: string | null,
+  code: string
+) {
+  try {
+    recordSessionEvent(async () => ({
+      sessionId,
+      type: "game_start_failed",
+      actorId,
+      actorRole: "admin",
+      courtId,
+      details: {
+        courtName: await resolveSessionCourtName(supabase, sessionId, courtId),
+        source,
+        cardId,
+        courtId,
+        code,
+      },
+    }));
+  } catch (err) {
+    console.error("Failed to log game_start_failed:", err);
+  }
 }
 
 async function startOnCourt(
   sessionId: string,
   courtId: string,
   args: { teamA: string[]; teamB: string[]; cardId: string | null },
-  options: { refresh?: boolean } = {}
+  options: { refresh?: boolean; source?: GameStartSource } = {}
 ): Promise<Result<{ matchId: string }>> {
   const auth = await requireAdminUser();
   if (auth.error) return { error: auth.error };
   const supabase = await createClient();
+  const source: GameStartSource = options.source ?? (args.cardId ? "card" : "chosen");
+  // The card is deleted by a successful start, so read how it was built first.
+  let card: { id: string; isAuto: boolean } | null = null;
+  if (args.cardId) {
+    try {
+      const { data: row } = await supabase.from("up_next_matches").select("is_auto").eq("id", args.cardId).maybeSingle();
+      card = { id: args.cardId, isAuto: Boolean(row?.is_auto) };
+    } catch (err) {
+      console.error("Failed to read the card before starting:", err);
+      card = { id: args.cardId, isAuto: false };
+    }
+  }
   const { data, error } = await supabase.rpc("start_match", {
     p_session_id: sessionId,
     p_court_id: courtId,
@@ -235,14 +284,18 @@ async function startOnCourt(
   });
   // The card was rebuilt between the screen showing it and the tap (a result was saved
   // or someone joined or left): say so instead of "no longer exists".
-  if (!error && args.cardId && (data as { error?: string } | null)?.error === "not_found") {
+  const code = error ? "rpc_error" : (data as { error?: string } | null)?.error;
+  if (code && code !== "not_admin") {
+    logGameStartFailed(supabase, sessionId, courtId, auth.context!.userId, source, args.cardId, code);
+  }
+  if (!error && args.cardId && code === "not_found") {
     return { error: UP_NEXT_CHANGED_MESSAGE };
   }
   const failed = rpcError(data, error, "start_match");
   if (failed) return { error: failed };
   const matchId = (data as { match_id: string }).match_id;
 
-  await logGameStarted(supabase, sessionId, courtId, matchId, auth.context!.userId);
+  await logGameStarted(supabase, sessionId, courtId, matchId, auth.context!.userId, gameStartDetails(source, card));
   // Several starts in a row (Fill open courts) refresh once at the end instead, so the
   // remaining cards keep their ids.
   if (options.refresh !== false) refreshUpNextLater(sessionId);
@@ -257,12 +310,12 @@ export async function sendUpNextToCourt(
   sessionId: string,
   cardId: string,
   courtId: string,
-  options: { refresh?: boolean } = {}
+  options: { refresh?: boolean; source?: GameStartSource } = {}
 ) {
-  return startOnCourt(sessionId, courtId, { teamA: [], teamB: [], cardId }, options);
+  return startOnCourt(sessionId, courtId, { teamA: [], teamB: [], cardId }, { ...options, source: options.source ?? "card" });
 }
 
 /** Choose Players: start exactly these teams (all must be waiting in line). */
 export async function startChosenPlayers(sessionId: string, courtId: string, teamA: string[], teamB: string[]) {
-  return startOnCourt(sessionId, courtId, { teamA, teamB, cardId: null });
+  return startOnCourt(sessionId, courtId, { teamA, teamB, cardId: null }, { source: "chosen" });
 }

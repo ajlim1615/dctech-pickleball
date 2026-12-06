@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { isPlayerFeedEvent } from "@/features/activity/utils/feedLayout";
 import type { SessionEvent } from "@/types";
 
 const EMPTY: SessionEvent[] = [];
@@ -28,6 +29,7 @@ export function useLiveFeed(sessionId: string, initial: SessionEvent[] = EMPTY):
         (payload) => {
           const row = { ...(payload.new as SessionEvent & { actor_id?: string }) };
           delete row.actor_id; // never keep who acted in the browser
+          if (!isPlayerFeedEvent(row)) return;
           setEvents((prev) => (prev.some((e) => e.id === row.id) ? prev : [row as SessionEvent, ...prev]));
         }
       )

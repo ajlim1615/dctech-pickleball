@@ -216,6 +216,11 @@ export function describeEvent(
         if (removed.length > 0 && added.length === 0) return `${actor} took ${formatNameList(removed, who)} off ${card}`;
         return matchup ? `${actor} changed ${card}: ${matchup}` : `${actor} changed ${card}`;
       }
+      case "game_start_failed": {
+        const source = typeof d.source === "string" ? d.source : "unknown";
+        const code = typeof d.code === "string" ? d.code : "error";
+        return `A game failed to start on ${court ?? "a court"} (${source}): ${code}`;
+      }
       default:
         return "Something changed";
     }

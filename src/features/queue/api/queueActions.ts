@@ -30,6 +30,7 @@ import {
 } from "@/features/queue/utils/queueLimits";
 import { queueClosedReason } from "@/features/queue/utils/queueOpen";
 import { afterLineChange } from "@/features/queue/server/afterLineChange";
+import { gameStartDetails } from "@/features/queue/upNext/types";
 import { getUpNext, refreshUpNext, sendUpNextToCourt } from "@/features/queue/api/upNextActions";
 import { markNoShow } from "@/features/courts/api/courtPlayerActions";
 
@@ -686,7 +687,7 @@ export async function callNextUp(
       subjectIds: [...teamA, ...teamB],
       courtId,
       matchId,
-      details: { courtName, teamA, teamB },
+      details: { courtName, teamA, teamB, ...gameStartDetails("call_next", null) },
     };
   });
 
@@ -722,7 +723,7 @@ export async function fillOpenCourts(sessionId: string) {
     const card = ready.find((c) => c.targetCourtId === courtId) ?? ready.find((c) => c.targetCourtId === null);
     if (!card) continue;
     ready.splice(ready.indexOf(card), 1);
-    const res = await sendUpNextToCourt(sessionId, card.id, courtId, { refresh: false });
+    const res = await sendUpNextToCourt(sessionId, card.id, courtId, { refresh: false, source: "fill" });
     if ("error" in res) lastError = res.error;
     else filled++;
   }

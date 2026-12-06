@@ -52,3 +52,11 @@ describe("eventKind", () => {
     expect(eventKind("result_corrected")).toBe("fix");
   });
 });
+
+describe("isPlayerFeedEvent", () => {
+  it("hides failed starts from the players' feed but keeps real events", async () => {
+    const { isPlayerFeedEvent } = await import("@/features/activity/utils/feedLayout");
+    expect(isPlayerFeedEvent({ type: "game_start_failed" })).toBe(false);
+    expect(isPlayerFeedEvent({ type: "game_started" })).toBe(true);
+  });
+});

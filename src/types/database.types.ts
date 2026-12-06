@@ -41,7 +41,8 @@ export type SessionEventType =
   | "court_teams_switched"
   | "court_slot_filled"
   | "court_change_undone"
-  | "up_next_edited";
+  | "up_next_edited"
+  | "game_start_failed";
 export type SessionEventActorRole = "self" | "admin" | "system";
 export type MatchTeam = "team_a" | "team_b";
 

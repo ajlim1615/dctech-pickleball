@@ -23,6 +23,13 @@ export function eventKind(type: SessionEvent["type"]): EventKind {
   }
 }
 
+/** Events only the admin audit shows; players' feeds never list them. */
+export const ADMIN_ONLY_EVENT_TYPES: readonly SessionEvent["type"][] = ["game_start_failed"];
+
+export function isPlayerFeedEvent(e: { type: SessionEvent["type"] }): boolean {
+  return !ADMIN_ONLY_EVENT_TYPES.includes(e.type);
+}
+
 /** Kinds worth reading at a glance; the rest are routine line changes. */
 export function isHighlight(kind: EventKind): boolean {
   return kind === "session" || kind === "game";

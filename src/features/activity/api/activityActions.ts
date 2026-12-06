@@ -2,6 +2,7 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { requireAdminUser } from "@/lib/security/authGuard";
+import { ADMIN_ONLY_EVENT_TYPES, isPlayerFeedEvent } from "@/features/activity/utils/feedLayout";
 import type { AdminAuditEvent, SessionEvent, SessionEventType } from "@/types";
 
 // Every column players may read; actor_id is deliberately left out.
@@ -14,10 +15,11 @@ export async function getSessionFeed(sessionId: string, limit = 50): Promise<Ses
     .from("session_events")
     .select(PUBLIC_COLUMNS)
     .eq("session_id", sessionId)
+    .not("type", "in", `(${ADMIN_ONLY_EVENT_TYPES.join(",")})`)
     .order("created_at", { ascending: false })
     .limit(limit);
   if (error || !data) return [];
-  return data as unknown as SessionEvent[];
+  return (data as unknown as SessionEvent[]).filter(isPlayerFeedEvent);
 }
 
 /** Average length of this session's finished games, in whole minutes; null when none yet. */

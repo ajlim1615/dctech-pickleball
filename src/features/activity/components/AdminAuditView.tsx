@@ -8,7 +8,7 @@ import type { AdminAuditEvent, Session, SessionEventType } from "@/types";
 
 const FILTERS: { id: string; label: string; types: SessionEventType[] | null }[] = [
   { id: "all", label: "All", types: null },
-  { id: "games", label: "Games & results", types: ["game_started", "game_result", "result_corrected"] },
+  { id: "games", label: "Games & results", types: ["game_started", "game_start_failed", "game_result", "result_corrected"] },
   {
     id: "queue",
     label: "Queue changes",

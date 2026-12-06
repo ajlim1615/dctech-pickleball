@@ -23,3 +23,16 @@ describe("saveUpNextCard", () => {
     expect(rpc).toHaveBeenCalledWith("save_up_next_card", expect.objectContaining({ p_target_court_id: "court-3" }));
   });
 });
+
+describe("gameStartDetails", () => {
+  it("records source and card for a card start", async () => {
+    const { gameStartDetails } = await import("@/features/queue/upNext/types");
+    expect(gameStartDetails("card", { id: "k1", isAuto: true })).toEqual({ source: "card", cardId: "k1", cardAuto: true });
+    expect(gameStartDetails("fill", { id: "k2", isAuto: false })).toEqual({ source: "fill", cardId: "k2", cardAuto: false });
+  });
+  it("has no card for a chosen or call-next start", async () => {
+    const { gameStartDetails } = await import("@/features/queue/upNext/types");
+    expect(gameStartDetails("chosen", null)).toEqual({ source: "chosen", cardId: null, cardAuto: null });
+    expect(gameStartDetails("call_next", null)).toEqual({ source: "call_next", cardId: null, cardAuto: null });
+  });
+});
