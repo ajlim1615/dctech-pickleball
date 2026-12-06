@@ -18,6 +18,8 @@ type Result<T = object> = ({ success: true } & T) | { error: string };
 /** Every style plays doubles today; singles cards are supported by the database for later. */
 const PER_SIDE = 2 as const;
 
+const UP_NEXT_CHANGED_MESSAGE = "Up Next just changed. Check the players on the card and tap Start again.";
+
 async function loadCards(supabase: Supabase, sessionId: string): Promise<UpNextCard[]> {
   const [{ data: cards }, { data: players }] = await Promise.all([
     supabase.from("up_next_matches").select("id, position, per_side, target_court_id, is_auto").eq("session_id", sessionId),
@@ -231,6 +233,11 @@ async function startOnCourt(
     p_from_queue: true,
     p_up_next_id: args.cardId,
   });
+  // The card was rebuilt between the screen showing it and the tap (a result was saved
+  // or someone joined or left): say so instead of "no longer exists".
+  if (!error && args.cardId && (data as { error?: string } | null)?.error === "not_found") {
+    return { error: UP_NEXT_CHANGED_MESSAGE };
+  }
   const failed = rpcError(data, error, "start_match");
   if (failed) return { error: failed };
   const matchId = (data as { match_id: string }).match_id;
