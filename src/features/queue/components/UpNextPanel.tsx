@@ -54,7 +54,6 @@ export function UpNextPanel({
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
     if (!isAdmin) return;
-    void refreshUpNext(sessionId);
     const supabase = createClient();
     const channel = supabase
       .channel(`up_next_line:${sessionId}:${Math.random().toString(36).slice(2)}`)
@@ -62,7 +61,10 @@ export function UpNextPanel({
         if (timer.current) clearTimeout(timer.current);
         timer.current = setTimeout(() => void refreshUpNext(sessionId), 1500);
       })
-      .subscribe();
+      .subscribe((status) => {
+        // Every (re)subscribe, the first included: a network drop sends no events.
+        if (status === "SUBSCRIBED") void refreshUpNext(sessionId);
+      });
     // Line changes made while this screen was asleep sent no events: rebuild on wake.
     const onVisible = () => {
       if (document.visibilityState === "visible") void refreshUpNext(sessionId);

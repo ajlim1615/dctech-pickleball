@@ -102,7 +102,7 @@ export function useLiveUpNext(sessionId?: string, initial: UpNextCard[] = []): U
       timer = setTimeout(load, 150);
     };
 
-    void load();
+    // No separate first load: SUBSCRIBED below triggers the reload.
     let channel = supabase.channel(`up_next:${sessionId}:${Math.random().toString(36).slice(2)}`);
     for (const sub of upNextSubscriptions(sessionId)) {
       const config = sub.filter
