@@ -63,8 +63,14 @@ export function UpNextPanel({
         timer.current = setTimeout(() => void refreshUpNext(sessionId), 1500);
       })
       .subscribe();
+    // Line changes made while this screen was asleep sent no events: rebuild on wake.
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void refreshUpNext(sessionId);
+    };
+    document.addEventListener("visibilitychange", onVisible);
     return () => {
       if (timer.current) clearTimeout(timer.current);
+      document.removeEventListener("visibilitychange", onVisible);
       void supabase.removeChannel(channel);
     };
   }, [isAdmin, sessionId]);

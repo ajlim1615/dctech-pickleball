@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import type { QueueEntryWithPlayer } from "@/types";
-import { isInLine as inLine } from "@/features/queue/constants/queueStatuses";
+import { LINE_STATUSES, isInLine as inLine } from "@/features/queue/constants/queueStatuses";
 
 const byJoinTime = (a: QueueEntryWithPlayer, b: QueueEntryWithPlayer) =>
   a.joined_at < b.joined_at ? -1 : a.joined_at > b.joined_at ? 1 : 0;
@@ -39,6 +39,26 @@ export function useLiveQueue(initialQueue: QueueEntryWithPlayer[] = [], currentU
       const row = data as unknown as QueueEntryWithPlayer;
       setQueue((prev) => [...prev.filter((q) => q.id !== row.id), row].sort(byJoinTime));
     }
+
+    // The whole line, read fresh. Changes made while the channel was down (phone
+    // asleep, network drop) send no events, and the page's server copy may be older
+    // than the subscription, so this runs on every (re)subscribe and on wake.
+    let reloadSeq = 0;
+    async function reloadAll() {
+      const seq = ++reloadSeq;
+      const { data, error } = await supabase
+        .from("queue_entries")
+        .select("*, player:profiles (id, full_name, display_name, skill_rating)")
+        .eq("session_id", sessionId!)
+        .in("status", LINE_STATUSES)
+        .order("joined_at", { ascending: true });
+      if (cancelled || seq !== reloadSeq || error || !data) return;
+      setQueue((data as unknown as QueueEntryWithPlayer[]).toSorted(byJoinTime));
+    }
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void reloadAll();
+    };
+    document.addEventListener("visibilitychange", onVisible);
 
     const channel = supabase
       .channel(channelName)
@@ -83,10 +103,13 @@ export function useLiveQueue(initialQueue: QueueEntryWithPlayer[] = [], currentU
           }
         }
       )
-      .subscribe();
+      .subscribe((status) => {
+        if (status === "SUBSCRIBED") void reloadAll();
+      });
 
     return () => {
       cancelled = true;
+      document.removeEventListener("visibilitychange", onVisible);
       supabase.removeChannel(channel);
     };
   }, [currentUserId, sessionId]);

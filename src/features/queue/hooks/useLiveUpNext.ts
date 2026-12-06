@@ -120,11 +120,20 @@ export function useLiveUpNext(sessionId?: string, initial: UpNextCard[] = []): U
         }
       });
     }
-    channel.subscribe();
+    // Changes made while the channel was down (phone asleep, network drop) send no
+    // events: reload on every (re)subscribe and whenever the screen comes back.
+    channel.subscribe((status) => {
+      if (status === "SUBSCRIBED") reload();
+    });
+    const onVisible = () => {
+      if (document.visibilityState === "visible") reload();
+    };
+    document.addEventListener("visibilitychange", onVisible);
 
     return () => {
       cancelled = true;
       if (timer) clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onVisible);
       void supabase.removeChannel(channel);
     };
   }, [sessionId]);

@@ -89,11 +89,20 @@ export function useLiveCourts(
         }
         scheduleRefresh();
       })
-      .subscribe();
+      // Changes made while the channel was down (screen asleep, network drop) send no
+      // events: re-read on every (re)subscribe and whenever the screen comes back.
+      .subscribe((status) => {
+        if (status === "SUBSCRIBED") scheduleRefresh();
+      });
+    const onVisible = () => {
+      if (document.visibilityState === "visible") scheduleRefresh();
+    };
+    document.addEventListener("visibilitychange", onVisible);
 
     return () => {
       cancelled = true;
       if (timer) clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onVisible);
       supabase.removeChannel(channel);
     };
   }, []);
