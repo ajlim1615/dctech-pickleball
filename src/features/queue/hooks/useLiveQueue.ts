@@ -9,21 +9,6 @@ const byJoinTime = (a: QueueEntryWithPlayer, b: QueueEntryWithPlayer) =>
   a.joined_at < b.joined_at ? -1 : a.joined_at > b.joined_at ? 1 : 0;
 
 /**
- * Whether a finished full reload may replace the line: not if it was cancelled, a
- * newer reload started, or a realtime event was applied while it was in flight
- * (its rows may predate that event).
- */
-export function shouldApplyReload(input: {
-  seq: number;
-  latestSeq: number;
-  cancelled: boolean;
-  eventsAtStart: number;
-  eventsNow: number;
-}): boolean {
-  return !input.cancelled && input.seq === input.latestSeq && input.eventsAtStart === input.eventsNow;
-}
-
-/**
  * One session's line, kept live. Listens only to that session's entries; when a
  * new entry shows up (a join, or a rejoin after leaving) it fetches that one row
  * with the player's name, so new people never appear nameless.
@@ -52,7 +37,6 @@ export function useLiveQueue(initialQueue: QueueEntryWithPlayer[] = [], currentU
         .maybeSingle();
       if (cancelled || !data || !inLine(data.status)) return;
       const row = data as unknown as QueueEntryWithPlayer;
-      eventCount++;
       setQueue((prev) => [...prev.filter((q) => q.id !== row.id), row].sort(byJoinTime));
     }
 
@@ -60,18 +44,15 @@ export function useLiveQueue(initialQueue: QueueEntryWithPlayer[] = [], currentU
     // asleep, network drop) send no events, and the page's server copy may be older
     // than the subscription, so this runs on every (re)subscribe and on wake.
     let reloadSeq = 0;
-    let eventCount = 0; // bumped whenever a realtime change is applied
     async function reloadAll() {
       const seq = ++reloadSeq;
-      const eventsAtStart = eventCount;
       const { data, error } = await supabase
         .from("queue_entries")
         .select("*, player:profiles (id, full_name, display_name, skill_rating)")
         .eq("session_id", sessionId!)
         .in("status", LINE_STATUSES)
         .order("joined_at", { ascending: true });
-      if (error || !data) return;
-      if (!shouldApplyReload({ seq, latestSeq: reloadSeq, cancelled, eventsAtStart, eventsNow: eventCount })) return;
+      if (cancelled || seq !== reloadSeq || error || !data) return;
       setQueue((data as unknown as QueueEntryWithPlayer[]).toSorted(byJoinTime));
     }
     const onVisible = () => {
@@ -85,7 +66,6 @@ export function useLiveQueue(initialQueue: QueueEntryWithPlayer[] = [], currentU
         "postgres_changes",
         { event: "*", schema: "public", table: "queue_entries", filter: `session_id=eq.${sessionId}` },
         (payload) => {
-          eventCount++;
           if (payload.eventType === "DELETE") {
             setQueue((prev) => prev.filter((item) => item.id !== payload.old.id));
             return;
