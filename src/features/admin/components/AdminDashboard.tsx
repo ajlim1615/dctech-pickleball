@@ -1533,21 +1533,16 @@ export function AdminDashboard({
                         editPlayerEmail.trim()
                       );
                       setIsUpdatingPlayer(false);
+                      // A partial save still returns what was stored, so the row stays true.
+                      const saved = res.player;
+                      if (saved) {
+                        setEmployees((prev) =>
+                          prev.map((emp) => (emp.id === editingPlayer.id ? { ...emp, ...saved } : emp))
+                        );
+                      }
                       if (res?.error) {
                         showNotice(`Error: ${res.error}`);
                       } else {
-                        setEmployees((prev) =>
-                          prev.map((emp) =>
-                            emp.id === editingPlayer.id
-                              ? {
-                                  ...emp,
-                                  full_name: editPlayerName.trim(),
-                                  display_name: editPlayerName.trim(),
-                                  email: editPlayerEmail.trim(),
-                                }
-                              : emp
-                          )
-                        );
                         showNotice(`Updated player profile for "${editPlayerName.trim()}"!`);
                         setEditingPlayer(null);
                         setEditPlayerName("");
@@ -1584,7 +1579,7 @@ export function AdminDashboard({
                         className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:border-emerald-500 focus:outline-none font-mono"
                       />
                       <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-tight">
-                        Updating this address allows unregistered walk-ins or employees with typos to link seamlessly to their corporate account.
+                        Changing this changes what they sign in with. If someone else has been using this account, also use Reset password.
                       </p>
                     </div>
 

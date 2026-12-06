@@ -16,7 +16,7 @@ import type { Decision } from "@/features/queue/matchmaking";
 import { logGameStartFailed, logSessionEvent, recordSessionEvent, resolveSessionCourtName, startFailureCode } from "@/features/activity/server/logEvent";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { loadQueueLimits } from "@/features/queue/server/queueLimitsData";
-import { createPlayerAccount } from "@/features/players/server/createPlayer";
+import { createPlayerAccount } from "@/features/players/server/playerAccount";
 import { RATING_RULES } from "@/features/rankings/ratingConfig";
 import {
   BREAK_USED_MESSAGE,

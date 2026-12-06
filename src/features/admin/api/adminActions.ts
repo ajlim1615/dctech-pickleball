@@ -11,9 +11,9 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import type { UserRole, CourtStatus, Profile } from "@/types";
 
 import { isRootSystemAdmin, requireAdminUser, requireSystemAdmin } from "@/lib/security/authGuard";
-import { DEFAULT_PASSWORD } from "@/lib/security/defaultPassword";
 import { deleteAvatar } from "@/features/players/server/avatarStorage";
-import { createPlayerAccount } from "@/features/players/server/createPlayer";
+import { changeLoginEmail, createPlayerAccount, findEmailHolder, resetToStartingPassword } from "@/features/players/server/playerAccount";
+import { nextDisplayName } from "@/features/admin/utils/displayName";
 import { checkRateLimit, RATE_LIMIT_CONFIGS } from "@/lib/security/rateLimit";
 import { WalkInPlayerSchema, UpdatePlayerDetailsSchema, AdjustRatingSchema, sanitizeString } from "@/lib/security/validation";
 import { RATING_RULES } from "@/features/rankings/ratingConfig";
@@ -47,57 +47,45 @@ export async function updatePlayerDetails(userId: string, fullName: string, emai
   const supabase = await createClient();
 
   // Guard: Protect root system admin
-  const { data: targetProfile } = await supabase.from("profiles").select("email").eq("id", userId).single();
-  if (targetProfile?.email?.toLowerCase() === "admin@dctechmicro.com") {
+  const { data: target, error: targetError } = await supabase
+    .from("profiles")
+    .select("email, full_name, display_name, is_guest")
+    .eq("id", userId)
+    .single();
+  if (targetError || !target) return { error: "Player not found." };
+  if (isRootSystemAdmin(target.email)) {
     return { error: "The System Admin account (admin@dctechmicro.com) is locked and cannot be edited." };
   }
 
-  // Check if the new email is already taken by another player
-  const { data: existingUser } = await supabase
-    .from("profiles")
-    .select("id, full_name, email")
-    .ilike("email", cleanEmail)
-    .neq("id", userId)
-    .maybeSingle();
+  const holder = await findEmailHolder(supabase, cleanEmail, userId);
+  if (holder) return { error: `"${cleanEmail}" is already used by ${holder}.` };
 
-  if (existingUser) {
-    return {
-      error: `Email "${cleanEmail}" is already registered to another player (${existingUser.full_name || "Profile"}).`,
-    };
-  }
+  // The sign-in account goes first: if it refuses the email, nothing changes.
+  // The database copies an accepted email to the profile.
+  const login = await changeLoginEmail(createAdminClient(), {
+    userId,
+    newEmail: cleanEmail,
+    isGuest: Boolean(target.is_guest),
+    fullName: cleanName,
+  });
+  if (login.error) return { error: login.error };
 
+  const displayName = nextDisplayName(
+    { fullName: target.full_name, displayName: target.display_name },
+    cleanName
+  );
   const { error } = await supabase
     .from("profiles")
-    .update({
-      full_name: cleanName,
-      display_name: cleanName,
-      email: cleanEmail,
-      updated_at: new Date().toISOString(),
-    })
+    .update({ full_name: cleanName, display_name: displayName, updated_at: new Date().toISOString() })
     .eq("id", userId);
 
   if (error) {
     console.error("updatePlayerDetails error:", error.message);
-    return { error: error.message };
-  }
-
-  // Ensure an auth user exists with default password 'dctech123' if official corporate email
-  if (cleanEmail.endsWith("@dctechmicro.com")) {
-    try {
-      const adminClient = createAdminClient();
-      await adminClient.auth.admin.createUser({
-        email: cleanEmail,
-        password: DEFAULT_PASSWORD,
-        email_confirm: true,
-        // Shared default: the user must set their own password on first sign-in.
-        app_metadata: { must_change_password: true },
-        user_metadata: {
-          full_name: cleanName,
-        },
-      });
-    } catch (authErr) {
-      console.warn("Auth user ensure note:", authErr);
-    }
+    if (!login.changed) return { error: error.message };
+    return {
+      error: `Email saved, but the name couldn't be updated: ${error.message}`,
+      player: { email: login.email },
+    };
   }
 
   revalidatePath("/admin");
@@ -105,7 +93,10 @@ export async function updatePlayerDetails(userId: string, fullName: string, emai
   revalidatePath("/rankings");
   revalidatePath("/profile");
   revalidatePath("/");
-  return { success: true };
+  return {
+    success: true,
+    player: { full_name: cleanName, display_name: displayName, email: login.email },
+  };
 }
 
 export async function updatePlayerRole(userId: string, role: UserRole) {
@@ -549,17 +540,12 @@ export async function resetPlayerPassword(userId: string) {
     return { error: "The System Admin password can't be reset here." };
   }
 
-  const adminClient = createAdminClient();
-  const { error } = await adminClient.auth.admin.updateUserById(userId, {
-    password: DEFAULT_PASSWORD,
-    app_metadata: { must_change_password: true },
-  });
+  const { error, noAccount } = await resetToStartingPassword(createAdminClient(), userId);
   if (error) {
-    const noAccount = /not.?found|user_not_found/i.test(error.message);
     return {
       error: noAccount
         ? `${target.full_name || target.display_name || "This player"} has no sign-in account yet, so there's no password to reset.`
-        : `The password couldn't be reset: ${error.message}`,
+        : `The password couldn't be reset: ${error}`,
     };
   }
 

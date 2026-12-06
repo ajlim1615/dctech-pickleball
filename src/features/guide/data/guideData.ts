@@ -428,7 +428,7 @@ export const ADMIN_GUIDE_SECTIONS: RoleGuideSection[] = [
       {
         label: "System Admin Only",
         detail:
-          "Only the System Admin account (admin@dctechmicro.com) can change a player's rating, name or email, remove a profile photo, make someone an admin or a player, and reset a password. A reset puts the password back to the starting one; the player sets a new password the next time they sign in.",
+          "Only the System Admin account (admin@dctechmicro.com) can change a player's rating, name or email, remove a profile photo, make someone an admin or a player, and reset a password. A new or changed email must be a @dctechmicro.com address, and becomes what the player signs in with. A reset puts the password back to the starting one; the player sets a new password the next time they sign in.",
       },
     ],
   },
