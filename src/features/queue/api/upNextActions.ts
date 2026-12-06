@@ -226,7 +226,7 @@ async function logGameStarted(
 async function startOnCourt(
   sessionId: string,
   courtId: string,
-  args: { teamA: string[]; teamB: string[]; cardId: string | null },
+  args: { teamA: string[]; teamB: string[]; cardId: string | null; fromBreak?: boolean },
   options: { refresh?: boolean; source?: GameStartSource } = {}
 ): Promise<Result<{ matchId: string }>> {
   const auth = await requireAdminUser();
@@ -251,6 +251,8 @@ async function startOnCourt(
     p_team_b: args.teamB,
     p_from_queue: true,
     p_up_next_id: args.cardId,
+    // Sent only when true, so every other start is the same call as before.
+    ...(args.fromBreak === true ? { p_from_break: true } : {}),
   });
   // The card was rebuilt between the screen showing it and the tap (a result was saved
   // or someone joined or left): say so instead of "no longer exists".
@@ -284,7 +286,16 @@ export async function sendUpNextToCourt(
   return startOnCourt(sessionId, courtId, { teamA: [], teamB: [], cardId }, { ...options, source: options.source ?? "card" });
 }
 
-/** Choose Players: start exactly these teams (all must be waiting in line). */
-export async function startChosenPlayers(sessionId: string, courtId: string, teamA: string[], teamB: string[]) {
-  return startOnCourt(sessionId, courtId, { teamA, teamB, cardId: null }, { source: "chosen" });
+/**
+ * Choose Players: start exactly these teams (all must be waiting in line). `fromBreak`:
+ * the admin confirmed picking on-break players too; their breaks end.
+ */
+export async function startChosenPlayers(
+  sessionId: string,
+  courtId: string,
+  teamA: string[],
+  teamB: string[],
+  options?: { fromBreak?: boolean }
+) {
+  return startOnCourt(sessionId, courtId, { teamA, teamB, cardId: null, fromBreak: options?.fromBreak }, { source: "chosen" });
 }

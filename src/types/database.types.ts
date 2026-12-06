@@ -600,6 +600,8 @@ export interface Database {
           p_from_queue: boolean;
           /** Start this Up Next card: its teams are used and the card is removed. */
           p_up_next_id?: string | null;
+          /** Admin confirmed: on-break players count as waiting (their break ends). */
+          p_from_break?: boolean;
         };
         Returns: Json;
       };
@@ -639,7 +641,7 @@ export interface Database {
       };
       /** Live-court changes. Each returns { change_id, unpaired? } or { error }; remove may return { abandoned: true }. */
       replace_match_player: {
-        Args: { p_match_id: string; p_out: string; p_in: string };
+        Args: { p_match_id: string; p_out: string; p_in: string; p_from_break?: boolean };
         Returns: Json;
       };
       switch_match_teams: {
@@ -651,7 +653,7 @@ export interface Database {
         Returns: Json;
       };
       fill_match_slot: {
-        Args: { p_match_id: string; p_team: MatchTeam; p_player: string };
+        Args: { p_match_id: string; p_team: MatchTeam; p_player: string; p_from_break?: boolean };
         Returns: Json;
       };
       /** Puts back a live-court change (latest on that game, within 10 s). */

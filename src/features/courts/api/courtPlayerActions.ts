@@ -91,11 +91,25 @@ async function runCourtChange(
   };
 }
 
-/** Someone from the line comes in; the player who comes off goes to the back of the line. */
-export async function replacePlayer(matchId: string, outId: string, inId: string) {
+/** Admin confirmed picking an on-break player. */
+export type PickOptions = { fromBreak?: boolean };
+
+/**
+ * `p_from_break` is sent only when true, so the call is the same as before for everyone
+ * else (and still works if the database hasn't been migrated yet).
+ */
+function fromBreakArg(options?: PickOptions): { p_from_break?: true } {
+  return options?.fromBreak === true ? { p_from_break: true } : {};
+}
+
+/**
+ * Someone from the line comes in; the player who comes off goes to the back of the line.
+ * `fromBreak`: the admin confirmed an on-break player; their break ends.
+ */
+export async function replacePlayer(matchId: string, outId: string, inId: string, options?: PickOptions) {
   return runCourtChange(
     matchId,
-    (s) => s.rpc("replace_match_player", { p_match_id: matchId, p_out: outId, p_in: inId }),
+    (s) => s.rpc("replace_match_player", { p_match_id: matchId, p_out: outId, p_in: inId, ...fromBreakArg(options) }),
     () => ({ type: "court_player_replaced", subjectIds: [outId, inId], details: { out: outId, in: inId } })
   );
 }
@@ -117,10 +131,11 @@ export async function removeFromCourt(matchId: string, playerId: string) {
   );
 }
 
-export async function fillSlot(matchId: string, team: Team, playerId: string) {
+/** `fromBreak`: the admin confirmed an on-break player; their break ends. */
+export async function fillSlot(matchId: string, team: Team, playerId: string, options?: PickOptions) {
   return runCourtChange(
     matchId,
-    (s) => s.rpc("fill_match_slot", { p_match_id: matchId, p_team: team, p_player: playerId }),
+    (s) => s.rpc("fill_match_slot", { p_match_id: matchId, p_team: team, p_player: playerId, ...fromBreakArg(options) }),
     () => ({ type: "court_slot_filled", subjectIds: [playerId], details: { in: playerId, team } })
   );
 }

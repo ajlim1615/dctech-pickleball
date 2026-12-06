@@ -173,6 +173,8 @@ export function CourtCard({
     isAdministrator && hasPlayersOnCourt && activeMatch && actions && !actions.pending && !isPending && !pendingWinner
   );
   const waiting = (queue ?? []).filter((q) => q.status === "waiting");
+  // Admins can still pick these (after a confirm) in Choose Players, Replace and Fill slot.
+  const onBreak = (queue ?? []).filter((q) => q.status === "on_break");
   const [sheet, setSheet] = useState<
     | { kind: "player"; player: Profile; team: ScoringTeam }
     | { kind: "replace"; player: Profile; team: ScoringTeam }
@@ -653,7 +655,7 @@ export function CourtCard({
               type="button"
               variant="outline"
               onClick={() => setSheet({ kind: "choose" })}
-              disabled={!actions || waiting.length < 2}
+              disabled={!actions || waiting.length + onBreak.length < 2}
               className="w-full h-11 text-sm font-semibold rounded-xl cursor-pointer disabled:cursor-not-allowed"
             >
               Choose Players
@@ -815,6 +817,7 @@ export function CourtCard({
             title={`Replace ${nameOf(sheet.player)}`}
             subtitle={`${cleanCourtName}. ${nameOf(sheet.player)} goes to the back of the line.`}
             candidates={waiting}
+            onBreak={onBreak}
             gamesPlayed={gamesPlayed}
             autoPickLabel={autoPickLabel}
             autoPickDisabledReason={autoPickDisabledReason}
@@ -822,8 +825,8 @@ export function CourtCard({
               actions.autoPick(activeMatch.id, sheet.player.id, nameOf(sheet.player));
               setSheet(null);
             }}
-            onPick={(id, name) => {
-              actions.replace(activeMatch.id, sheet.player.id, id, name);
+            onPick={(id, name, fromBreak) => {
+              actions.replace(activeMatch.id, sheet.player.id, id, name, fromBreak);
               setSheet(null);
             }}
             onClose={() => setSheet(null)}
@@ -882,6 +885,7 @@ export function CourtCard({
           <PlayerPickerSheet
             title={`Add a player to ${sheet.team === "A" ? "Team 1" : "Team 2"}`}
             candidates={waiting}
+            onBreak={onBreak}
             gamesPlayed={gamesPlayed}
             autoPickLabel={autoPickLabel}
             autoPickDisabledReason={autoPickDisabledReason}
@@ -889,8 +893,8 @@ export function CourtCard({
               actions.autoFill(activeMatch.id, teamKey(sheet.team));
               setSheet(null);
             }}
-            onPick={(id, name) => {
-              actions.fill(activeMatch.id, teamKey(sheet.team), id, name);
+            onPick={(id, name, fromBreak) => {
+              actions.fill(activeMatch.id, teamKey(sheet.team), id, name, fromBreak);
               setSheet(null);
             }}
             onClose={() => setSheet(null)}
@@ -901,11 +905,12 @@ export function CourtCard({
         <ChoosePlayersSheet
           courtName={cleanCourtName}
           candidates={waiting}
+          onBreak={onBreak}
           perSide={2}
           pending={actions.pending}
           gamesPlayed={gamesPlayed}
-          onFill={(teamA, teamB) => {
-            actions.startChosen(court.id, teamA, teamB);
+          onFill={(teamA, teamB, fromBreak) => {
+            actions.startChosen(court.id, teamA, teamB, fromBreak);
             setSheet(null);
           }}
           onClose={() => setSheet(null)}

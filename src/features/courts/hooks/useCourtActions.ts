@@ -79,8 +79,9 @@ export function useCourtActions(sessionId?: string) {
     lastChange,
     clearMessages: clear,
     dismissUndo: () => setLastChange(null),
-    replace: (matchId: string, outId: string, inId: string, name: string) =>
-      run(matchId, `${name} is in.`, () => replacePlayer(matchId, outId, inId)),
+    // `fromBreak`: the admin confirmed an on-break player (their break ends).
+    replace: (matchId: string, outId: string, inId: string, name: string, fromBreak = false) =>
+      run(matchId, `${name} is in.`, () => replacePlayer(matchId, outId, inId, fromBreak ? { fromBreak } : undefined)),
     autoPick: (matchId: string, outId: string, outName?: string) =>
       run(
         matchId,
@@ -97,8 +98,8 @@ export function useCourtActions(sessionId?: string) {
     switchTeams: (matchId: string, p1: string, p2: string) => run(matchId, "Teams switched.", () => switchTeams(matchId, p1, p2)),
     remove: (matchId: string, playerId: string, name: string) =>
       run(matchId, `${name} is back at the front of the line.`, () => removeFromCourt(matchId, playerId)),
-    fill: (matchId: string, team: Team, playerId: string, name: string) =>
-      run(matchId, `${name} is in.`, () => fillSlot(matchId, team, playerId)),
+    fill: (matchId: string, team: Team, playerId: string, name: string, fromBreak = false) =>
+      run(matchId, `${name} is in.`, () => fillSlot(matchId, team, playerId, fromBreak ? { fromBreak } : undefined)),
     autoFill: (matchId: string, team: Team) =>
       run(
         matchId,
@@ -115,9 +116,9 @@ export function useCourtActions(sessionId?: string) {
       if (!sessionId) return;
       start(() => sendUpNextToCourt(sessionId, cardId, courtId), "Game started.");
     },
-    startChosen: (courtId: string, teamA: string[], teamB: string[]) => {
+    startChosen: (courtId: string, teamA: string[], teamB: string[], fromBreak = false) => {
       if (!sessionId) return;
-      start(() => startChosenPlayers(sessionId, courtId, teamA, teamB), "Game started.");
+      start(() => startChosenPlayers(sessionId, courtId, teamA, teamB, fromBreak ? { fromBreak } : undefined), "Game started.");
     },
   };
 }
