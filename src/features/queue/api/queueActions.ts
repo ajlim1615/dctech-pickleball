@@ -13,7 +13,7 @@ import { isRootSystemAdmin, requireAdminUser } from "@/lib/security/authGuard";
 import { gameStateErrorMessage } from "@/features/matches/utils/gameStateErrors";
 import { withLineRetry } from "@/features/queue/utils/lineRetry";
 import type { Decision } from "@/features/queue/matchmaking";
-import { logSessionEvent, recordSessionEvent, resolveSessionCourtName } from "@/features/activity/server/logEvent";
+import { logGameStartFailed, logSessionEvent, recordSessionEvent, resolveSessionCourtName, startFailureCode } from "@/features/activity/server/logEvent";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { loadQueueLimits } from "@/features/queue/server/queueLimitsData";
 import { createPlayerAccount } from "@/features/players/server/createPlayer";
@@ -598,7 +598,7 @@ export async function callNextUp(
   ]);
 
   type CallAttempt =
-    | { ok: false; error: string; hold?: HoldKind; code?: string }
+    | { ok: false; error: string; hold?: HoldKind; code?: string; startCode?: string | null }
     | { ok: true; matchId: string; teamA: string[]; teamB: string[] };
 
   // 3. Read the line, decide, start the game. If the line changed in between
@@ -660,16 +660,29 @@ export async function callNextUp(
       });
       if (error) {
         console.error("start_match failed:", error.message);
-        return { ok: false, error: gameStateErrorMessage(undefined) };
+        return { ok: false, error: gameStateErrorMessage(undefined), startCode: startFailureCode(error, data) };
       }
       const out = data as { match_id?: string; error?: string } | null;
-      if (!out?.match_id) return { ok: false, error: gameStateErrorMessage(out?.error), code: out?.error };
+      if (!out?.match_id) {
+        return { ok: false, error: gameStateErrorMessage(out?.error), code: out?.error, startCode: startFailureCode(error, data) };
+      }
       return { ok: true, matchId: out.match_id, teamA: decision.teamA, teamB: decision.teamB };
     },
     (attempt) => !attempt.ok && attempt.code === "line_changed"
   );
 
   if (!result.ok) {
+    if (result.startCode) {
+      logGameStartFailed(
+        supabase,
+        sessionId,
+        courtId,
+        async () => (await supabase.auth.getUser()).data.user?.id ?? null,
+        "call_next",
+        null,
+        result.startCode
+      );
+    }
     return result.hold ? { error: result.error, hold: result.hold } : { error: result.error };
   }
   const { matchId, teamA, teamB } = result;

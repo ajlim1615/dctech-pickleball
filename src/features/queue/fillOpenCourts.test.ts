@@ -43,9 +43,9 @@ describe("fillOpenCourts", () => {
     const res = await fillOpenCourts("s1");
     expect(res).toMatchObject({ success: true, filled: 3 });
     expect(sendUpNextToCourt.mock.calls).toEqual([
-      ["s1", "u1", "c1", { refresh: false }],
-      ["s1", "u2", "c2", { refresh: false }],
-      ["s1", "u3", "c3", { refresh: false }],
+      ["s1", "u1", "c1", { refresh: false, source: "fill" }],
+      ["s1", "u2", "c2", { refresh: false, source: "fill" }],
+      ["s1", "u3", "c3", { refresh: false, source: "fill" }],
     ]);
     expect(refreshUpNext).toHaveBeenCalledTimes(1);
   });

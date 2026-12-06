@@ -90,3 +90,13 @@ describe("recordSessionEvent", () => {
     spy.mockRestore();
   });
 });
+
+describe("startFailureCode", () => {
+  it("maps a transport error, a rejection code, and skips not_admin and success", async () => {
+    const { startFailureCode } = await import("@/features/activity/server/logEvent");
+    expect(startFailureCode({ message: "boom" }, null)).toBe("rpc_error");
+    expect(startFailureCode(null, { error: "court_busy" })).toBe("court_busy");
+    expect(startFailureCode(null, { error: "not_admin" })).toBeNull();
+    expect(startFailureCode(null, { match_id: "m1" })).toBeNull();
+  });
+});

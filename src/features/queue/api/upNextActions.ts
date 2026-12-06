@@ -10,7 +10,7 @@ import { loadOpenCourtIds, loadSessionArrivals, loadSessionHistory } from "@/fea
 import { autoCardCount, buildAutoCards } from "@/features/queue/upNext/buildCards";
 import { gameStartDetails, type GameStartSource, sameAutoCards, toUpNextCards, type UpNextCard, type UpNextCardRow, type UpNextPlayerRow } from "@/features/queue/upNext/types";
 import { gameStateErrorMessage } from "@/features/matches/utils/gameStateErrors";
-import { recordSessionEvent, resolveSessionCourtName } from "@/features/activity/server/logEvent";
+import { logGameStartFailed, recordSessionEvent, resolveSessionCourtName, startFailureCode } from "@/features/activity/server/logEvent";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 type Result<T = object> = ({ success: true } & T) | { error: string };
@@ -223,36 +223,6 @@ async function logGameStarted(
   });
 }
 
-/** A start that did not happen, for the admin audit. Never throws and never changes what the admin sees. */
-function logGameStartFailed(
-  supabase: Supabase,
-  sessionId: string,
-  courtId: string,
-  actorId: string,
-  source: GameStartSource,
-  cardId: string | null,
-  code: string
-) {
-  try {
-    recordSessionEvent(async () => ({
-      sessionId,
-      type: "game_start_failed",
-      actorId,
-      actorRole: "admin",
-      courtId,
-      details: {
-        courtName: await resolveSessionCourtName(supabase, sessionId, courtId),
-        source,
-        cardId,
-        courtId,
-        code,
-      },
-    }));
-  } catch (err) {
-    console.error("Failed to log game_start_failed:", err);
-  }
-}
-
 async function startOnCourt(
   sessionId: string,
   courtId: string,
@@ -285,9 +255,8 @@ async function startOnCourt(
   // The card was rebuilt between the screen showing it and the tap (a result was saved
   // or someone joined or left): say so instead of "no longer exists".
   const code = error ? "rpc_error" : (data as { error?: string } | null)?.error;
-  if (code && code !== "not_admin") {
-    logGameStartFailed(supabase, sessionId, courtId, auth.context!.userId, source, args.cardId, code);
-  }
+  const logCode = startFailureCode(error, data);
+  if (logCode) logGameStartFailed(supabase, sessionId, courtId, auth.context!.userId, source, args.cardId, logCode);
   if (!error && args.cardId && code === "not_found") {
     return { error: UP_NEXT_CHANGED_MESSAGE };
   }

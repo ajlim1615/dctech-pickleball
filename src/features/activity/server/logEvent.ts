@@ -92,3 +92,38 @@ export function recordSessionEvent(source: EventSource, deps: RecordDeps = defau
     }
   });
 }
+
+/** The code to log for a start_match that did not start a game; null when nothing should be logged. */
+export function startFailureCode(error: unknown, data: unknown): string | null {
+  const code = error ? "rpc_error" : (data as { error?: string } | null)?.error;
+  return code && code !== "not_admin" ? code : null;
+}
+
+/** Logs a start that failed, for the admin audit only. Never throws and never changes what the caller returns. */
+export function logGameStartFailed(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  supabase: { from: (table: any) => any },
+  sessionId: string,
+  courtId: string,
+  actorId: string | (() => Promise<string | null>),
+  source: string,
+  cardId: string | null,
+  code: string
+): void {
+  try {
+    recordSessionEvent(async () => {
+      const id = typeof actorId === "function" ? await actorId() : actorId;
+      if (!id) return null;
+      return {
+        sessionId,
+        type: "game_start_failed",
+        actorId: id,
+        actorRole: "admin",
+        courtId,
+        details: { courtName: await resolveSessionCourtName(supabase, sessionId, courtId), source, cardId, courtId, code },
+      };
+    });
+  } catch (err) {
+    console.error("Failed to log game_start_failed:", err);
+  }
+}
