@@ -105,7 +105,8 @@ const PHASES: { id: string; label: string; when: string; icon: typeof Sunrise; s
           <>
             Tap their name on the court: <Btn>Replace player</Btn>, <Btn>Switch teams</Btn> or{" "}
             <Btn>Mark as no-show</Btn>. A no-show works within {NO_SHOW_WINDOW_MINUTES} minutes and before the first
-            point; the next person in line takes their place.
+            point; the next person in line takes their place, and the no-show keeps their spot until they tap
+            I&apos;m back.
           </>
         ),
       },

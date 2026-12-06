@@ -10,7 +10,7 @@ begin
   perform pg_temp.itest_line(s, p);
   m := (public.start_match(s, c1, array[p[1], p[2]], array[p[3], p[4]], true)->>'match_id')::uuid;
 
-  -- 1. the no-show goes on a break at the back; the next waiting player takes the slot
+  -- 1. the no-show goes on a break and keeps their place; the next waiting player takes the slot
   r := public.swap_match_player(m, p[1], 5);
   if (r->>'replacement_id')::uuid is distinct from p[5] then raise exception 'FAIL 1: %', r; end if;
   if not exists (select 1 from public.match_players where match_id = m and player_id = p[5])
@@ -20,7 +20,7 @@ begin
   if not exists (
     select 1 from public.queue_entries q1, public.queue_entries q6
     where q1.session_id = s and q1.player_id = p[1] and q1.status = 'on_break' and q1.target_court_id is null
-      and q6.session_id = s and q6.player_id = p[6] and q6.status = 'waiting' and q1.joined_at > q6.joined_at
+      and q6.session_id = s and q6.player_id = p[6] and q6.status = 'waiting' and q1.joined_at < q6.joined_at
   ) then raise exception 'FAIL 1d'; end if;
 
   -- 2. nobody waiting
