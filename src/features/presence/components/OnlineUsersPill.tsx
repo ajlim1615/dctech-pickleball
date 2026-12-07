@@ -92,17 +92,13 @@ function OnlineUsersPopover({
                 </div>
               </div>
 
-              <div className="shrink-0">
-                {user.role === "admin" ? (
-                  <Badge variant="volt" className="text-[9px] font-mono py-0 px-1.5">
-                    ADMIN
-                  </Badge>
-                ) : user.skillRating !== null ? (
+              {user.skillRating !== null && (
+                <div className="shrink-0">
                   <Badge variant="outline" className="text-[9px] font-mono py-0 px-1.5">
                     ★ {formatRating(user.skillRating)}
                   </Badge>
-                ) : null}
-              </div>
+                </div>
+              )}
             </li>
           );
         })}
