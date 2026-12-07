@@ -7,6 +7,14 @@ import { Button } from "@/components/ui/button";
 
 const PWA_DISMISSED_KEY = "dctech_pwa_banner_dismissed";
 
+function wasDismissed() {
+  try {
+    return localStorage.getItem(PWA_DISMISSED_KEY) === "true";
+  } catch {
+    return false;
+  }
+}
+
 interface BeforeInstallPromptEvent extends Event {
   prompt(): Promise<void>;
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
@@ -17,12 +25,13 @@ export function PWAInstallBanner() {
   const [showBanner, setShowBanner] = useState(false);
 
   useEffect(() => {
-    // Check if user already dismissed the banner previously
-    const isDismissed = localStorage.getItem(PWA_DISMISSED_KEY);
-    if (isDismissed === "true") return;
+    if (wasDismissed()) return;
 
+    // Chrome fires this again during a visit, so check the dismissal every time,
+    // not only on mount; otherwise the banner comes back right after "X".
     const handler = (e: Event) => {
       e.preventDefault();
+      if (wasDismissed()) return;
       setDeferredPrompt(e as BeforeInstallPromptEvent);
       setShowBanner(true);
     };
@@ -48,13 +57,18 @@ export function PWAInstallBanner() {
   function handleDismiss() {
     setShowBanner(false);
     // Persist dismissal so it doesn't pop up on every page refresh/navigation
-    localStorage.setItem(PWA_DISMISSED_KEY, "true");
+    try {
+      localStorage.setItem(PWA_DISMISSED_KEY, "true");
+    } catch {
+      // Storage blocked: the banner stays hidden for this visit only.
+    }
   }
 
   if (!showBanner) return null;
 
   return (
-    <div className="fixed bottom-4 inset-x-4 z-50 mx-auto max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 p-4 shadow-2xl backdrop-blur-xl flex items-center justify-between gap-3 transition-all">
+    // z-40: below dialogs and toasts (z-50+), which must never be covered by this.
+    <div className="fixed bottom-4 inset-x-4 z-40 mx-auto max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 p-4 shadow-2xl backdrop-blur-xl flex items-center justify-between gap-3 transition-all">
       <div className="flex items-center gap-3">
         <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-center p-0.5 shadow-xs">
           <Image
