@@ -22,10 +22,15 @@ export function ChoosePlayersSheet({
   perSide,
   pending,
   gamesPlayed,
+  actionLabel = "Fill Court",
+  pendingLabel = "Starting…",
   onFill,
   onClose,
 }: {
+  /** The sheet's title: the court's name, or what the picked match is for. */
   courtName: string;
+  actionLabel?: string;
+  pendingLabel?: string;
   candidates: QueueEntryWithPlayer[];
   onBreak?: QueueEntryWithPlayer[];
   perSide: 1 | 2;
@@ -173,7 +178,7 @@ export function ChoosePlayersSheet({
               onClick={() => onFill(state.teamA, state.teamB, fromBreak)}
               className="min-h-11 rounded-xl bg-emerald-600 text-sm font-bold text-white disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-emerald-500"
             >
-              {pending ? "Starting…" : "Fill Court"}
+              {pending ? pendingLabel : actionLabel}
             </button>
           </div>
         )

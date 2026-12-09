@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type SetStateAction } from "react";
 import { createClient } from "@/lib/supabase/client";
 import type { ActiveCourtView } from "@/types";
 
@@ -40,7 +40,17 @@ export function useLiveCourts(
   initialCourts: ActiveCourtView[] = EMPTY_COURTS,
   syncArenaList: boolean = false
 ) {
-  const [courts, setCourts] = useState<ActiveCourtView[]>(initialCourts);
+  const [courts, setCourtsState] = useState<ActiveCourtView[]>(initialCourts);
+  const courtsRef = useRef<ActiveCourtView[]>(initialCourts);
+  // Work out each new list once, here, and hand React the value. React may run an
+  // update function again on later renders; ours build a new array every time, and
+  // the session page re-renders on each new array (onLiveCourts), so a re-run
+  // update looped the page ("Maximum update depth exceeded") and froze its buttons.
+  const setCourts = useCallback((action: SetStateAction<ActiveCourtView[]>) => {
+    const next = typeof action === "function" ? action(courtsRef.current) : action;
+    courtsRef.current = next;
+    setCourtsState(next);
+  }, []);
   const idsRef = useRef<string[]>(initialCourts.map((c) => c.id));
   const syncArenaListRef = useRef(syncArenaList);
 
@@ -51,7 +61,7 @@ export function useLiveCourts(
   useEffect(() => {
     setCourts(initialCourts);
     idsRef.current = initialCourts.map((c) => c.id);
-  }, [initialCourts]);
+  }, [initialCourts, setCourts]);
 
   useEffect(() => {
     const supabase = createClient();
@@ -105,7 +115,7 @@ export function useLiveCourts(
       document.removeEventListener("visibilitychange", onVisible);
       supabase.removeChannel(channel);
     };
-  }, []);
+  }, [setCourts]);
 
   return { courts, setCourts };
 }
