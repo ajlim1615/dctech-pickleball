@@ -26,6 +26,7 @@ const AFFECTING: SessionEventType[] = [
   "break_started",
   "break_ended",
   "game_started",
+  "game_cancelled",
   "game_result",
   "result_corrected",
   "court_player_replaced",

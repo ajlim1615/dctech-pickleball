@@ -14,6 +14,7 @@ import {
   normalizePresenceState,
   PRESENCE_CHANNEL_NAME,
   PRESENCE_HIDDEN_DISCONNECT_MS,
+  PRESENCE_IDLE_DISCONNECT_MS,
   PRESENCE_IDLE_MS,
   PRESENCE_TRACK_COOLDOWN_MS,
   sortOnlineUsers,
@@ -49,7 +50,7 @@ export interface PresenceStoreController {
   subscribe: (listener: () => void) => () => void;
   retain: (profile: ClientUserProfile | null) => () => void;
   updateProfile: (profile: ClientUserProfile | null) => void;
-  handleVisibilityChange: (hidden: boolean) => void;
+  handleVisibilityChange: (hidden: boolean, immediate?: boolean) => void;
   handleUserActivity: () => void;
 }
 
@@ -83,6 +84,7 @@ export function createPresenceStore(deps: {
   let generation = 0;
   let syncEpoch = 0;
   let isHiddenPaused = false;
+  let isIdlePaused = false;
   let status: PresenceStatus = "active";
   let lastTrackedPayload: PresencePayload | null = null;
   let lastTrackAtMs = 0;
@@ -90,6 +92,7 @@ export function createPresenceStore(deps: {
 
   let hideTimer: ReturnType<typeof setTimeout> | null = null;
   let idleTimer: ReturnType<typeof setTimeout> | null = null;
+  let idleDisconnectTimer: ReturnType<typeof setTimeout> | null = null;
   let trackCooldownTimer: ReturnType<typeof setTimeout> | null = null;
   let retryTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -108,20 +111,44 @@ export function createPresenceStore(deps: {
   function clearAllTimers() {
     hideTimer = clearTimer(hideTimer);
     idleTimer = clearTimer(idleTimer);
+    idleDisconnectTimer = clearTimer(idleDisconnectTimer);
     trackCooldownTimer = clearTimer(trackCooldownTimer);
     retryTimer = clearTimer(retryTimer);
   }
 
+  function startIdleDisconnectTimer() {
+    idleDisconnectTimer = clearTimer(idleDisconnectTimer);
+    if (
+      !channel ||
+      !isSubscribed ||
+      isHiddenPaused ||
+      isIdlePaused ||
+      status !== "idle"
+    ) {
+      return;
+    }
+    idleDisconnectTimer = setTimeout(() => {
+      idleDisconnectTimer = null;
+      if (!channel || !isSubscribed || isHiddenPaused || status !== "idle") {
+        return;
+      }
+      isIdlePaused = true;
+      retryTimer = clearTimer(retryTimer);
+      teardownChannel(true);
+    }, PRESENCE_IDLE_DISCONNECT_MS);
+  }
+
   function resetIdleTimer() {
     idleTimer = clearTimer(idleTimer);
-    if (!channel || !isSubscribed || isHiddenPaused || status === "idle") {
+    if (!channel || !isSubscribed || isHiddenPaused || isIdlePaused || status === "idle") {
       return;
     }
     idleTimer = setTimeout(() => {
       idleTimer = null;
-      if (!channel || !isSubscribed || isHiddenPaused) return;
+      if (!channel || !isSubscribed || isHiddenPaused || isIdlePaused) return;
       status = "idle";
       scheduleTrack(false);
+      startIdleDisconnectTimer();
     }, PRESENCE_IDLE_MS);
   }
 
@@ -176,6 +203,7 @@ export function createPresenceStore(deps: {
     lastTrackedPayload = null;
     lastTrackAtMs = 0;
     idleTimer = clearTimer(idleTimer);
+    idleDisconnectTimer = clearTimer(idleDisconnectTimer);
     trackCooldownTimer = clearTimer(trackCooldownTimer);
 
     const prev = channel;
@@ -214,7 +242,7 @@ export function createPresenceStore(deps: {
   }
 
   function scheduleReconnect() {
-    if (refCount <= 0 || !activeProfile || isHiddenPaused) return;
+    if (refCount <= 0 || !activeProfile || isHiddenPaused || isIdlePaused) return;
     if (retryTimer !== null) return;
     const delayMs = Math.min(
       MAX_BACKOFF_MS,
@@ -228,7 +256,7 @@ export function createPresenceStore(deps: {
   }
 
   function connectIfNeeded() {
-    if (refCount <= 0 || !activeProfile || isHiddenPaused) return;
+    if (refCount <= 0 || !activeProfile || isHiddenPaused || isIdlePaused) return;
     if (channel !== null) return;
 
     if (teardownPromise !== null) {
@@ -277,7 +305,11 @@ export function createPresenceStore(deps: {
         isSubscribed = true;
         backoffAttempt = 0;
         scheduleTrack(true);
-        resetIdleTimer();
+        if (status === "idle") {
+          startIdleDisconnectTimer();
+        } else {
+          resetIdleTimer();
+        }
       } else if (
         subStatus === "CHANNEL_ERROR" ||
         subStatus === "TIMED_OUT" ||
@@ -317,6 +349,7 @@ export function createPresenceStore(deps: {
           clearAllTimers();
           activeProfile = null;
           isHiddenPaused = false;
+          isIdlePaused = false;
           status = "active";
           backoffAttempt = 0;
           teardownChannel(true);
@@ -337,6 +370,7 @@ export function createPresenceStore(deps: {
 
       if (prevId !== nextId) {
         status = "active";
+        isIdlePaused = false;
         backoffAttempt = 0;
         teardownChannel(true);
         connectIfNeeded();
@@ -350,8 +384,19 @@ export function createPresenceStore(deps: {
       }
     },
 
-    handleVisibilityChange(hidden: boolean) {
+    handleVisibilityChange(hidden: boolean, immediate = false) {
       if (hidden) {
+        if (immediate) {
+          hideTimer = clearTimer(hideTimer);
+          isHiddenPaused = true;
+          retryTimer = clearTimer(retryTimer);
+          teardownChannel(true);
+          return;
+        }
+        if (isIdlePaused) {
+          isHiddenPaused = true;
+          return;
+        }
         if (hideTimer !== null || isHiddenPaused) return;
         hideTimer = setTimeout(() => {
           hideTimer = null;
@@ -361,21 +406,36 @@ export function createPresenceStore(deps: {
         }, PRESENCE_HIDDEN_DISCONNECT_MS);
       } else {
         hideTimer = clearTimer(hideTimer);
-        if (isHiddenPaused) {
+        if (isHiddenPaused || isIdlePaused) {
           isHiddenPaused = false;
+          isIdlePaused = false;
           status = "active";
           backoffAttempt = 0;
           connectIfNeeded();
         } else {
+          if (status === "idle") {
+            status = "active";
+            idleDisconnectTimer = clearTimer(idleDisconnectTimer);
+            scheduleTrack(false);
+          }
           resetIdleTimer();
         }
       }
     },
 
     handleUserActivity() {
-      if (isHiddenPaused || !channel || !isSubscribed) return;
+      if (isHiddenPaused) return;
+      if (isIdlePaused) {
+        isIdlePaused = false;
+        status = "active";
+        backoffAttempt = 0;
+        connectIfNeeded();
+        return;
+      }
+      if (!channel || !isSubscribed) return;
       if (status === "idle") {
         status = "active";
+        idleDisconnectTimer = clearTimer(idleDisconnectTimer);
         scheduleTrack(false);
       }
       resetIdleTimer();
@@ -413,12 +473,25 @@ function retainBrowserEvents(store: PresenceStoreController): () => void {
   const onVisibility = () => {
     store.handleVisibilityChange(document.visibilityState === "hidden");
   };
+  const onPageHide = () => {
+    store.handleVisibilityChange(true, true);
+  };
+  const onPageShow = (event: PageTransitionEvent) => {
+    if (event.persisted) {
+      store.handleVisibilityChange(document.visibilityState === "hidden");
+    }
+  };
   const onActivity = () => {
     store.handleUserActivity();
   };
 
   if (browserListenerRefCount === 1) {
+    if (document.visibilityState === "hidden") {
+      store.handleVisibilityChange(true, true);
+    }
     document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("pagehide", onPageHide);
+    window.addEventListener("pageshow", onPageShow);
     window.addEventListener("pointerdown", onActivity, { passive: true });
     window.addEventListener("keydown", onActivity, { passive: true });
     window.addEventListener("touchstart", onActivity, { passive: true });
@@ -426,6 +499,8 @@ function retainBrowserEvents(store: PresenceStoreController): () => void {
     // Store cleanup on window-scoped closure via singleton handler references.
     activeBrowserCleanup = () => {
       document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("pagehide", onPageHide);
+      window.removeEventListener("pageshow", onPageShow);
       window.removeEventListener("pointerdown", onActivity);
       window.removeEventListener("keydown", onActivity);
       window.removeEventListener("touchstart", onActivity);
@@ -455,11 +530,13 @@ function usePresenceLifecycle(enabled: boolean): PresenceStoreController {
 
   useEffect(() => {
     if (!isActive) return;
-    const releaseStore = store.retain(profile);
+    // Register browser listeners (and initial hidden check) before retain()
+    // so a tab restored in the background does not connect until focused.
     const releaseEvents = retainBrowserEvents(store);
+    const releaseStore = store.retain(profile);
     return () => {
-      releaseEvents();
       releaseStore();
+      releaseEvents();
     };
     // Retain once per mount; profile changes flow through updateProfile below.
     // eslint-disable-next-line react-hooks/exhaustive-deps

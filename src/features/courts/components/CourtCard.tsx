@@ -118,6 +118,7 @@ export function CourtCard({
   const [isPending, startTransition] = useTransition();
   const savingResult = useRef(false);
   const [confirmingRemove, setConfirmingRemove] = useState(false);
+  const [confirmingCancel, setConfirmingCancel] = useState(false);
   const [finishOpen, setFinishOpen] = useState(false);
 
   const isAdministrator = !readOnly && (isAdmin ?? (userRole === "admin"));
@@ -156,6 +157,10 @@ export function CourtCard({
     setScoreB(savedB);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- scorers resync only when the game changes
   }, [matchId, followSavedScore ? savedA : null, followSavedScore ? savedB : null]);
+
+  useEffect(() => {
+    setConfirmingCancel(false);
+  }, [matchId]);
 
   // Extract players currently in active match in stable (created_at, id) slot order.
   const activeTeamAPlayers: Profile[] = extractTeamPlayers(activeMatch?.players, "team_a");
@@ -758,6 +763,56 @@ export function CourtCard({
             onConfirm={handleFinishEarly}
             onClose={() => setFinishOpen(false)}
           />
+        )}
+        {isAdministrator && hasPlayersOnCourt && activeMatch && actions && (
+          confirmingCancel ? (
+            <div
+              role="alertdialog"
+              aria-label={`Cancel game on ${cleanCourtName}?`}
+              className="flex flex-col gap-2 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/30 p-3"
+            >
+              <p className="text-xs font-medium text-rose-800 dark:text-rose-200">
+                Cancel this game? Players will return to the front of the line.
+              </p>
+              <div className="flex items-center justify-end gap-2">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setConfirmingCancel(false)}
+                  disabled={isPending || actions.pending}
+                  className="h-9 cursor-pointer"
+                >
+                  Keep playing
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="destructive"
+                  onClick={() => {
+                    setConfirmingCancel(false);
+                    actions.cancelMatch(activeMatch.id);
+                  }}
+                  disabled={isPending || actions.pending}
+                  className="h-9 cursor-pointer"
+                >
+                  {actions.pending ? "Cancelling…" : "Cancel game"}
+                </Button>
+              </div>
+            </div>
+          ) : !pendingWinner ? (
+            <div className="flex justify-center">
+              <button
+                type="button"
+                onClick={() => setConfirmingCancel(true)}
+                disabled={isPending || actions.pending}
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-rose-500"
+              >
+                <X className="h-3.5 w-3.5" />
+                Cancel game
+              </button>
+            </div>
+          ) : null
         )}
         {isAdministrator && hasPlayersOnCourt && !teamsFull && (
           <p className="text-center text-xs font-medium text-amber-700 dark:text-amber-400">

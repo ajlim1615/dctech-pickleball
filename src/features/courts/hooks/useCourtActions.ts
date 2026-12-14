@@ -5,6 +5,7 @@ import { useFlashMessage } from "@/hooks/useFlashMessage";
 import {
   autoFillSlot,
   autoPickReplacement,
+  cancelMatch,
   fillSlot,
   markNoShow,
   removeFromCourt,
@@ -111,6 +112,10 @@ export function useCourtActions(sessionId?: string) {
     undo: (change: LastCourtChange) => {
       setLastChange(null);
       run(change.matchId, "Undone.", () => undoCourtChange(change.matchId, change.changeId));
+    },
+    cancelMatch: (matchId: string) => {
+      setLastChange(null);
+      run(matchId, "Game cancelled. Players returned to the front of the line.", () => cancelMatch(matchId));
     },
     sendCard: (cardId: string, courtId: string) => {
       if (!sessionId) return;

@@ -221,6 +221,11 @@ export function describeEvent(
         const code = typeof d.code === "string" ? d.code : "error";
         return `A game failed to start on ${court ?? "a court"} (${source}): ${code}`;
       }
+      case "game_cancelled": {
+        const teams = resolveTeams(d, event.match_id, matchTeams);
+        const matchup = teams ? `${team(teams.teamA)} vs ${team(teams.teamB)}` : null;
+        return `${actor} cancelled the game${court ? ` on ${court}` : ""}${matchup ? ` (${matchup})` : ""}`;
+      }
       default:
         return "Something changed";
     }

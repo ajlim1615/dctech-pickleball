@@ -5,6 +5,7 @@ import {
 } from "@/features/presence/hooks/useOnlinePresence";
 import {
   PRESENCE_HIDDEN_DISCONNECT_MS,
+  PRESENCE_IDLE_DISCONNECT_MS,
   PRESENCE_IDLE_MS,
   PRESENCE_TRACK_COOLDOWN_MS,
   type PresencePayload,
@@ -370,6 +371,97 @@ describe("createPresenceStore", () => {
 
     await vi.advanceTimersByTimeAsync(2000);
     expect(env.channels).toHaveLength(2);
+
+    release();
+  });
+
+  it("disconnects after extended idle and reconnects as active when user interacts again", async () => {
+    const env = createMockEnv();
+    const store = createPresenceStore({
+      createChannel: env.createChannel,
+      removeChannel: env.removeChannel,
+      now: () => Date.now(),
+    });
+
+    const release = store.retain(SAMPLE_PROFILE);
+    const ch1 = env.channels[0];
+    ch1.triggerSubscribe("SUBSCRIBED");
+    ch1.triggerSync({
+      u1: [{ v: 1, userId: "u1", displayName: "Juan Dela Cruz", avatarUrl: null, skillRating: 3.5, role: "player", status: "active" }],
+    });
+
+    // After 5m -> idle, still connected.
+    vi.advanceTimersByTime(PRESENCE_IDLE_MS);
+    expect(ch1.trackMock).toHaveBeenCalledTimes(2);
+    expect(ch1.trackMock.mock.calls[1][0].status).toBe("idle");
+    expect(env.removeChannel).toHaveBeenCalledTimes(0);
+
+    // After 10m more idle -> untracks and disconnects so user does not stay stuck as Idle forever.
+    await vi.advanceTimersByTimeAsync(PRESENCE_IDLE_DISCONNECT_MS);
+    expect(ch1.untrackMock).toHaveBeenCalledTimes(1);
+    expect(env.removeChannel).toHaveBeenCalledTimes(1);
+    expect(store.getSnapshot().isSynced).toBe(false);
+    expect(store.getSnapshot().users).toHaveLength(0);
+
+    // User interacts again -> reconnects on a fresh channel as active.
+    store.handleUserActivity();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(env.createChannel).toHaveBeenCalledTimes(2);
+    env.channels[1].triggerSubscribe("SUBSCRIBED");
+    expect(env.channels[1].trackMock).toHaveBeenCalledTimes(1);
+    expect(env.channels[1].trackMock.mock.calls[0][0].status).toBe("active");
+
+    release();
+  });
+
+  it("cancels idle disconnect if user becomes active before timeout", async () => {
+    const env = createMockEnv();
+    const store = createPresenceStore({
+      createChannel: env.createChannel,
+      removeChannel: env.removeChannel,
+      now: () => Date.now(),
+    });
+
+    const release = store.retain(SAMPLE_PROFILE);
+    const ch = env.channels[0];
+    ch.triggerSubscribe("SUBSCRIBED");
+
+    vi.advanceTimersByTime(PRESENCE_IDLE_MS);
+    expect(ch.trackMock.mock.calls[1][0].status).toBe("idle");
+
+    // Activity halfway through the idle disconnect window cancels disconnect.
+    vi.advanceTimersByTime(PRESENCE_IDLE_DISCONNECT_MS / 2);
+    store.handleUserActivity();
+    vi.advanceTimersByTime(PRESENCE_IDLE_DISCONNECT_MS);
+    expect(env.removeChannel).toHaveBeenCalledTimes(0);
+
+    release();
+  });
+
+  it("does not connect when mounted in an initially hidden tab until it becomes visible", async () => {
+    const env = createMockEnv();
+    const store = createPresenceStore({
+      createChannel: env.createChannel,
+      removeChannel: env.removeChannel,
+      now: () => Date.now(),
+    });
+
+    store.handleVisibilityChange(true, true);
+    const release = store.retain(SAMPLE_PROFILE);
+    await vi.advanceTimersByTimeAsync(PRESENCE_IDLE_MS);
+    expect(env.createChannel).toHaveBeenCalledTimes(0);
+
+    // Focusing the tab connects immediately.
+    store.handleVisibilityChange(false);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(env.createChannel).toHaveBeenCalledTimes(1);
+
+    // Immediate hide (e.g. pagehide) tears down immediately without waiting 60s.
+    env.channels[0].triggerSubscribe("SUBSCRIBED");
+    store.handleVisibilityChange(true, true);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(env.channels[0].untrackMock).toHaveBeenCalledTimes(1);
+    expect(env.removeChannel).toHaveBeenCalledTimes(1);
 
     release();
   });

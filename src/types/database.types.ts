@@ -42,7 +42,8 @@ export type SessionEventType =
   | "court_slot_filled"
   | "court_change_undone"
   | "up_next_edited"
-  | "game_start_failed";
+  | "game_start_failed"
+  | "game_cancelled";
 export type SessionEventActorRole = "self" | "admin" | "system";
 export type MatchTeam = "team_a" | "team_b";
 
@@ -650,6 +651,11 @@ export interface Database {
       };
       remove_match_player: {
         Args: { p_match_id: string; p_player: string };
+        Returns: Json;
+      };
+      /** Cancels an in-progress match, frees the court, and returns players to the front of the line. */
+      cancel_match: {
+        Args: { p_match_id: string };
         Returns: Json;
       };
       fill_match_slot: {

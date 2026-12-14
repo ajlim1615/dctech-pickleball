@@ -160,6 +160,26 @@ export async function undoCourtChange(matchId: string, changeId: string) {
   );
 }
 
+/** Cancels an in-progress match, frees the court, and returns all players to the front of the line. */
+export async function cancelMatch(matchId: string) {
+  return runCourtChange(
+    matchId,
+    (s) => s.rpc("cancel_match", { p_match_id: matchId }),
+    (out) => {
+      const asIds = (v: unknown) =>
+        Array.isArray(v) ? v.filter((id): id is string => typeof id === "string") : [];
+      const players = asIds(out.players);
+      const teamA = asIds(out.team_a);
+      const teamB = asIds(out.team_b);
+      return {
+        type: "game_cancelled",
+        subjectIds: players,
+        details: { teamA, teamB },
+      };
+    }
+  );
+}
+
 /** Who Auto-pick would choose for an open slot on `team` (or to replace `outId`). */
 async function bestFor(
   supabase: Supabase,

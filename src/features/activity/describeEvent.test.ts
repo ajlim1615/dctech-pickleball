@@ -159,6 +159,10 @@ describe("live-court and Up Next events", () => {
     [{ type: "court_teams_switched", subject_ids: ["rico", "joy"], details: { courtName: "Court 2" } }, "Ana switched Rico Tan and Joy Ramos on Court 2"],
     [{ type: "court_slot_filled", subject_ids: ["joy"], details: { courtName: "Court 2", in: "joy" } }, "Ana added Joy Ramos to Court 2"],
     [{ type: "court_change_undone", subject_ids: [], details: { courtName: "Court 2" } }, "Ana undid a change on Court 2"],
+    [
+      { type: "game_cancelled", subject_ids: ["mark", "joy", "rico", "ana"], details: { courtName: "Court 1", teamA: ["mark", "joy"], teamB: ["rico", "ana"] } },
+      "Ana cancelled the game on Court 1 (Mark Aquino & Joy Ramos vs Rico Tan & Ana Lim)",
+    ],
     [{ type: "up_next_edited", subject_ids: [], details: {} }, "Ana changed Up Next"],
     [
       { type: "up_next_edited", subject_ids: [], details: { position: 1, teamA: ["mark", "joy"], teamB: ["rico", "ana"], added: ["joy"], removed: ["bea"] } },

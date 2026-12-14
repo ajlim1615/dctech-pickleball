@@ -29,6 +29,7 @@ export interface PresenceSummary {
 export const PRESENCE_CHANNEL_NAME = "club-presence:global";
 export const PRESENCE_HIDDEN_DISCONNECT_MS = 60_000;
 export const PRESENCE_IDLE_MS = 5 * 60 * 1000;
+export const PRESENCE_IDLE_DISCONNECT_MS = 10 * 60 * 1000;
 export const PRESENCE_TRACK_COOLDOWN_MS = 15_000;
 export const PRESENCE_MAX_NAME_LENGTH = 80;
 
