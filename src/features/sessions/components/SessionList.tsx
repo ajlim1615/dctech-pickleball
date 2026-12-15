@@ -8,7 +8,7 @@ import { cleanSessionDescription } from "@/lib/utils";
 import { formatPHTDate, formatPHTTime } from "@/lib/timezone";
 import { RsvpButton } from "@/features/sessions/components/RsvpButton";
 import { SessionDescription } from "@/features/sessions/components/SessionDescription";
-import { CourtsBadge, RankedBadge } from "@/features/sessions/components/RankedBadge";
+import { CourtsBadge, QueueModeBadge, RankedBadge } from "@/features/sessions/components/RankedBadge";
 import { VenueLocationLink } from "@/features/venues/components/VenueLocationLink";
 import { sortSessionsForDisplay } from "@/features/sessions/utils/sortSessions";
 import type { Session, Venue } from "@/types";
@@ -135,6 +135,7 @@ export function SessionList({
                       )}
 
                       <RankedBadge description={s.description} />
+                      <QueueModeBadge description={s.description} />
                       <CourtsBadge description={s.description} />
 
                       <span className="text-xs font-mono text-slate-500 dark:text-slate-400 flex items-center gap-1">

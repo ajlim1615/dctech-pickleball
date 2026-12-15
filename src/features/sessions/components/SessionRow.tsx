@@ -1,6 +1,7 @@
 import { formatPHTTime } from "@/lib/timezone";
 import { parseSessionMetadata } from "@/lib/utils";
 import { describeRule } from "@/features/matches/utils/scoring";
+import { MATCHING_STYLE_REGISTRY } from "@/features/queue/constants/matchingStyles";
 import { DEFAULT_COURT_COUNT } from "@/lib/constants";
 import { VenueLocationLink } from "@/features/venues/components/VenueLocationLink";
 import type { Session, Venue } from "@/types";
@@ -8,10 +9,14 @@ import type { Session, Venue } from "@/types";
 /** Ranked/Casual and scoring rule, as quiet chips. */
 export function SessionRuleChips({ description }: { description?: string | null }) {
   const meta = parseSessionMetadata(description);
+  const modeMeta = MATCHING_STYLE_REGISTRY[meta.matchingMode];
   const chip = "rounded-full border border-slate-200 dark:border-slate-700 px-2.5 py-0.5 text-xs font-medium text-slate-600 dark:text-slate-300";
   return (
     <div className="flex flex-wrap items-center gap-1.5">
       <span className={chip}>{meta.isRanked ? "Ranked" : "Casual"}</span>
+      <span className={chip} title={`Queue mode: ${modeMeta.label} — ${modeMeta.adminSummary}`}>
+        {modeMeta.label}
+      </span>
       <span className={`${chip} first-letter:uppercase`}>{describeRule(meta)}</span>
       <span className={chip}>
         {(meta.courtCount ?? DEFAULT_COURT_COUNT)} {(meta.courtCount ?? DEFAULT_COURT_COUNT) === 1 ? "court" : "courts"}

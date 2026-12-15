@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
 import { useFlashMessage } from "@/hooks/useFlashMessage";
 import { fillOpenCourts } from "@/features/queue/api/queueActions";
+import { QueueModeBadge } from "./RankedBadge";
 import { formatPHTTime } from "@/lib/timezone";
 import type { ActiveCourtView, Session } from "@/types";
 
@@ -89,12 +90,15 @@ export function SessionConsoleBar({
         {/* Status + live counts */}
         <div className="flex items-center gap-x-3 xl:gap-x-4 gap-y-1 min-w-0 flex-1 flex-wrap">
           {focusMode && (
-            <span
-              className="text-sm font-extrabold tracking-tight text-slate-900 dark:text-slate-100 truncate max-w-[180px] xl:max-w-[240px]"
-              title={titleLabel}
-            >
-              {titleLabel}
-            </span>
+            <>
+              <span
+                className="text-sm font-extrabold tracking-tight text-slate-900 dark:text-slate-100 truncate max-w-[180px] xl:max-w-[240px]"
+                title={titleLabel}
+              >
+                {titleLabel}
+              </span>
+              <QueueModeBadge description={session.description} />
+            </>
           )}
           {isLive ? (
             <span className="inline-flex items-center gap-2 text-sm font-semibold text-emerald-700 dark:text-emerald-400">

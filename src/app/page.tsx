@@ -25,7 +25,7 @@ import { getSessions, getSessionMatches } from "@/features/sessions/api/sessionA
 import { getMyRsvpSessionIds, getRsvpCounts } from "@/features/sessions/api/rsvpActions";
 import { RsvpButton } from "@/features/sessions/components/RsvpButton";
 import { SessionDescription } from "@/features/sessions/components/SessionDescription";
-import { CourtsBadge, RankedBadge } from "@/features/sessions/components/RankedBadge";
+import { CourtsBadge, QueueModeBadge, RankedBadge } from "@/features/sessions/components/RankedBadge";
 import { pastGamesFromMatches, type MatchRowForHistory } from "@/features/queue/api/matchmakingData";
 import { getCurrentUser } from "@/features/auth/api/authActions";
 import { RATING_RULES } from "@/features/rankings/ratingConfig";
@@ -136,6 +136,7 @@ export default async function HomePage() {
               )}
 
               {heroSession && <RankedBadge description={heroSession.description} onDark />}
+              {heroSession && <QueueModeBadge description={heroSession.description} onDark />}
               {heroSession && (
                 <CourtsBadge
                   description={heroSession.description}
@@ -435,6 +436,7 @@ export default async function HomePage() {
                                 {isNextUp ? "UP NEXT" : "SCHEDULED"}
                               </Badge>
                               <RankedBadge description={session.description} />
+                              <QueueModeBadge description={session.description} />
                               <CourtsBadge description={session.description} />
                             </span>
                             <span className="inline-flex items-center gap-1 text-[11px] font-mono font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap">

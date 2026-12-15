@@ -40,6 +40,7 @@ import { SessionConsoleBar } from "./SessionConsoleBar";
 import { UpNextPanel } from "@/features/queue/components/UpNextPanel";
 import { useLiveUpNext } from "@/features/queue/hooks/useLiveUpNext";
 import { RsvpButton } from "./RsvpButton";
+import { QueueModeBadge } from "./RankedBadge";
 import { canRsvp } from "@/features/sessions/utils/rsvp";
 import {
   checkInToSession,
@@ -633,6 +634,7 @@ export function SessionDetailView({
               <span className="rounded-full border border-slate-200 dark:border-slate-700 px-2.5 py-0.5 text-xs font-medium text-slate-600 dark:text-slate-300">
                 {sessionMeta.isRanked ? "Ranked" : "Casual"}
               </span>
+              <QueueModeBadge description={session.description} />
               <span className="rounded-full border border-slate-200 dark:border-slate-700 px-2.5 py-0.5 text-xs font-medium text-slate-600 dark:text-slate-300 first-letter:uppercase">
                 {describeRule(sessionMeta)}
               </span>
