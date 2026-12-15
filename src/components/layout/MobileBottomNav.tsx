@@ -24,7 +24,10 @@ export function MobileBottomNav() {
   ];
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-40 lg:hidden border-t border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-[#090d14]/95 backdrop-blur-lg pb-[env(safe-area-inset-bottom)] transition-colors shadow-lg">
+    <nav
+      data-mobile-nav="true"
+      className="fixed bottom-0 left-0 right-0 z-40 lg:hidden border-t border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-[#090d14]/95 backdrop-blur-lg pb-[env(safe-area-inset-bottom)] transition-colors shadow-lg"
+    >
       <div className="flex items-center justify-around h-15 px-2">
         {navItems.map((item) => {
           const Icon = item.icon;

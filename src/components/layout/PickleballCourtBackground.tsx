@@ -560,6 +560,7 @@ export function PickleballCourtBackground() {
     <>
       <div
         aria-hidden="true"
+        data-court-bg="true"
         className={`pointer-events-none fixed inset-0 overflow-hidden select-none transition-all duration-300 ${
           spotlight ? "z-30" : "-z-10"
         }`}

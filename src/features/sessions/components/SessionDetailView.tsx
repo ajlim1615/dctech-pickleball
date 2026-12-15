@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo, useRef } from "react";
+import { useState, useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -64,6 +64,12 @@ import { DEFAULT_COURT_COUNT } from "@/lib/constants";
 import { previewCourts } from "@/features/sessions/utils/previewCourts";
 import { CourtCapacityStrip } from "./CourtCapacityStrip";
 import { WhosGoing, type GoingPlayer } from "./WhosGoing";
+import {
+  canUseAdminFocusMode,
+  readStoredFocusMode,
+  subscribeFocusMode,
+  writeStoredFocusMode,
+} from "@/features/sessions/utils/focusMode";
 
 interface SessionDetailViewProps {
   session: Session & { checkins?: any[]; checkedOutCount?: number };
@@ -206,6 +212,28 @@ export function SessionDetailView({
 
   const [currentStatus, setCurrentStatus] = useState<Session["status"]>(session.status);
   const [statusLoading, setStatusLoading] = useState(false);
+  const focusMode = useSyncExternalStore(
+    subscribeFocusMode,
+    () => readStoredFocusMode(session.id),
+    () => false
+  );
+  const isFocusMode = canUseAdminFocusMode(isAdmin, currentStatus) && focusMode;
+
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    if (isFocusMode) {
+      document.documentElement.setAttribute("data-admin-focus", "true");
+    } else {
+      document.documentElement.removeAttribute("data-admin-focus");
+    }
+    return () => {
+      document.documentElement.removeAttribute("data-admin-focus");
+    };
+  }, [isFocusMode]);
+
+  function handleToggleFocusMode() {
+    writeStoredFocusMode(session.id, !focusMode);
+  }
   const [isCheckedIn, setIsCheckedIn] = useState(isUserCheckedInDatabase);
   const [loading, setLoading] = useState(false);
   const [showCheckedInList, setShowCheckedInList] = useState(false);
@@ -510,6 +538,9 @@ export function SessionDetailView({
       } else {
         if ("warning" in res && res.warning) alert(res.warning);
         setCurrentStatus("active");
+        if (isAdmin) {
+          writeStoredFocusMode(session.id, true);
+        }
       }
     } finally {
       setStatusLoading(false);
@@ -565,8 +596,15 @@ export function SessionDetailView({
 
 
   return (
-    <div className="mx-auto max-w-7xl px-3.5 sm:px-6 lg:px-8 py-4 sm:py-8 space-y-6 sm:space-y-8 pb-28 sm:pb-12">
+    <div
+      className={
+        isFocusMode
+          ? "mx-auto max-w-[1440px] px-3.5 sm:px-6 lg:px-8 pt-0 pb-6 space-y-4 sm:space-y-5"
+          : "mx-auto max-w-7xl px-3.5 sm:px-6 lg:px-8 py-4 sm:py-8 space-y-6 sm:space-y-8 pb-28 sm:pb-12"
+      }
+    >
       {/* Navigation & Header */}
+      {!isFocusMode && (
       <div>
         <Link
           href="/sessions"
@@ -808,6 +846,7 @@ export function SessionDetailView({
           )}
         </div>
       </div>
+      )}
 
       {/* Who said they're coming */}
       {canRsvp(currentStatus) && (
@@ -1024,6 +1063,7 @@ export function SessionDetailView({
                     alert(`Error completing session: ${res.error}`);
                   } else {
                     setCurrentStatus("completed");
+                    writeStoredFocusMode(session.id, false);
                     setShowFinishConfirm(false);
                     setShowFinalStandings(true);
                   }
@@ -1606,6 +1646,7 @@ export function SessionDetailView({
       {isAdmin && (
         <SessionConsoleBar
           session={session}
+          sessionTitle={displayTitle}
           status={currentStatus}
           courts={shownCourts}
           waitingCount={initialQueue.filter((q) => q.status === "waiting").length}
@@ -1615,12 +1656,18 @@ export function SessionDetailView({
           isStarting={statusLoading}
           onAddPlayers={openAddPlayers}
           onEnd={() => setShowFinishConfirm(true)}
+          focusMode={isFocusMode}
+          onToggleFocusMode={handleToggleFocusMode}
+          onViewCheckedIn={() => {
+            setSearchCheckin("");
+            setShowCheckedInList(true);
+          }}
         />
       )}
 
       {/* Main Grid: Court Matrix + Unified Live Queue Link Card (only for active/scheduled sessions) */}
       {(currentStatus === "active" || currentStatus === "scheduled") && (
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div className={`grid grid-cols-1 lg:grid-cols-3 ${isFocusMode ? "gap-5 lg:gap-6" : "gap-8"}`}>
         <div className="lg:col-span-2 space-y-4">
           {isAdmin && (currentStatus === "active" || currentStatus === "scheduled") && (
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/60 px-4 py-2.5 shadow-2xs">
@@ -1767,9 +1814,11 @@ export function SessionDetailView({
         <div
           id="live-queue-station"
           className={`scroll-mt-20 lg:sticky lg:self-start lg:overflow-y-auto lg:overscroll-contain lg:rounded-2xl ${
-            isAdmin
-              ? "lg:top-[168px] lg:max-h-[calc(100dvh-184px)]"
-              : "order-first lg:order-none lg:top-20 lg:max-h-[calc(100dvh-96px)]"
+            isFocusMode
+              ? "lg:top-[84px] lg:max-h-[calc(100dvh-100px)]"
+              : isAdmin
+                ? "lg:top-[168px] lg:max-h-[calc(100dvh-184px)]"
+                : "order-first lg:order-none lg:top-20 lg:max-h-[calc(100dvh-96px)]"
           }`}
         >
           <SessionQueueLiveBoard
@@ -1804,6 +1853,7 @@ export function SessionDetailView({
       )}
 
       {/* Session Leaderboard, Match Logs & Activity */}
+      {!isFocusMode && (
       <div className="pt-4 border-t border-slate-200 dark:border-slate-800">
         <SessionLeaderboard
           initialRankings={initialLeaderboard}
@@ -1829,6 +1879,7 @@ export function SessionDetailView({
           }
         />
       </div>
+      )}
     </div>
   );
 }

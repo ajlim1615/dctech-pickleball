@@ -97,7 +97,10 @@ export function Navbar() {
   const initials = displayName.slice(0, 2).toUpperCase();
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-[#090d14]/90 backdrop-blur-md transition-colors">
+    <header
+      data-app-navbar="true"
+      className="sticky top-0 z-40 border-b border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-[#090d14]/90 backdrop-blur-md transition-colors"
+    >
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         {/* Brand */}
         <Link href="/" className="flex items-center gap-2.5 shrink-0">

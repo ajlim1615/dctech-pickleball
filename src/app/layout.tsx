@@ -74,7 +74,10 @@ export default function RootLayout({
           <MobileBottomNav />
           <FloatingChatbox />
           <PWAInstallBanner />
-          <footer className="border-t border-slate-200 dark:border-slate-800/80 bg-slate-100 dark:bg-[#070a10] py-6 text-center text-xs text-slate-600 dark:text-slate-400">
+          <footer
+            data-app-footer="true"
+            className="border-t border-slate-200 dark:border-slate-800/80 bg-slate-100 dark:bg-[#070a10] py-6 text-center text-xs text-slate-600 dark:text-slate-400"
+          >
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2">
               <span>© 2026 DCTECH | Pickleball</span>
             </div>
