@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Palette, Ticket, PackageCheck, Sparkles, Backpack, Users, CreditCard } from "lucide-react";
+import { Check, Palette, Ticket, PackageCheck, Sparkles, Backpack, Users, CreditCard, User } from "lucide-react";
 import { parseInclusionsInput, type SessionEventDetails } from "@/lib/utils";
 import { INCLUSION_PRESETS } from "../utils/eventDetails";
 
@@ -72,7 +72,7 @@ export function SessionEventDetailsFields({
         </span>
       </div>
 
-      {/* Row 1: Theme & Fee */}
+      {/* Row 1: Theme & Player cap */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
         <div className="space-y-1.5">
           <label className="text-xs font-medium text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
@@ -91,39 +91,6 @@ export function SessionEventDetailsFields({
 
         <div className="space-y-1.5">
           <label className="text-xs font-medium text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-            <Ticket className="h-3.5 w-3.5 text-emerald-500 shrink-0" aria-hidden />
-            Fee
-          </label>
-          <input
-            type="text"
-            name="fee"
-            maxLength={120}
-            defaultValue={defaultValues?.fee ?? ""}
-            placeholder="e.g. Free, ₱150 / player, ₱200 walk-in"
-            className={inputClass}
-          />
-        </div>
-      </div>
-
-      {/* Row 2: Payment info & Player cap */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-        <div className="space-y-1.5">
-          <label className="text-xs font-medium text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-            <CreditCard className="h-3.5 w-3.5 text-emerald-500 shrink-0" aria-hidden />
-            Payment info
-          </label>
-          <input
-            type="text"
-            name="paymentInfo"
-            maxLength={200}
-            defaultValue={defaultValues?.paymentInfo ?? ""}
-            placeholder="e.g. GCash 0917-xxx-xxxx or Pay on site"
-            className={inputClass}
-          />
-        </div>
-
-        <div className="space-y-1.5">
-          <label className="text-xs font-medium text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
             <Users className="h-3.5 w-3.5 text-emerald-500 shrink-0" aria-hidden />
             Player cap
           </label>
@@ -134,6 +101,54 @@ export function SessionEventDetailsFields({
             max={200}
             defaultValue={defaultMaxPlayers ?? ""}
             placeholder="No limit (e.g. 32)"
+            className={inputClass}
+          />
+        </div>
+      </div>
+
+      {/* Row 2: Fee, Account Name, Account # / Payment Info */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+        <div className="space-y-1.5">
+          <label className="text-xs font-medium text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+            <Ticket className="h-3.5 w-3.5 text-emerald-500 shrink-0" aria-hidden />
+            Fee
+          </label>
+          <input
+            type="text"
+            name="fee"
+            maxLength={120}
+            defaultValue={defaultValues?.fee ?? ""}
+            placeholder="e.g. Free, ₱150 / head"
+            className={inputClass}
+          />
+        </div>
+
+        <div className="space-y-1.5">
+          <label className="text-xs font-medium text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+            <User className="h-3.5 w-3.5 text-emerald-500 shrink-0" aria-hidden />
+            Account Name
+          </label>
+          <input
+            type="text"
+            name="paymentName"
+            maxLength={120}
+            defaultValue={defaultValues?.paymentName ?? ""}
+            placeholder="e.g. Juan Dela Cruz"
+            className={inputClass}
+          />
+        </div>
+
+        <div className="space-y-1.5">
+          <label className="text-xs font-medium text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+            <CreditCard className="h-3.5 w-3.5 text-emerald-500 shrink-0" aria-hidden />
+            Account # / Payment Info
+          </label>
+          <input
+            type="text"
+            name="paymentInfo"
+            maxLength={200}
+            defaultValue={defaultValues?.paymentInfo ?? ""}
+            placeholder="e.g. GCash 0917-xxx-xxxx"
             className={inputClass}
           />
         </div>

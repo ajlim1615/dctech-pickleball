@@ -17,6 +17,7 @@ describe("session event details — full scenario matrix", () => {
     const fd = new FormData();
     fd.set("theme", "  Gray or Pink <b>night</b>  ");
     fd.set("fee", "₱150 / player");
+    fd.set("paymentName", "  Juan Dela Cruz ");
     fd.set("paymentInfo", "GCash 0917-123-4567");
     fd.set("inclusions", "Court fee, Pickleballs, Drinking water, court fee");
     fd.set("whatToBring", "Own paddle, towel");
@@ -26,6 +27,7 @@ describe("session event details — full scenario matrix", () => {
     expect(details).toEqual({
       theme: "Gray or Pink night",
       fee: "₱150 / player",
+      paymentName: "Juan Dela Cruz",
       paymentInfo: "GCash 0917-123-4567",
       inclusions: ["Court fee", "Pickleballs", "Drinking water"],
       whatToBring: "Own paddle, towel",

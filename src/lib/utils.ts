@@ -26,7 +26,9 @@ export interface SessionEventDetails {
   theme?: string;
   /** Entry or court fee, e.g. "Free", "₱150 / player" */
   fee?: string;
-  /** Payment instructions, e.g. "GCash 0917-xxx-xxxx or Pay on site" */
+  /** Account name for payment, e.g. "Juan Dela Cruz" */
+  paymentName?: string;
+  /** Account number or payment instructions, e.g. "GCash 0917-xxx-xxxx or Pay on site" */
   paymentInfo?: string;
   /** Included items/perks, e.g. ["Court fee", "Pickleballs", "Drinking water"] */
   inclusions?: string[];
@@ -60,6 +62,7 @@ export function normalizeEventDetails(
   const out: SessionEventDetails = {};
   const theme = typeof input.theme === "string" ? input.theme.trim() : "";
   const fee = typeof input.fee === "string" ? input.fee.trim() : "";
+  const paymentName = typeof input.paymentName === "string" ? input.paymentName.trim() : "";
   const paymentInfo = typeof input.paymentInfo === "string" ? input.paymentInfo.trim() : "";
   const whatToBring = typeof input.whatToBring === "string" ? input.whatToBring.trim() : "";
   const sponsor = typeof input.sponsor === "string" ? input.sponsor.trim() : "";
@@ -67,6 +70,7 @@ export function normalizeEventDetails(
 
   if (theme) out.theme = theme;
   if (fee) out.fee = fee;
+  if (paymentName) out.paymentName = paymentName;
   if (paymentInfo) out.paymentInfo = paymentInfo;
   if (inclusions.length > 0) out.inclusions = inclusions;
   if (whatToBring) out.whatToBring = whatToBring;
@@ -79,6 +83,7 @@ export function hasEventDetails(details: SessionEventDetails | null | undefined)
   return Boolean(
     details.theme ||
       details.fee ||
+      details.paymentName ||
       details.paymentInfo ||
       (details.inclusions && details.inclusions.length > 0) ||
       details.whatToBring ||

@@ -20,6 +20,7 @@ export const INCLUSION_PRESETS = [
 export function extractEventDetailsFromFormData(formData: FormData): SessionEventDetails {
   const theme = sanitizeString(formData.get("theme")).slice(0, 120);
   const fee = sanitizeString(formData.get("fee")).slice(0, 120);
+  const paymentName = sanitizeString(formData.get("paymentName")).slice(0, 120);
   const paymentInfo = sanitizeString(formData.get("paymentInfo")).slice(0, 200);
   const whatToBring = sanitizeString(formData.get("whatToBring")).slice(0, 200);
   const sponsor = sanitizeString(formData.get("sponsor")).slice(0, 120);
@@ -29,6 +30,7 @@ export function extractEventDetailsFromFormData(formData: FormData): SessionEven
   return normalizeEventDetails({
     theme,
     fee,
+    paymentName,
     paymentInfo,
     inclusions,
     whatToBring,

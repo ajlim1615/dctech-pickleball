@@ -82,10 +82,12 @@ export function SessionEventDetailsDisplay({
               </span>
             </span>
           )}
-          {resolved.paymentInfo && (
+          {(resolved.paymentInfo || resolved.paymentName) && (
             <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.06] px-2.5 py-1 text-[11px] font-medium text-slate-200">
               <CreditCard className="h-3 w-3 text-emerald-400 shrink-0" aria-hidden />
-              <span>{resolved.paymentInfo}</span>
+              <span>
+                {[resolved.paymentName, resolved.paymentInfo].filter(Boolean).join(" · ")}
+              </span>
             </span>
           )}
           {resolved.whatToBring && (
@@ -128,7 +130,11 @@ export function SessionEventDetailsDisplay({
 
   // variant === "surface" (Session Detail header)
   const hasTopFields = Boolean(
-    resolved.theme || resolved.fee || resolved.paymentInfo || resolved.whatToBring
+    resolved.theme ||
+      resolved.fee ||
+      resolved.paymentName ||
+      resolved.paymentInfo ||
+      resolved.whatToBring
   );
 
   return (
@@ -155,12 +161,17 @@ export function SessionEventDetailsDisplay({
             </div>
           )}
 
-          {resolved.paymentInfo && (
+          {(resolved.paymentName || resolved.paymentInfo) && (
             <div className="flex items-start gap-2">
               <CreditCard className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" aria-hidden />
               <div>
                 <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Payment</p>
-                <p className="font-medium text-slate-800 dark:text-slate-200">{resolved.paymentInfo}</p>
+                {resolved.paymentName && (
+                  <p className="font-semibold text-slate-900 dark:text-slate-100">{resolved.paymentName}</p>
+                )}
+                {resolved.paymentInfo && (
+                  <p className="font-medium text-slate-700 dark:text-slate-300">{resolved.paymentInfo}</p>
+                )}
               </div>
             </div>
           )}
