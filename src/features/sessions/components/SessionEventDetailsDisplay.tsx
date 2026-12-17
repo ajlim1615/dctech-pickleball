@@ -127,49 +127,55 @@ export function SessionEventDetailsDisplay({
   }
 
   // variant === "surface" (Session Detail header)
+  const hasTopFields = Boolean(
+    resolved.theme || resolved.fee || resolved.paymentInfo || resolved.whatToBring
+  );
+
   return (
-    <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 p-3.5 sm:p-4 space-y-3 max-w-2xl">
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-        {resolved.theme && (
-          <div className="flex items-start gap-2">
-            <Palette className="h-4 w-4 text-pink-500 dark:text-pink-400 shrink-0 mt-0.5" aria-hidden />
-            <div>
-              <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Theme / Dress code</p>
-              <p className="font-semibold text-slate-900 dark:text-slate-100">{resolved.theme}</p>
+    <div className="w-full sm:w-fit max-w-2xl rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 px-4 py-3 sm:px-4 sm:py-3.5 space-y-2.5">
+      {hasTopFields && (
+        <div className="flex flex-wrap items-start gap-x-6 gap-y-2.5 text-xs">
+          {resolved.theme && (
+            <div className="flex items-start gap-2">
+              <Palette className="h-4 w-4 text-pink-500 dark:text-pink-400 shrink-0 mt-0.5" aria-hidden />
+              <div>
+                <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Theme / Dress code</p>
+                <p className="font-semibold text-slate-900 dark:text-slate-100">{resolved.theme}</p>
+              </div>
             </div>
-          </div>
-        )}
+          )}
 
-        {resolved.fee && (
-          <div className="flex items-start gap-2">
-            <Ticket className="h-4 w-4 text-amber-500 dark:text-amber-400 shrink-0 mt-0.5" aria-hidden />
-            <div>
-              <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Fee</p>
-              <p className="font-semibold text-slate-900 dark:text-slate-100">{resolved.fee}</p>
+          {resolved.fee && (
+            <div className="flex items-start gap-2">
+              <Ticket className="h-4 w-4 text-amber-500 dark:text-amber-400 shrink-0 mt-0.5" aria-hidden />
+              <div>
+                <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Fee</p>
+                <p className="font-semibold text-slate-900 dark:text-slate-100">{resolved.fee}</p>
+              </div>
             </div>
-          </div>
-        )}
+          )}
 
-        {resolved.paymentInfo && (
-          <div className="flex items-start gap-2">
-            <CreditCard className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" aria-hidden />
-            <div>
-              <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Payment</p>
-              <p className="font-medium text-slate-800 dark:text-slate-200">{resolved.paymentInfo}</p>
+          {resolved.paymentInfo && (
+            <div className="flex items-start gap-2">
+              <CreditCard className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" aria-hidden />
+              <div>
+                <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Payment</p>
+                <p className="font-medium text-slate-800 dark:text-slate-200">{resolved.paymentInfo}</p>
+              </div>
             </div>
-          </div>
-        )}
+          )}
 
-        {resolved.whatToBring && (
-          <div className="flex items-start gap-2">
-            <Backpack className="h-4 w-4 text-sky-600 dark:text-sky-400 shrink-0 mt-0.5" aria-hidden />
-            <div>
-              <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">What to bring</p>
-              <p className="font-medium text-slate-800 dark:text-slate-200">{resolved.whatToBring}</p>
+          {resolved.whatToBring && (
+            <div className="flex items-start gap-2">
+              <Backpack className="h-4 w-4 text-sky-600 dark:text-sky-400 shrink-0 mt-0.5" aria-hidden />
+              <div>
+                <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">What to bring</p>
+                <p className="font-medium text-slate-800 dark:text-slate-200">{resolved.whatToBring}</p>
+              </div>
             </div>
-          </div>
-        )}
-      </div>
+          )}
+        </div>
+      )}
 
       {resolved.inclusions && resolved.inclusions.length > 0 && (
         <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
