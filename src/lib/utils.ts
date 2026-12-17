@@ -19,7 +19,89 @@ export function formatScore(teamAScore: number, teamBScore: number): string {
 }
 
 const SESSION_META_TAG_REGEX =
-  /\s*\[(?:matching_mode|ranked|target_points|win_by|scoring|skill_spread|courts|partners|court_names):[^\]]+\]/gi;
+  /\s*\[(?:matching_mode|ranked|target_points|win_by|scoring|skill_spread|courts|partners|court_names|event_details):[^\]]+\]/gi;
+
+export interface SessionEventDetails {
+  /** Dress code or color theme, e.g. "Gray or Pink" */
+  theme?: string;
+  /** Entry or court fee, e.g. "Free", "₱150 / player" */
+  fee?: string;
+  /** Payment instructions, e.g. "GCash 0917-xxx-xxxx or Pay on site" */
+  paymentInfo?: string;
+  /** Included items/perks, e.g. ["Court fee", "Pickleballs", "Drinking water"] */
+  inclusions?: string[];
+  /** What players should bring, e.g. "Own paddle, court shoes, towel" */
+  whatToBring?: string;
+  /** Sponsor name, e.g. "DC TECH MICRO SERVICES, INC." */
+  sponsor?: string;
+}
+
+export function parseInclusionsInput(raw: string | string[] | null | undefined): string[] {
+  if (!raw) return [];
+  const pieces = Array.isArray(raw) ? raw : typeof raw === "string" ? raw.split(/[\n,]+/) : [];
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const item of pieces) {
+    if (typeof item !== "string") continue;
+    const cleaned = item.trim();
+    if (!cleaned) continue;
+    const key = cleaned.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(cleaned);
+  }
+  return out;
+}
+
+export function normalizeEventDetails(
+  input: SessionEventDetails | null | undefined
+): SessionEventDetails {
+  if (!input) return {};
+  const out: SessionEventDetails = {};
+  const theme = typeof input.theme === "string" ? input.theme.trim() : "";
+  const fee = typeof input.fee === "string" ? input.fee.trim() : "";
+  const paymentInfo = typeof input.paymentInfo === "string" ? input.paymentInfo.trim() : "";
+  const whatToBring = typeof input.whatToBring === "string" ? input.whatToBring.trim() : "";
+  const sponsor = typeof input.sponsor === "string" ? input.sponsor.trim() : "";
+  const inclusions = Array.isArray(input.inclusions) ? parseInclusionsInput(input.inclusions) : [];
+
+  if (theme) out.theme = theme;
+  if (fee) out.fee = fee;
+  if (paymentInfo) out.paymentInfo = paymentInfo;
+  if (inclusions.length > 0) out.inclusions = inclusions;
+  if (whatToBring) out.whatToBring = whatToBring;
+  if (sponsor) out.sponsor = sponsor;
+  return out;
+}
+
+export function hasEventDetails(details: SessionEventDetails | null | undefined): boolean {
+  if (!details) return false;
+  return Boolean(
+    details.theme ||
+      details.fee ||
+      details.paymentInfo ||
+      (details.inclusions && details.inclusions.length > 0) ||
+      details.whatToBring ||
+      details.sponsor
+  );
+}
+
+export function parseEventDetails(raw: string | null | undefined): SessionEventDetails {
+  if (!raw) return {};
+  try {
+    const parsed = JSON.parse(decodeURIComponent(raw));
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+    return normalizeEventDetails(parsed as SessionEventDetails);
+  } catch {
+    return {};
+  }
+}
+
+export function encodeEventDetailsTag(details: SessionEventDetails | null | undefined): string {
+  const normalized = normalizeEventDetails(details);
+  if (!hasEventDetails(normalized)) return "";
+  return `[event_details:${encodeURIComponent(JSON.stringify(normalized))}]`;
+}
 
 export function cleanSessionDescription(description?: string | null): string {
   if (!description) return "";
@@ -44,6 +126,15 @@ export function parseCourtCount(raw: string | null | undefined): number | null {
   const n = parseInt(raw ?? "", 10);
   if (!Number.isFinite(n)) return null;
   return Math.min(12, Math.max(1, n));
+}
+
+/** Optional session player cap: integer in [2, 200], or null when blank/invalid. */
+export function parseMaxPlayers(raw: string | null | undefined): number | null {
+  const trimmed = (raw ?? "").trim();
+  if (!trimmed) return null;
+  const n = parseInt(trimmed, 10);
+  if (!Number.isFinite(n)) return null;
+  return Math.min(200, Math.max(2, n));
 }
 
 /** Max rating gap allowed on one court, clamped to [0.25, 2] and rounded to 2 decimals. */
@@ -131,6 +222,8 @@ export function parseSessionMetadata(description?: string | null): {
   allowPartners: boolean;
   /** Per-session custom court names keyed by court slot ("1", "2", ...). */
   courtNames: Record<string, string>;
+  /** Optional event logistics: theme, fee, payment info, inclusions, what to bring, sponsor. */
+  eventDetails: SessionEventDetails;
   cleanDescription: string;
 } {
   const desc = description || "";
@@ -143,6 +236,7 @@ export function parseSessionMetadata(description?: string | null): {
   const courtsMatch = desc.match(/\[courts:(\d+)\]/i);
   const partnersMatch = desc.match(/\[partners:(true|false)\]/i);
   const courtNamesMatch = desc.match(/\[court_names:([^\]]+)\]/i);
+  const eventDetailsMatch = desc.match(/\[event_details:([^\]]+)\]/i);
 
   const rawMode = matchingModeMatch ? matchingModeMatch[1].toLowerCase() : "balanced";
   const matchingMode: MatchingStyle = ALL_MATCHING_STYLES.includes(rawMode as MatchingStyle)
@@ -161,6 +255,7 @@ export function parseSessionMetadata(description?: string | null): {
     courtCount: parseCourtCount(courtsMatch ? courtsMatch[1] : null),
     allowPartners: partnersMatch ? partnersMatch[1].toLowerCase() === "true" : false,
     courtNames: parseCourtNames(courtNamesMatch ? courtNamesMatch[1] : null),
+    eventDetails: parseEventDetails(eventDetailsMatch ? eventDetailsMatch[1] : null),
     cleanDescription: cleanSessionDescription(desc),
   };
 }

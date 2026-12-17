@@ -33,6 +33,7 @@ import { Modal } from "@/components/ui/modal";
 import { CourtMatrix } from "@/features/courts/components/CourtMatrix";
 import { SessionLeaderboard } from "./SessionLeaderboard";
 import { SessionDescription } from "./SessionDescription";
+import { SessionEventDetailsDisplay } from "./SessionEventDetailsDisplay";
 import { formatPHTDate, formatPHTTime } from "@/lib/timezone";
 import { SessionQueueLiveBoard } from "./SessionQueueLiveBoard";
 import { FinalStandingsModal } from "./FinalStandingsModal";
@@ -737,10 +738,20 @@ export function SessionDetailView({
                   venues={venues}
                 />
               </span>
+              {session.max_players && (
+                <span className="inline-flex items-center gap-1.5">
+                  <Users className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                  <span>Cap: {session.max_players} players</span>
+                </span>
+              )}
             </div>
 
             {!isEditingDetails && displayDescription && (
               <SessionDescription text={displayDescription} variant="surface" />
+            )}
+
+            {!isEditingDetails && (
+              <SessionEventDetailsDisplay details={sessionMeta.eventDetails} variant="surface" />
             )}
 
             {/* Check-ins only exist once the session is live */}

@@ -10,6 +10,9 @@ import {
   setSessionCourtCount,
   applySessionCourtNames,
   mergeSessionDescription,
+  encodeEventDetailsTag,
+  parseInclusionsInput,
+  hasEventDetails,
 } from "./utils";
 
 describe("utils", () => {
@@ -115,5 +118,45 @@ describe("utils", () => {
     expect(meta.isRanked).toBe(true);
     expect(parseSessionMetadata(setSessionCourtCount(base, 99)).courtCount).toBe(12);
     expect(parseSessionMetadata(setSessionCourtCount(base, 0)).courtCount).toBe(1);
+  });
+
+  it("encodes, parses, strips, and preserves session event details metadata", () => {
+    const tag = encodeEventDetailsTag({
+      theme: "Gray or Pink [Special]",
+      fee: "₱150 / player",
+      paymentInfo: "GCash 0917-000-0000",
+      inclusions: ["Court fee", "Pickleballs", "court fee", " Drinking water "],
+      whatToBring: "Own paddle, court shoes",
+      sponsor: "DC TECH MICRO SERVICES, INC.",
+    });
+    expect(tag).toMatch(/^\[event_details:.+\]$/);
+
+    const raw = `Open play notes [matching_mode:balanced] [courts:4] ${tag}`;
+    const meta = parseSessionMetadata(raw);
+
+    expect(meta.cleanDescription).toBe("Open play notes");
+    expect(meta.eventDetails).toEqual({
+      theme: "Gray or Pink [Special]",
+      fee: "₱150 / player",
+      paymentInfo: "GCash 0917-000-0000",
+      inclusions: ["Court fee", "Pickleballs", "Drinking water"],
+      whatToBring: "Own paddle, court shoes",
+      sponsor: "DC TECH MICRO SERVICES, INC.",
+    });
+    expect(hasEventDetails(meta.eventDetails)).toBe(true);
+
+    // Inline description updates must preserve event_details
+    const merged = mergeSessionDescription(raw, "Updated notes");
+    expect(parseSessionMetadata(merged).cleanDescription).toBe("Updated notes");
+    expect(parseSessionMetadata(merged).eventDetails).toEqual(meta.eventDetails);
+
+    // Empty event details produces no tag
+    expect(encodeEventDetailsTag({ theme: "  ", inclusions: [] })).toBe("");
+    expect(hasEventDetails(parseSessionMetadata("Plain session").eventDetails)).toBe(false);
+    expect(parseInclusionsInput("Court fee, Pickleballs\nWater, pickleballs")).toEqual([
+      "Court fee",
+      "Pickleballs",
+      "Water",
+    ]);
   });
 });

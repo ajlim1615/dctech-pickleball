@@ -4,6 +4,7 @@ import { describeRule } from "@/features/matches/utils/scoring";
 import { MATCHING_STYLE_REGISTRY } from "@/features/queue/constants/matchingStyles";
 import { DEFAULT_COURT_COUNT } from "@/lib/constants";
 import { VenueLocationLink } from "@/features/venues/components/VenueLocationLink";
+import { SessionEventDetailsDisplay } from "./SessionEventDetailsDisplay";
 import type { Session, Venue } from "@/types";
 
 /** Ranked/Casual and scoring rule, as quiet chips. */
@@ -80,6 +81,7 @@ export function SessionRow({
             </p>
           ) : null}
           {!muted && <SessionRuleChips description={session.description} />}
+          {!muted && <SessionEventDetailsDisplay description={session.description} variant="compact" />}
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-2 sm:justify-end">{children}</div>

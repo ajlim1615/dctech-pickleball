@@ -201,7 +201,8 @@ export async function getSessionLeaderboard(sessionId: string): Promise<SessionR
 import { requireAdminUser } from "@/lib/security/authGuard";
 import { checkRateLimit, RATE_LIMIT_CONFIGS } from "@/lib/security/rateLimit";
 import { sanitizeString } from "@/lib/security/validation";
-import { parseCourtCount, parseSessionMetadata, parseSkillSpread } from "@/lib/utils";
+import { parseCourtCount, parseMaxPlayers, parseSessionMetadata, parseSkillSpread } from "@/lib/utils";
+import { buildEventDetailsTagFromFormData } from "@/features/sessions/utils/eventDetails";
 import { isGuestProfile } from "@/features/admin/utils/playerDirectory";
 import { GUEST_RANKED_MESSAGE, canEnterSession } from "@/features/sessions/utils/guestRules";
 import { DEFAULT_COURT_COUNT } from "@/lib/constants";
@@ -242,7 +243,9 @@ export async function createSession(formData: FormData) {
   const skillSpreadTag = usesSkillSpread
     ? ` [skill_spread:${parseSkillSpread(formData.get("skillSpread") as string | null)}]`
     : "";
-  const tags = `[matching_mode:${matchingStyle}] [ranked:${isRanked}] [target_points:${targetPoints}] [win_by:${winByTwo ? 2 : 1}] [scoring:${trackScores ? "points" : "result"}]${skillSpreadTag} [courts:${courtCount}] [partners:${formData.get("allowPartners") === "true"}]`;
+  const eventDetailsTag = buildEventDetailsTagFromFormData(formData);
+  const eventDetailsSuffix = eventDetailsTag ? ` ${eventDetailsTag}` : "";
+  const tags = `[matching_mode:${matchingStyle}] [ranked:${isRanked}] [target_points:${targetPoints}] [win_by:${winByTwo ? 2 : 1}] [scoring:${trackScores ? "points" : "result"}]${skillSpreadTag} [courts:${courtCount}] [partners:${formData.get("allowPartners") === "true"}]${eventDetailsSuffix}`;
   const finalDescription = userDesc ? `${userDesc} ${tags}` : tags;
 
   const supabase = await createClient();
@@ -272,7 +275,7 @@ export async function createSession(formData: FormData) {
     venue_id: rawVenueId,
     start_time: isoStartTime,
     end_time: isoEndTime,
-    max_players: maxPlayersStr ? Math.min(200, Math.max(2, parseInt(maxPlayersStr, 10))) : null,
+    max_players: parseMaxPlayers(maxPlayersStr),
     created_by: userId,
     status: "scheduled",
   });

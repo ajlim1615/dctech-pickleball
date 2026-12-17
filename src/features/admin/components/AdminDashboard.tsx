@@ -61,6 +61,8 @@ import {
 } from "@/lib/timezone";
 import type { CourtStatus, UserRole, Profile, Session, ActiveCourtView, Venue } from "@/types";
 import { SessionRow, SessionRuleChips } from "@/features/sessions/components/SessionRow";
+import { SessionEventDetailsFields } from "@/features/sessions/components/SessionEventDetailsFields";
+import { SessionEventDetailsDisplay } from "@/features/sessions/components/SessionEventDetailsDisplay";
 import { AdminAuditView } from "@/features/activity/components/AdminAuditView";
 import { AdminVenuesSection } from "@/features/venues/components/AdminVenuesSection";
 import { VenuePicker } from "@/features/venues/components/VenuePicker";
@@ -544,6 +546,7 @@ export function AdminDashboard({
                     {activeSession.title}
                   </h2>
                   <SessionRuleChips description={activeSession.description} />
+                  <SessionEventDetailsDisplay description={activeSession.description} variant="compact" />
                 </div>
 
                 {/* Everything live (queue, courts, scoring, ending) happens in the console */}
@@ -1015,6 +1018,8 @@ export function AdminDashboard({
                   </div>
                 )}
 
+                <SessionEventDetailsFields />
+
                 <div className="space-y-1.5">
                   <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Notes (optional)</label>
                   <textarea
@@ -1138,7 +1143,7 @@ export function AdminDashboard({
             onClose={() => setIsEditingSession(null)}
           >
             {isEditingSession && (
-              <Card className="w-full max-w-lg border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl cursor-default max-h-[90vh] overflow-y-auto">
+              <Card className="w-full max-w-xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl cursor-default max-h-[90vh] overflow-y-auto">
                 <CardHeader className="border-b border-slate-200 dark:border-slate-800 pb-4">
                   <CardTitle className="text-lg font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
                     <Edit3 className="h-5 w-5 text-emerald-500 dark:text-emerald-400" />
@@ -1347,6 +1352,13 @@ export function AdminDashboard({
                         </p>
                       </div>
                     )}
+
+                    <SessionEventDetailsFields
+                      key={isEditingSession.id}
+                      defaultValues={parseSessionMetadata(isEditingSession.description).eventDetails}
+                      defaultMaxPlayers={isEditingSession.max_players}
+                      inputSurfaceClass="bg-slate-50 dark:bg-slate-950"
+                    />
 
                     <div className="space-y-1.5">
                       <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Notes (optional)</label>

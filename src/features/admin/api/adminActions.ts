@@ -22,11 +22,13 @@ import {
   extractCourtNamesTag,
   mergeSessionDescription,
   parseCourtCount,
+  parseMaxPlayers,
   parseSessionMetadata,
   parseSkillSpread,
   setSessionCourtCount,
   setSessionCourtNames,
 } from "@/lib/utils";
+import { buildEventDetailsTagFromFormData } from "@/features/sessions/utils/eventDetails";
 import { recordSessionEvent, resolveSessionCourtName } from "@/features/activity/server/logEvent";
 
 export async function updatePlayerDetails(userId: string, fullName: string, email: string) {
@@ -671,7 +673,9 @@ export async function editSession(sessionId: string, formData: FormData) {
   // This session's own court count; only touches the real courts if it is the live session.
   const courtCount = parseCourtCount(formData.get("courtCount") as string | null);
   const courtsTag = courtCount ? ` [courts:${courtCount}]` : "";
-  const tags = `[matching_mode:${matchingStyle}] [ranked:${isRanked}] [target_points:${targetPoints}] [win_by:${winByTwo ? 2 : 1}] [scoring:${trackScores ? "points" : "result"}]${skillSpreadTag}${courtsTag} [partners:${formData.get("allowPartners") === "true"}]`;
+  const eventDetailsTag = buildEventDetailsTagFromFormData(formData);
+  const eventDetailsSuffix = eventDetailsTag ? ` ${eventDetailsTag}` : "";
+  const tags = `[matching_mode:${matchingStyle}] [ranked:${isRanked}] [target_points:${targetPoints}] [win_by:${winByTwo ? 2 : 1}] [scoring:${trackScores ? "points" : "result"}]${skillSpreadTag}${courtsTag} [partners:${formData.get("allowPartners") === "true"}]${eventDetailsSuffix}`;
   const finalDescription = userDesc ? `${userDesc} ${tags}` : tags;
 
   const supabase = await createClient();
@@ -694,7 +698,7 @@ export async function editSession(sessionId: string, formData: FormData) {
       venue_id: rawVenueId,
       start_time: parsePHTToISO(startTime),
       end_time: parsePHTToISO(endTime),
-      max_players: maxPlayersStr ? Math.min(200, Math.max(2, parseInt(maxPlayersStr, 10))) : null,
+      max_players: parseMaxPlayers(maxPlayersStr),
       updated_at: new Date().toISOString(),
     })
     .eq("id", sessionId)

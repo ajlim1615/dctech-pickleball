@@ -8,6 +8,7 @@ import { cleanSessionDescription } from "@/lib/utils";
 import { formatPHTDate, formatPHTTime } from "@/lib/timezone";
 import { RsvpButton } from "@/features/sessions/components/RsvpButton";
 import { SessionDescription } from "@/features/sessions/components/SessionDescription";
+import { SessionEventDetailsDisplay } from "@/features/sessions/components/SessionEventDetailsDisplay";
 import { CourtsBadge, QueueModeBadge, RankedBadge } from "@/features/sessions/components/RankedBadge";
 import { VenueLocationLink } from "@/features/venues/components/VenueLocationLink";
 import { sortSessionsForDisplay } from "@/features/sessions/utils/sortSessions";
@@ -148,6 +149,7 @@ export function SessionList({
                     {cleanedDesc && (
                       <SessionDescription text={cleanedDesc} variant="surface" />
                     )}
+                    <SessionEventDetailsDisplay description={s.description} variant="compact" />
 
                     <div className="flex items-center gap-4 text-xs font-mono text-slate-500 dark:text-slate-400 pt-1">
                       <span className="flex items-center gap-1">

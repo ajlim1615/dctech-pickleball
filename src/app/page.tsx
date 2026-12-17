@@ -25,6 +25,7 @@ import { getSessions, getSessionMatches } from "@/features/sessions/api/sessionA
 import { getMyRsvpSessionIds, getRsvpCounts } from "@/features/sessions/api/rsvpActions";
 import { RsvpButton } from "@/features/sessions/components/RsvpButton";
 import { SessionDescription } from "@/features/sessions/components/SessionDescription";
+import { SessionEventDetailsDisplay } from "@/features/sessions/components/SessionEventDetailsDisplay";
 import { CourtsBadge, QueueModeBadge, RankedBadge } from "@/features/sessions/components/RankedBadge";
 import { pastGamesFromMatches, type MatchRowForHistory } from "@/features/queue/api/matchmakingData";
 import { getCurrentUser } from "@/features/auth/api/authActions";
@@ -178,6 +179,9 @@ export default async function HomePage() {
                 variant="hero"
                 fallback="Real-time court match matrices, referee scoreboards, and FIFO paddle rotation queue for DCTECH pickleball athletes."
               />
+              {heroSession && (
+                <SessionEventDetailsDisplay description={heroSession.description} variant="hero" />
+              )}
             </div>
 
             {/* Contextual Action Hub (Button-in-Button Architecture) */}
@@ -468,6 +472,7 @@ export default async function HomePage() {
                             variant="surface"
                             fallback="DCTECH open play on all arena courts."
                           />
+                          <SessionEventDetailsDisplay description={session.description} variant="compact" />
                         </div>
 
                         <div className="pt-2.5 border-t border-slate-200/70 dark:border-slate-800/70 flex items-center justify-between gap-2 flex-wrap">
