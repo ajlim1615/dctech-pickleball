@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type SetStateAction } from "react";
 import { createClient } from "@/lib/supabase/client";
 import type { ActiveCourtView } from "@/types";
+import { onCourtPlayerIds, queueChangeAffectsCourts } from "@/features/courts/utils/courtRefresh";
 
 // Stable default so the sync effect below doesn't re-fire on every render.
 const EMPTY_COURTS: ActiveCourtView[] = [];
@@ -98,6 +99,11 @@ export function useLiveCourts(
           return;
         }
         scheduleRefresh();
+      })
+      // Swaps/removals on another device only show up here (see queueChangeAffectsCourts).
+      .on("postgres_changes", { event: "*", schema: "public", table: "queue_entries" }, (payload) => {
+        const row = (payload.eventType === "DELETE" ? payload.old : payload.new) as { player_id?: string; status?: string } | null;
+        if (queueChangeAffectsCourts(row, onCourtPlayerIds(courtsRef.current))) scheduleRefresh();
       })
       // Changes made while the channel was down (screen asleep, network drop) send no
       // events: re-read on every (re)subscribe and whenever the screen comes back.
