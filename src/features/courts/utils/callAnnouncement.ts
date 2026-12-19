@@ -27,3 +27,10 @@ export function speakAnnouncement(text: string): boolean {
     return false;
   }
 }
+
+/** Stops an announcement in progress, e.g. when the call it announced failed. */
+export function cancelAnnouncement(): void {
+  try {
+    (globalThis as { speechSynthesis?: SpeechSynthesis }).speechSynthesis?.cancel();
+  } catch {}
+}

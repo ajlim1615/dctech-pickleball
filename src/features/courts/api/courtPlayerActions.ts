@@ -182,7 +182,8 @@ export async function cancelMatch(matchId: string) {
 
 /**
  * Calls a live court's players again: their phones show the "You're up" alert.
- * The line and Up Next don't change, so this skips `afterLineChange`.
+ * The line and Up Next don't change, so this skips `afterLineChange`. (Open admin
+ * screens still refresh Up Next, since they react to any queue_entries update.)
  */
 export async function callCourtPlayers(matchId: string): Promise<{ success: true; called: number } | { error: string }> {
   const auth = await requireAdminUser();

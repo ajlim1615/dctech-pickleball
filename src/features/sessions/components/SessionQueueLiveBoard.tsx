@@ -409,7 +409,7 @@ export function SessionQueueLiveBoard({
         </div>
       )}
 
-      {calledAlert && <QueueCallupAlert courtName={calledCourtName} onAcknowledge={dismissAlert} />}
+      {calledAlert && <QueueCallupAlert courtName={calledCourtName} callKey={calledAlert.at} onAcknowledge={dismissAlert} />}
 
       {/* Your status: on court, on a break, in line, or not in line yet */}
       {!readOnly && !isSystemAdmin && (isSessionActive || isSessionScheduled) && (

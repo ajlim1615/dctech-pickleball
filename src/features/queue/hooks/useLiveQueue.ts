@@ -15,7 +15,7 @@ const byJoinTime = (a: QueueEntryWithPlayer, b: QueueEntryWithPlayer) =>
  */
 export function useLiveQueue(initialQueue: QueueEntryWithPlayer[] = [], currentUserId?: string, sessionId?: string) {
   const [queue, setQueue] = useState<QueueEntryWithPlayer[]>(initialQueue);
-  const [calledAlert, setCalledAlert] = useState<{ courtId?: string | null } | null>(null);
+  const [calledAlert, setCalledAlert] = useState<{ courtId?: string | null; at: number } | null>(null);
 
   useEffect(() => {
     setQueue(initialQueue);
@@ -92,7 +92,7 @@ export function useLiveQueue(initialQueue: QueueEntryWithPlayer[] = [], currentU
             row.player_id === currentUserId &&
             (row.status === "playing" || row.status === "called")
           ) {
-            setCalledAlert({ courtId: row.target_court_id });
+            setCalledAlert({ courtId: row.target_court_id, at: Date.now() });
             if (typeof window !== "undefined" && "vibrate" in navigator) {
               try {
                 navigator.vibrate([200, 100, 200, 100, 400]);

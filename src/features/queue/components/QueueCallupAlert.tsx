@@ -6,14 +6,22 @@ import { Button } from "@/components/ui/button";
 
 interface QueueCallupAlertProps {
   courtName?: string;
+  /** Changes on every call-up, so a repeat call alerts again while this is still open. */
+  callKey?: number;
   onAcknowledge: () => void;
 }
 
+/** `renotify` makes a repeat call sound again instead of silently replacing the old one. */
+export function callupNotificationOptions(where: string): NotificationOptions & { renotify: boolean } {
+  return { body: `Head to ${where} now.`, tag: "pickleball-callup", renotify: true };
+}
+
 /**
- * Shown to a player the moment they are put on a court. Also vibrates and, when
- * the tab is in the background and notifications are allowed, sends one.
+ * Shown to a player the moment they are put on a court, and again when an admin
+ * calls them. Also vibrates and, when the tab is in the background and
+ * notifications are allowed, sends one.
  */
-export function QueueCallupAlert({ courtName, onAcknowledge }: QueueCallupAlertProps) {
+export function QueueCallupAlert({ courtName, callKey, onAcknowledge }: QueueCallupAlertProps) {
   const where = courtName || "your court";
 
   useEffect(() => {
@@ -22,10 +30,10 @@ export function QueueCallupAlert({ courtName, onAcknowledge }: QueueCallupAlertP
     } catch {}
     try {
       if (document.hidden && "Notification" in window && Notification.permission === "granted") {
-        new Notification("You're up", { body: `Head to ${where} now.`, tag: "pickleball-callup" });
+        new Notification("You're up", callupNotificationOptions(where));
       }
     } catch {}
-  }, [where]);
+  }, [where, callKey]);
 
   return (
     <div

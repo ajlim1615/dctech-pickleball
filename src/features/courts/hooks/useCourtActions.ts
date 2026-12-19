@@ -16,6 +16,7 @@ import {
   type CourtChangeResult,
 } from "@/features/courts/api/courtPlayerActions";
 import { sendUpNextToCourt, startChosenPlayers } from "@/features/queue/api/upNextActions";
+import { cancelAnnouncement } from "@/features/courts/utils/callAnnouncement";
 
 type Team = "team_a" | "team_b";
 
@@ -59,19 +60,28 @@ export function useCourtActions(sessionId?: string) {
     });
   }
 
-  function start(action: () => Promise<{ success: true } | { error: string }>, text: string) {
-    if (busy.current) return;
+  // `onFail` runs when the action errors or is dropped because another one is running.
+  function start(action: () => Promise<{ success: true } | { error: string }>, text: string, onFail?: () => void) {
+    if (busy.current) {
+      onFail?.();
+      return;
+    }
     busy.current = true;
     clear();
     startTransition(async () => {
       let res: { success: true } | { error: string };
       try {
         res = await action();
+      } catch (e) {
+        onFail?.();
+        throw e;
       } finally {
         busy.current = false;
       }
-      if ("error" in res) flash("error", res.error);
-      else flash("success", text);
+      if ("error" in res) {
+        onFail?.();
+        flash("error", res.error);
+      } else flash("success", text);
     });
   }
 
@@ -118,11 +128,13 @@ export function useCourtActions(sessionId?: string) {
       setLastChange(null);
       run(matchId, "Game cancelled. Players returned to the front of the line.", () => cancelMatch(matchId));
     },
-    // `spoke`: whether this device played the voice announcement.
+    // `spoke`: whether this device started the voice announcement. If the call fails,
+    // the announcement is stopped so nobody walks to a court they weren't called to.
     callPlayers: (matchId: string, spoke: boolean, courtName: string) =>
       start(
         () => callCourtPlayers(matchId),
-        spoke ? `Calling players to ${courtName}.` : "Players' phones alerted. This device can't play voice announcements."
+        spoke ? `Calling players to ${courtName}.` : "Players' phones alerted. This device can't play voice announcements.",
+        cancelAnnouncement
       ),
     sendCard: (cardId: string, courtId: string) => {
       if (!sessionId) return;

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { buildCallAnnouncement, speakAnnouncement } from "./callAnnouncement";
+import { buildCallAnnouncement, cancelAnnouncement, speakAnnouncement } from "./callAnnouncement";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -42,5 +42,19 @@ describe("speakAnnouncement", () => {
     );
     expect(speakAnnouncement("hi")).toBe(true);
     expect(calls).toEqual(["cancel", "speak"]);
+  });
+});
+
+describe("cancelAnnouncement", () => {
+  it("stops an announcement in progress", () => {
+    const calls: string[] = [];
+    vi.stubGlobal("speechSynthesis", { cancel: () => calls.push("cancel"), speak: () => calls.push("speak") });
+    cancelAnnouncement();
+    expect(calls).toEqual(["cancel"]);
+  });
+
+  it("does nothing when speech is unavailable", () => {
+    vi.stubGlobal("speechSynthesis", undefined);
+    expect(() => cancelAnnouncement()).not.toThrow();
   });
 });
