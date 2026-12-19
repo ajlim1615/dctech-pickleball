@@ -43,7 +43,8 @@ export type SessionEventType =
   | "court_change_undone"
   | "up_next_edited"
   | "game_start_failed"
-  | "game_cancelled";
+  | "game_cancelled"
+  | "players_called";
 export type SessionEventActorRole = "self" | "admin" | "system";
 export type MatchTeam = "team_a" | "team_b";
 
