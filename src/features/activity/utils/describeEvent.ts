@@ -226,6 +226,11 @@ export function describeEvent(
         const matchup = teams ? `${team(teams.teamA)} vs ${team(teams.teamB)}` : null;
         return `${actor} cancelled the game${court ? ` on ${court}` : ""}${matchup ? ` (${matchup})` : ""}`;
       }
+      case "players_called": {
+        const teams = resolveTeams(d, event.match_id, matchTeams);
+        const matchup = teams ? `${team(teams.teamA)} vs ${team(teams.teamB)}` : null;
+        return `${actor} called players${court ? ` to ${court}` : ""}${matchup ? ` (${matchup})` : ""}`;
+      }
       default:
         return "Something changed";
     }

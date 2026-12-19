@@ -5,6 +5,7 @@ import { useFlashMessage } from "@/hooks/useFlashMessage";
 import {
   autoFillSlot,
   autoPickReplacement,
+  callCourtPlayers,
   cancelMatch,
   fillSlot,
   markNoShow,
@@ -117,6 +118,12 @@ export function useCourtActions(sessionId?: string) {
       setLastChange(null);
       run(matchId, "Game cancelled. Players returned to the front of the line.", () => cancelMatch(matchId));
     },
+    // `spoke`: whether this device played the voice announcement.
+    callPlayers: (matchId: string, spoke: boolean, courtName: string) =>
+      start(
+        () => callCourtPlayers(matchId),
+        spoke ? `Calling players to ${courtName}.` : "Players' phones alerted. This device can't play voice announcements."
+      ),
     sendCard: (cardId: string, courtId: string) => {
       if (!sessionId) return;
       start(() => sendUpNextToCourt(sessionId, cardId, courtId), "Game started.");

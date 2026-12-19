@@ -659,6 +659,11 @@ export interface Database {
         Args: { p_match_id: string };
         Returns: Json;
       };
+      /** Re-alerts a live court's players (bumps called_at on their playing entries). */
+      call_court_players: {
+        Args: { p_match_id: string };
+        Returns: Json;
+      };
       fill_match_slot: {
         Args: { p_match_id: string; p_team: MatchTeam; p_player: string; p_from_break?: boolean };
         Returns: Json;

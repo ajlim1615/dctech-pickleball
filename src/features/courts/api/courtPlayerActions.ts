@@ -180,6 +180,40 @@ export async function cancelMatch(matchId: string) {
   );
 }
 
+/**
+ * Calls a live court's players again: their phones show the "You're up" alert.
+ * The line and Up Next don't change, so this skips `afterLineChange`.
+ */
+export async function callCourtPlayers(matchId: string): Promise<{ success: true; called: number } | { error: string }> {
+  const auth = await requireAdminUser();
+  if (auth.error) return { error: auth.error };
+  const supabase = await createClient();
+  const info = await matchInfo(supabase, matchId);
+  if (!info) return { error: gameStateErrorMessage("not_found") };
+
+  const { data, error } = await supabase.rpc("call_court_players", { p_match_id: matchId });
+  if (error) {
+    console.error("call court players failed:", error.message);
+    return { error: gameStateErrorMessage(undefined) };
+  }
+  const out = (data ?? {}) as Record<string, unknown>;
+  if (typeof out.error === "string") return { error: gameStateErrorMessage(out.error) };
+
+  const asIds = (v: unknown) => (Array.isArray(v) ? v.filter((id): id is string => typeof id === "string") : []);
+  const players = asIds(out.players);
+  recordSessionEvent({
+    sessionId: info.sessionId,
+    type: "players_called",
+    actorId: auth.context!.userId,
+    actorRole: "admin",
+    subjectIds: players,
+    courtId: info.courtId,
+    matchId,
+    details: { courtName: info.courtName, teamA: asIds(out.team_a), teamB: asIds(out.team_b) },
+  });
+  return { success: true, called: players.length };
+}
+
 /** Who Auto-pick would choose for an open slot on `team` (or to replace `outId`). */
 async function bestFor(
   supabase: Supabase,

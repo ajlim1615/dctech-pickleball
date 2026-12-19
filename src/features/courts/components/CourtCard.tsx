@@ -2,7 +2,8 @@
 
 import { useState, useEffect, useRef, useTransition } from "react";
 import Link from "next/link";
-import { Trophy, CheckCircle2, Zap, RotateCcw, AlertCircle, ShieldCheck, Pencil, Check, X } from "lucide-react";
+import { Trophy, CheckCircle2, Zap, RotateCcw, AlertCircle, ShieldCheck, Pencil, Check, X, Megaphone } from "lucide-react";
+import { buildCallAnnouncement, speakAnnouncement } from "@/features/courts/utils/callAnnouncement";
 import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
 import { useSharedNow } from "@/components/ui/wait-timer";
@@ -801,16 +802,38 @@ export function CourtCard({
               </div>
             </div>
           ) : !pendingWinner ? (
-            <div className="flex justify-center">
-              <button
+            <div className="flex flex-col items-stretch gap-1">
+              <Button
                 type="button"
-                onClick={() => setConfirmingCancel(true)}
+                variant="outline"
+                onClick={() => {
+                  // Speak first, inside the tap: iOS blocks speech after an await.
+                  const spoke = speakAnnouncement(
+                    buildCallAnnouncement(
+                      cleanCourtName,
+                      activeTeamAPlayers.map(nameOf),
+                      activeTeamBPlayers.map(nameOf)
+                    )
+                  );
+                  actions.callPlayers(activeMatch.id, spoke, cleanCourtName);
+                }}
                 disabled={isPending || actions.pending}
-                className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-rose-500"
+                className="h-11 w-full font-semibold cursor-pointer"
               >
-                <X className="h-3.5 w-3.5" />
-                Cancel game
-              </button>
+                <Megaphone className="h-4 w-4" />
+                Call players
+              </Button>
+              <div className="flex justify-center">
+                <button
+                  type="button"
+                  onClick={() => setConfirmingCancel(true)}
+                  disabled={isPending || actions.pending}
+                  className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-rose-500"
+                >
+                  <X className="h-3.5 w-3.5" />
+                  Cancel game
+                </button>
+              </div>
             </div>
           ) : null
         )}
