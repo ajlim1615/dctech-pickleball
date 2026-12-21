@@ -203,10 +203,25 @@ import { checkRateLimit, RATE_LIMIT_CONFIGS } from "@/lib/security/rateLimit";
 import { sanitizeString } from "@/lib/security/validation";
 import { parseCourtCount, parseMaxPlayers, parseSessionMetadata, parseSkillSpread } from "@/lib/utils";
 import { buildEventDetailsTagFromFormData } from "@/features/sessions/utils/eventDetails";
+import { savePaymentQr } from "@/features/sessions/server/paymentQrStorage";
 import { isGuestProfile } from "@/features/admin/utils/playerDirectory";
 import { GUEST_RANKED_MESSAGE, canEnterSession } from "@/features/sessions/utils/guestRules";
 import { DEFAULT_COURT_COUNT } from "@/lib/constants";
 import { setRentedCourtCount } from "@/features/admin/api/adminActions";
+
+export async function uploadSessionPaymentQr(dataUrl: string) {
+  const auth = await requireAdminUser();
+  if (auth.error) return { error: auth.error };
+
+  const rateLimit = checkRateLimit(
+    auth.context?.userId || "admin",
+    "upload_payment_qr",
+    RATE_LIMIT_CONFIGS.ADMIN_ACTIONS
+  );
+  if (!rateLimit.success) return { error: rateLimit.error };
+
+  return savePaymentQr(dataUrl);
+}
 
 export async function createSession(formData: FormData) {
   // Server-side RBAC Guard

@@ -26,6 +26,10 @@ export function WhosGoing({
   isAdmin = false,
   isRanked = true,
   availablePlayers = [],
+  showPaymentTracking = false,
+  paidIds,
+  togglingPaidIds,
+  onTogglePaid,
 }: {
   rsvps: GoingPlayer[];
   currentUserId?: string;
@@ -33,6 +37,10 @@ export function WhosGoing({
   isAdmin?: boolean;
   isRanked?: boolean;
   availablePlayers?: GoingPlayer[];
+  showPaymentTracking?: boolean;
+  paidIds?: Set<string>;
+  togglingPaidIds?: Set<string>;
+  onTogglePaid?: (playerId: string) => void;
 }) {
   const [showAll, setShowAll] = useState(false);
   const [confirmingId, setConfirmingId] = useState<string | null>(null);
@@ -55,6 +63,9 @@ export function WhosGoing({
   const ordered = me ? [me, ...rsvps.filter((r) => r !== me)] : rsvps;
   const visible = showAll ? ordered : ordered.slice(0, PREVIEW);
   const hidden = ordered.length - visible.length;
+  const paidGoingCount = showPaymentTracking && paidIds
+    ? rsvps.filter((r) => paidIds.has(r.playerId)).length
+    : 0;
 
   const filteredAvailable = useMemo(() => {
     const q = addSearch.trim().toLowerCase();
@@ -125,9 +136,22 @@ export function WhosGoing({
   return (
     <section aria-labelledby="rsvp-heading" className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="rsvp-heading" className="text-base font-bold text-slate-900 dark:text-slate-100">
-          Who&apos;s going <span className="font-mono text-slate-500 dark:text-slate-400">{rsvps.length}</span>
-        </h2>
+        <div className="flex flex-wrap items-center gap-2">
+          <h2 id="rsvp-heading" className="text-base font-bold text-slate-900 dark:text-slate-100">
+            Who&apos;s going <span className="font-mono text-slate-500 dark:text-slate-400">{rsvps.length}</span>
+          </h2>
+          {showPaymentTracking && rsvps.length > 0 && (
+            <span
+              className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-mono font-semibold ${
+                paidGoingCount === rsvps.length
+                  ? "border-emerald-500/40 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300"
+                  : "border-amber-500/40 bg-amber-50 dark:bg-amber-950/30 text-amber-800 dark:text-amber-300"
+              }`}
+            >
+              {paidGoingCount}/{rsvps.length} paid
+            </span>
+          )}
+        </div>
         <div className="flex items-center gap-3">
           {error && (
             <p role="alert" className="text-xs font-medium text-red-600 dark:text-red-400">
@@ -354,7 +378,11 @@ export function WhosGoing({
           Be the first: tap I&apos;m going and you&apos;ll be shuffled into the line when it starts.
         </p>
       ) : (
-        <ul className="grid grid-cols-1 min-[420px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-2.5">
+        <ul
+          className={`grid grid-cols-1 min-[420px]:grid-cols-2 ${
+            showPaymentTracking ? "lg:grid-cols-3" : "sm:grid-cols-3 lg:grid-cols-4"
+          } gap-x-4 gap-y-2.5`}
+        >
           {visible.map((r) => {
             const isMe = r.playerId === currentUserId;
             const isConfirming = confirmingId === r.playerId;
@@ -384,6 +412,34 @@ export function WhosGoing({
                 >
                   {isMe ? "You" : r.name}
                 </span>
+                {showPaymentTracking && !isConfirming && (
+                  canManage && onTogglePaid ? (
+                    <button
+                      type="button"
+                      disabled={Boolean(togglingPaidIds?.has(r.playerId))}
+                      onClick={() => onTogglePaid(r.playerId)}
+                      aria-pressed={Boolean(paidIds?.has(r.playerId))}
+                      title={paidIds?.has(r.playerId) ? `Mark ${r.name} as unpaid` : `Mark ${r.name} as paid`}
+                      className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold transition-colors cursor-pointer disabled:opacity-50 ${
+                        paidIds?.has(r.playerId)
+                          ? "border-emerald-500/40 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/60"
+                          : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 hover:border-amber-400/60 hover:text-amber-700 dark:hover:text-amber-300"
+                      }`}
+                    >
+                      {paidIds?.has(r.playerId) && <Check className="h-3 w-3 shrink-0" aria-hidden />}
+                      <span>{paidIds?.has(r.playerId) ? "Paid" : "Unpaid"}</span>
+                    </button>
+                  ) : paidIds?.has(r.playerId) ? (
+                    <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full border border-emerald-500/40 bg-emerald-50 dark:bg-emerald-950/50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">
+                      <Check className="h-2.5 w-2.5 shrink-0" aria-hidden />
+                      Paid
+                    </span>
+                  ) : isMe ? (
+                    <span className="inline-flex shrink-0 items-center rounded-full border border-amber-500/30 bg-amber-50/70 dark:bg-amber-950/30 px-2 py-0.5 text-[10px] font-semibold text-amber-700 dark:text-amber-300">
+                      Unpaid
+                    </span>
+                  ) : null
+                )}
                 {canRemove && (
                   isConfirming ? (
                     <span className="inline-flex shrink-0 items-center gap-1">

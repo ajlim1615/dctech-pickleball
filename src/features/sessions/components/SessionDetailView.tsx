@@ -49,6 +49,8 @@ import {
   updateSessionStatus,
   type SessionRankedPlayer,
 } from "../api/sessionActions";
+import { setPlayerPaid } from "../api/paymentActions";
+import { isPaidSession } from "../utils/eventDetails";
 import { bulkAddPlayersToQueue } from "@/features/queue/api/queueActions";
 import { NO_LIMITS_USED, leaveIsFinal, type QueueLimits } from "@/features/queue/utils/queueLimits";
 import { createWalkInPlayer, updateSessionCourtCount, updateSessionDetails } from "@/features/admin/api/adminActions";
@@ -95,11 +97,14 @@ interface SessionDetailViewProps {
   /** Breaks and leaves the signed-in player used this session (one break, one rejoin). */
   queueLimits?: QueueLimits;
   venues?: Venue[];
+  /** Player IDs marked as paid for this session. */
+  initialPaidPlayerIds?: string[];
 }
 
 const NO_RSVPS: GoingPlayer[] = [];
 const NO_EVENTS: SessionEvent[] = [];
 const NO_VENUES: Venue[] = [];
+const NO_PAID_IDS: string[] = [];
 
 // Stable default: it is passed down to useLiveQueue, whose sync effect would
 // loop on a fresh [] every render.
@@ -121,6 +126,7 @@ export function SessionDetailView({
   history,
   queueLimits = NO_LIMITS_USED,
   venues = NO_VENUES,
+  initialPaidPlayerIds = NO_PAID_IDS,
   openStart = false,
 }: SessionDetailViewProps) {
   const events = useLiveFeed(session.id, initialEvents);
@@ -183,6 +189,18 @@ export function SessionDetailView({
 
   const [activeCheckins, setActiveCheckins] = useState<any[]>(session.checkins || []);
   const [checkingOutPlayerId, setCheckingOutPlayerId] = useState<string | null>(null);
+  const [paidIds, setPaidIds] = useState<Set<string>>(() => new Set(initialPaidPlayerIds));
+  const [togglingPaidIds, setTogglingPaidIds] = useState<Set<string>>(() => new Set());
+  // Tracks in-flight Paid/Unpaid toggles so a concurrent revalidation never flickers another player's state.
+  const pendingPaidRef = useRef<Map<string, boolean>>(new Map());
+  useEffect(() => {
+    const next = new Set(initialPaidPlayerIds);
+    for (const [pid, desired] of pendingPaidRef.current.entries()) {
+      if (desired) next.add(pid);
+      else next.delete(pid);
+    }
+    setPaidIds(next);
+  }, [initialPaidPlayerIds]);
   // Players who checked out of this session. Counted up right away on a check-out here;
   // the refreshed page brings the true number (including other screens' check-outs).
   const [checkedOutCount, setCheckedOutCount] = useState(session.checkedOutCount ?? 0);
@@ -260,6 +278,38 @@ export function SessionDetailView({
   const [walkInEmail, setWalkInEmail] = useState("");
   const [walkInRating, setWalkInRating] = useState<number>(3.0);
   const sessionMeta = useMemo(() => parseSessionMetadata(session.description), [session.description]);
+  const showPaymentTracking = isPaidSession(sessionMeta.eventDetails) || paidIds.size > 0;
+
+  async function handleTogglePaid(playerId: string) {
+    if (!isAdmin || !playerId || pendingPaidRef.current.has(playerId)) return;
+    const nextPaid = !paidIds.has(playerId);
+    pendingPaidRef.current.set(playerId, nextPaid);
+    setTogglingPaidIds((prev) => new Set(prev).add(playerId));
+    // Optimistic toggle
+    setPaidIds((prev) => {
+      const next = new Set(prev);
+      if (nextPaid) next.add(playerId);
+      else next.delete(playerId);
+      return next;
+    });
+    const res = await setPlayerPaid(session.id, playerId, nextPaid);
+    pendingPaidRef.current.delete(playerId);
+    setTogglingPaidIds((prev) => {
+      const next = new Set(prev);
+      next.delete(playerId);
+      return next;
+    });
+    if (res?.error) {
+      // Revert on failure
+      setPaidIds((prev) => {
+        const next = new Set(prev);
+        if (nextPaid) next.delete(playerId);
+        else next.add(playerId);
+        return next;
+      });
+      alert(`Could not update payment status: ${res.error}`);
+    }
+  }
   const activityCourtNames = useMemo(() => {
     const map: Record<string, string> = {};
     for (const c of applySessionCourtNames(courts || [], sessionMeta.courtNames)) {
@@ -869,6 +919,10 @@ export function SessionDetailView({
           sessionId={session.id}
           isAdmin={isAdmin}
           isRanked={sessionMeta.isRanked}
+          showPaymentTracking={showPaymentTracking}
+          paidIds={paidIds}
+          togglingPaidIds={togglingPaidIds}
+          onTogglePaid={handleTogglePaid}
           availablePlayers={
             isAdmin
               ? eligibleEmployees
@@ -1121,11 +1175,25 @@ export function SessionDetailView({
                     <Users className="h-5 w-5" />
                   </div>
                   <div>
-                    <h3 className="text-base font-extrabold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+                    <h3 className="text-base font-extrabold text-slate-900 dark:text-slate-100 flex items-center gap-2 flex-wrap">
                       Checked-In Attendees
                       <Badge variant="default" className="text-[10px] font-mono font-bold py-0.5">
                         {checkins.length} Active
                       </Badge>
+                      {showPaymentTracking && checkins.length > 0 && (() => {
+                        const paidCount = checkins.filter((c) => paidIds.has(c.player_id || c.player?.id)).length;
+                        return (
+                          <span
+                            className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-mono font-bold ${
+                              paidCount === checkins.length
+                                ? "border-emerald-500/40 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300"
+                                : "border-amber-500/40 bg-amber-50 dark:bg-amber-950/30 text-amber-800 dark:text-amber-300"
+                            }`}
+                          >
+                            {paidCount}/{checkins.length} Paid
+                          </span>
+                        );
+                      })()}
                     </h3>
                     <p className="text-xs text-slate-500 dark:text-slate-400 font-mono">
                       {session.title} • {session.location}
@@ -1208,6 +1276,39 @@ export function SessionDetailView({
                         </div>
 
                         <div className="flex items-center gap-2 shrink-0">
+                          {showPaymentTracking && (() => {
+                            const pid = c.player_id || c.player?.id;
+                            const isPaid = Boolean(pid && paidIds.has(pid));
+                            if (isAdmin && pid) {
+                              return (
+                                <button
+                                  type="button"
+                                  disabled={togglingPaidIds.has(pid)}
+                                  onClick={() => handleTogglePaid(pid)}
+                                  aria-pressed={isPaid}
+                                  title={isPaid ? `Mark ${playerName} as unpaid` : `Mark ${playerName} as paid`}
+                                  className={`inline-flex items-center gap-1 h-7 px-2 rounded-full border text-[10px] font-mono font-bold transition-colors cursor-pointer disabled:opacity-50 ${
+                                    isPaid
+                                      ? "border-emerald-500/40 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/60"
+                                      : "border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 hover:border-amber-400 hover:text-amber-700 dark:hover:text-amber-300"
+                                  }`}
+                                >
+                                  {isPaid && <Check className="h-3 w-3 shrink-0" aria-hidden />}
+                                  <span>{isPaid ? "Paid" : "Unpaid"}</span>
+                                </button>
+                              );
+                            }
+                            if (isPaid) {
+                              return (
+                                <span className="inline-flex items-center gap-0.5 h-6 px-2 rounded-full border border-emerald-500/40 bg-emerald-50 dark:bg-emerald-950/50 text-[10px] font-mono font-bold text-emerald-700 dark:text-emerald-300">
+                                  <Check className="h-2.5 w-2.5 shrink-0" aria-hidden />
+                                  Paid
+                                </span>
+                              );
+                            }
+                            return null;
+                          })()}
+
                           {c.player?.skill_rating ? (
                             <Badge variant="outline" className="text-[10px] font-mono font-bold shrink-0">
                               ★ {formatRating(c.player.skill_rating)}

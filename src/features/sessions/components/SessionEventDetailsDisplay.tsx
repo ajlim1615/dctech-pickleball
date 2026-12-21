@@ -1,5 +1,7 @@
 import { Palette, Ticket, CreditCard, PackageCheck, Backpack, Sparkles } from "lucide-react";
 import { hasEventDetails, parseSessionMetadata, type SessionEventDetails } from "@/lib/utils";
+import { detectThemeSwatches } from "../utils/eventDetails";
+import { PaymentQrButton } from "./PaymentQrButton";
 
 interface SessionEventDetailsDisplayProps {
   /** Pass either raw session.description or pre-parsed eventDetails. */
@@ -13,6 +15,24 @@ interface SessionEventDetailsDisplayProps {
   variant?: "hero" | "surface" | "compact";
 }
 
+function SwatchDots({ text, onDark = false }: { text?: string; onDark?: boolean }) {
+  const swatches = detectThemeSwatches(text);
+  if (swatches.length === 0) return null;
+  return (
+    <span className="inline-flex items-center -space-x-1 shrink-0" aria-hidden>
+      {swatches.map((hex) => (
+        <span
+          key={hex}
+          className={`h-2.5 w-2.5 rounded-full ring-1 ${
+            onDark ? "ring-white/40" : "ring-slate-300 dark:ring-slate-600"
+          }`}
+          style={{ backgroundColor: hex }}
+        />
+      ))}
+    </span>
+  );
+}
+
 export function SessionEventDetailsDisplay({
   description,
   details,
@@ -21,20 +41,55 @@ export function SessionEventDetailsDisplay({
   const resolved = details ?? parseSessionMetadata(description).eventDetails;
   if (!hasEventDetails(resolved)) return null;
 
+  const hasSplitTheme = Boolean(resolved.themeMen || resolved.themeWomen);
+  const hasAnyTheme = Boolean(resolved.theme || hasSplitTheme);
+
   if (variant === "compact") {
     return (
       <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-        {resolved.theme && (
-          <span className="inline-flex items-center gap-1 rounded-full border border-pink-500/30 bg-pink-50/70 dark:bg-pink-950/30 px-2.5 py-0.5 text-[11px] font-medium text-pink-700 dark:text-pink-300">
+        {hasSplitTheme ? (
+          <span className="inline-flex flex-wrap items-center gap-1.5 rounded-full border border-pink-500/30 bg-pink-50/70 dark:bg-pink-950/30 px-2.5 py-0.5 text-[11px] font-medium text-slate-700 dark:text-slate-200">
+            <Palette className="h-3 w-3 text-pink-500 dark:text-pink-400 shrink-0" aria-hidden />
+            {resolved.themeMen && (
+              <span className="inline-flex items-center gap-1">
+                <span className="text-sky-700 dark:text-sky-300 font-semibold">Men:</span>
+                <SwatchDots text={resolved.themeMen} />
+                <span>{resolved.themeMen}</span>
+              </span>
+            )}
+            {resolved.themeMen && resolved.themeWomen && (
+              <span className="text-slate-400" aria-hidden>·</span>
+            )}
+            {resolved.themeWomen && (
+              <span className="inline-flex items-center gap-1">
+                <span className="text-pink-700 dark:text-pink-300 font-semibold">Women:</span>
+                <SwatchDots text={resolved.themeWomen} />
+                <span>{resolved.themeWomen}</span>
+              </span>
+            )}
+          </span>
+        ) : resolved.theme ? (
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-pink-500/30 bg-pink-50/70 dark:bg-pink-950/30 px-2.5 py-0.5 text-[11px] font-medium text-pink-700 dark:text-pink-300">
             <Palette className="h-3 w-3 shrink-0" aria-hidden />
+            <SwatchDots text={resolved.theme} />
             <span>Theme: {resolved.theme}</span>
           </span>
-        )}
+        ) : null}
+
         {resolved.fee && (
           <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-50/70 dark:bg-amber-950/30 px-2.5 py-0.5 text-[11px] font-medium text-amber-800 dark:text-amber-300">
             <Ticket className="h-3 w-3 shrink-0" aria-hidden />
             <span>Fee: {resolved.fee}</span>
           </span>
+        )}
+        {resolved.paymentQrUrl && (
+          <PaymentQrButton
+            qrUrl={resolved.paymentQrUrl}
+            fee={resolved.fee}
+            paymentName={resolved.paymentName}
+            paymentInfo={resolved.paymentInfo}
+            variant="compact"
+          />
         )}
         {resolved.inclusions && resolved.inclusions.length > 0 && (
           <span
@@ -64,15 +119,38 @@ export function SessionEventDetailsDisplay({
     return (
       <div className="space-y-2.5 max-w-2xl">
         <div className="flex flex-wrap items-center gap-2">
-          {resolved.theme && (
+          {hasSplitTheme ? (
+            <span className="inline-flex flex-wrap items-center gap-2 rounded-full border border-pink-400/30 bg-pink-950/40 px-3 py-1 text-[11px] font-medium text-slate-200">
+              <Palette className="h-3 w-3 text-pink-300 shrink-0" aria-hidden />
+              {resolved.themeMen && (
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="text-sky-300 font-semibold">Men:</span>
+                  <SwatchDots text={resolved.themeMen} onDark />
+                  <strong className="font-semibold text-white">{resolved.themeMen}</strong>
+                </span>
+              )}
+              {resolved.themeMen && resolved.themeWomen && (
+                <span className="text-white/30" aria-hidden>·</span>
+              )}
+              {resolved.themeWomen && (
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="text-pink-300 font-semibold">Women:</span>
+                  <SwatchDots text={resolved.themeWomen} onDark />
+                  <strong className="font-semibold text-white">{resolved.themeWomen}</strong>
+                </span>
+              )}
+            </span>
+          ) : resolved.theme ? (
             <span className="inline-flex items-center gap-1.5 rounded-full border border-pink-400/30 bg-pink-950/40 px-2.5 py-1 text-[11px] font-medium text-pink-200">
               <Palette className="h-3 w-3 text-pink-300 shrink-0" aria-hidden />
+              <SwatchDots text={resolved.theme} onDark />
               <span>
                 <span className="text-pink-300/80">Theme:</span>{" "}
                 <strong className="font-semibold text-white">{resolved.theme}</strong>
               </span>
             </span>
-          )}
+          ) : null}
+
           {resolved.fee && (
             <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/30 bg-amber-950/40 px-2.5 py-1 text-[11px] font-medium text-amber-200">
               <Ticket className="h-3 w-3 text-amber-300 shrink-0" aria-hidden />
@@ -89,6 +167,15 @@ export function SessionEventDetailsDisplay({
                 {[resolved.paymentName, resolved.paymentInfo].filter(Boolean).join(" · ")}
               </span>
             </span>
+          )}
+          {resolved.paymentQrUrl && (
+            <PaymentQrButton
+              qrUrl={resolved.paymentQrUrl}
+              fee={resolved.fee}
+              paymentName={resolved.paymentName}
+              paymentInfo={resolved.paymentInfo}
+              variant="hero"
+            />
           )}
           {resolved.whatToBring && (
             <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.06] px-2.5 py-1 text-[11px] font-medium text-slate-200">
@@ -130,10 +217,11 @@ export function SessionEventDetailsDisplay({
 
   // variant === "surface" (Session Detail header)
   const hasTopFields = Boolean(
-    resolved.theme ||
+    hasAnyTheme ||
       resolved.fee ||
       resolved.paymentName ||
       resolved.paymentInfo ||
+      resolved.paymentQrUrl ||
       resolved.whatToBring
   );
 
@@ -141,15 +229,43 @@ export function SessionEventDetailsDisplay({
     <div className="w-full sm:w-fit max-w-2xl rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 px-4 py-3 sm:px-4 sm:py-3.5 space-y-2.5">
       {hasTopFields && (
         <div className="flex flex-wrap items-start gap-x-6 gap-y-2.5 text-xs">
-          {resolved.theme && (
+          {hasSplitTheme ? (
+            <div className="flex items-start gap-2">
+              <Palette className="h-4 w-4 text-pink-500 dark:text-pink-400 shrink-0 mt-0.5" aria-hidden />
+              <div className="space-y-1">
+                <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Theme / Dress code</p>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {resolved.themeMen && (
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-500/30 bg-sky-50 dark:bg-sky-950/40 px-2.5 py-0.5 text-[11px] font-semibold text-slate-900 dark:text-slate-100">
+                      <span className="text-sky-700 dark:text-sky-300">Men</span>
+                      <span className="text-slate-400" aria-hidden>·</span>
+                      <SwatchDots text={resolved.themeMen} />
+                      <span>{resolved.themeMen}</span>
+                    </span>
+                  )}
+                  {resolved.themeWomen && (
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-pink-500/30 bg-pink-50 dark:bg-pink-950/40 px-2.5 py-0.5 text-[11px] font-semibold text-slate-900 dark:text-slate-100">
+                      <span className="text-pink-700 dark:text-pink-300">Women</span>
+                      <span className="text-slate-400" aria-hidden>·</span>
+                      <SwatchDots text={resolved.themeWomen} />
+                      <span>{resolved.themeWomen}</span>
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+          ) : resolved.theme ? (
             <div className="flex items-start gap-2">
               <Palette className="h-4 w-4 text-pink-500 dark:text-pink-400 shrink-0 mt-0.5" aria-hidden />
               <div>
                 <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Theme / Dress code</p>
-                <p className="font-semibold text-slate-900 dark:text-slate-100">{resolved.theme}</p>
+                <p className="font-semibold text-slate-900 dark:text-slate-100 inline-flex items-center gap-1.5">
+                  <SwatchDots text={resolved.theme} />
+                  <span>{resolved.theme}</span>
+                </p>
               </div>
             </div>
-          )}
+          ) : null}
 
           {resolved.fee && (
             <div className="flex items-start gap-2">
@@ -161,7 +277,7 @@ export function SessionEventDetailsDisplay({
             </div>
           )}
 
-          {(resolved.paymentName || resolved.paymentInfo) && (
+          {(resolved.paymentName || resolved.paymentInfo || resolved.paymentQrUrl) && (
             <div className="flex items-start gap-2">
               <CreditCard className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" aria-hidden />
               <div>
@@ -171,6 +287,15 @@ export function SessionEventDetailsDisplay({
                 )}
                 {resolved.paymentInfo && (
                   <p className="font-medium text-slate-700 dark:text-slate-300">{resolved.paymentInfo}</p>
+                )}
+                {resolved.paymentQrUrl && (
+                  <PaymentQrButton
+                    qrUrl={resolved.paymentQrUrl}
+                    fee={resolved.fee}
+                    paymentName={resolved.paymentName}
+                    paymentInfo={resolved.paymentInfo}
+                    variant="surface"
+                  />
                 )}
               </div>
             </div>

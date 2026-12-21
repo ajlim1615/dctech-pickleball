@@ -1,5 +1,10 @@
 import { describe, it, expect } from "vitest";
-import { buildEventDetailsTagFromFormData, extractEventDetailsFromFormData } from "./eventDetails";
+import {
+  buildEventDetailsTagFromFormData,
+  detectThemeSwatches,
+  extractEventDetailsFromFormData,
+  isPaidSession,
+} from "./eventDetails";
 import {
   cleanSessionDescription,
   encodeEventDetailsTag,
@@ -174,5 +179,55 @@ describe("session event details — full scenario matrix", () => {
     expect(parseMaxPlayers("1")).toBe(2);
     expect(parseMaxPlayers("24")).toBe(24);
     expect(parseMaxPlayers("999")).toBe(200);
+  });
+
+  it("supports Everyone vs Men / Women split theme modes and detects color swatches", () => {
+    const splitFd = new FormData();
+    splitFd.set("themeMode", "split");
+    splitFd.set("theme", "Ignored legacy theme");
+    splitFd.set("themeMen", "Blue");
+    splitFd.set("themeWomen", "Pink");
+    const splitDetails = extractEventDetailsFromFormData(splitFd);
+    expect(splitDetails).toEqual({ themeMen: "Blue", themeWomen: "Pink" });
+    expect(hasEventDetails(splitDetails)).toBe(true);
+
+    const everyoneFd = new FormData();
+    everyoneFd.set("themeMode", "everyone");
+    everyoneFd.set("theme", "Gray or Pink");
+    everyoneFd.set("themeMen", "Ignored");
+    everyoneFd.set("themeWomen", "Ignored");
+    expect(extractEventDetailsFromFormData(everyoneFd)).toEqual({ theme: "Gray or Pink" });
+
+    expect(detectThemeSwatches("Blue")).toEqual(["#3b82f6"]);
+    expect(detectThemeSwatches("Dark Blue")).toEqual(["#1e3a8a"]);
+    expect(detectThemeSwatches("Light Blue & Pink")).toEqual(["#38bdf8", "#ec4899"]);
+    expect(detectThemeSwatches("Gray or Pink")).toEqual(["#94a3b8", "#ec4899"]);
+    expect(detectThemeSwatches("Sports attire")).toEqual([]);
+  });
+
+  it("accepts valid HTTPS paymentQrUrl and rejects javascript: or data: URLs", () => {
+    const validFd = new FormData();
+    validFd.set("paymentQrUrl", "https://example.supabase.co/storage/v1/object/public/session-qr/qr-123.png");
+    const valid = extractEventDetailsFromFormData(validFd);
+    expect(valid.paymentQrUrl).toBe("https://example.supabase.co/storage/v1/object/public/session-qr/qr-123.png");
+    expect(hasEventDetails(valid)).toBe(true);
+
+    const dataFd = new FormData();
+    dataFd.set("paymentQrUrl", "data:image/png;base64,AAAA");
+    expect(extractEventDetailsFromFormData(dataFd).paymentQrUrl).toBeUndefined();
+
+    const jsFd = new FormData();
+    jsFd.set("paymentQrUrl", "javascript:alert(1)");
+    expect(extractEventDetailsFromFormData(jsFd).paymentQrUrl).toBeUndefined();
+  });
+
+  it("identifies paid vs free sessions accurately", () => {
+    expect(isPaidSession({})).toBe(false);
+    expect(isPaidSession({ fee: "Free" })).toBe(false);
+    expect(isPaidSession({ fee: "FREE" })).toBe(false);
+    expect(isPaidSession({ fee: "₱0" })).toBe(false);
+    expect(isPaidSession({ fee: "₱150.00 / head" })).toBe(true);
+    expect(isPaidSession({ paymentInfo: "GCash 0917-123-4567" })).toBe(true);
+    expect(isPaidSession({ paymentQrUrl: "https://example.com/qr.png" })).toBe(true);
   });
 });

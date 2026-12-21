@@ -22,14 +22,20 @@ const SESSION_META_TAG_REGEX =
   /\s*\[(?:matching_mode|ranked|target_points|win_by|scoring|skill_spread|courts|partners|court_names|event_details):[^\]]+\]/gi;
 
 export interface SessionEventDetails {
-  /** Dress code or color theme, e.g. "Gray or Pink" */
+  /** Dress code or color theme for everyone, e.g. "Gray or Pink" */
   theme?: string;
+  /** Dress code or color theme for men (when split by Men / Women), e.g. "Blue" */
+  themeMen?: string;
+  /** Dress code or color theme for women (when split by Men / Women), e.g. "Pink" */
+  themeWomen?: string;
   /** Entry or court fee, e.g. "Free", "₱150 / player" */
   fee?: string;
   /** Account name for payment, e.g. "Juan Dela Cruz" */
   paymentName?: string;
   /** Account number or payment instructions, e.g. "GCash 0917-xxx-xxxx or Pay on site" */
   paymentInfo?: string;
+  /** Public HTTPS URL of an uploaded payment QR code image */
+  paymentQrUrl?: string;
   /** Included items/perks, e.g. ["Court fee", "Pickleballs", "Drinking water"] */
   inclusions?: string[];
   /** What players should bring, e.g. "Own paddle, court shoes, towel" */
@@ -55,23 +61,41 @@ export function parseInclusionsInput(raw: string | string[] | null | undefined):
   return out;
 }
 
+function sanitizeHttpUrl(raw: unknown): string {
+  if (typeof raw !== "string") return "";
+  const trimmed = raw.trim();
+  if (!trimmed || trimmed.length > 500) return "";
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === "https:" || parsed.protocol === "http:" ? trimmed : "";
+  } catch {
+    return "";
+  }
+}
+
 export function normalizeEventDetails(
   input: SessionEventDetails | null | undefined
 ): SessionEventDetails {
   if (!input) return {};
   const out: SessionEventDetails = {};
   const theme = typeof input.theme === "string" ? input.theme.trim() : "";
+  const themeMen = typeof input.themeMen === "string" ? input.themeMen.trim() : "";
+  const themeWomen = typeof input.themeWomen === "string" ? input.themeWomen.trim() : "";
   const fee = typeof input.fee === "string" ? input.fee.trim() : "";
   const paymentName = typeof input.paymentName === "string" ? input.paymentName.trim() : "";
   const paymentInfo = typeof input.paymentInfo === "string" ? input.paymentInfo.trim() : "";
+  const paymentQrUrl = sanitizeHttpUrl(input.paymentQrUrl);
   const whatToBring = typeof input.whatToBring === "string" ? input.whatToBring.trim() : "";
   const sponsor = typeof input.sponsor === "string" ? input.sponsor.trim() : "";
   const inclusions = Array.isArray(input.inclusions) ? parseInclusionsInput(input.inclusions) : [];
 
   if (theme) out.theme = theme;
+  if (themeMen) out.themeMen = themeMen;
+  if (themeWomen) out.themeWomen = themeWomen;
   if (fee) out.fee = fee;
   if (paymentName) out.paymentName = paymentName;
   if (paymentInfo) out.paymentInfo = paymentInfo;
+  if (paymentQrUrl) out.paymentQrUrl = paymentQrUrl;
   if (inclusions.length > 0) out.inclusions = inclusions;
   if (whatToBring) out.whatToBring = whatToBring;
   if (sponsor) out.sponsor = sponsor;
@@ -82,9 +106,12 @@ export function hasEventDetails(details: SessionEventDetails | null | undefined)
   if (!details) return false;
   return Boolean(
     details.theme ||
+      details.themeMen ||
+      details.themeWomen ||
       details.fee ||
       details.paymentName ||
       details.paymentInfo ||
+      details.paymentQrUrl ||
       (details.inclusions && details.inclusions.length > 0) ||
       details.whatToBring ||
       details.sponsor

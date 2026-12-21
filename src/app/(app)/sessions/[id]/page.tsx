@@ -10,6 +10,7 @@ import { getAllEmployees } from "@/features/admin/api/adminActions";
 import { pastGamesFromMatches, type MatchRowForHistory } from "@/features/queue/api/matchmakingData";
 import { SessionDetailView } from "@/features/sessions/components/SessionDetailView";
 import { getSessionRsvps } from "@/features/sessions/api/rsvpActions";
+import { getSessionPaidPlayerIds } from "@/features/sessions/api/paymentActions";
 import { getAverageGameMinutes, getSessionFeed } from "@/features/activity/api/activityActions";
 import { getVenues } from "@/features/venues/api/venueActions";
 import type { Session } from "@/types";
@@ -24,7 +25,7 @@ export default async function SessionDetailPage({
   const { id } = await params;
   // The admin dashboard's Start sends ?start=1 to open "Who's here?" right away.
   const openStart = (await searchParams).start === "1";
-  const [sessionData, authData, courts, matches, queue, employees, rsvps, initialEvents, avgGameMinutes, queueLimits, venues] = await Promise.all([
+  const [sessionData, authData, courts, matches, queue, employees, rsvps, initialEvents, avgGameMinutes, queueLimits, venues, initialPaidPlayerIds] = await Promise.all([
     getSessionById(id),
     getCurrentUser(),
     getCourts(),
@@ -36,6 +37,7 @@ export default async function SessionDetailPage({
     getAverageGameMinutes(id),
     getMyQueueLimits(id),
     getVenues(),
+    getSessionPaidPlayerIds(id),
   ]);
 
   const leaderboard = computeSessionLeaderboard(
@@ -76,6 +78,7 @@ export default async function SessionDetailPage({
       avgGameMinutes={avgGameMinutes}
       queueLimits={queueLimits}
       venues={venues}
+      initialPaidPlayerIds={initialPaidPlayerIds}
       openStart={openStart}
     />
   );

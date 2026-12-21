@@ -303,6 +303,25 @@ export interface Database {
         };
         Relationships: [];
       };
+      session_payments: {
+        Row: {
+          session_id: string;
+          player_id: string;
+          paid_at: string;
+          marked_by: string | null;
+        };
+        Insert: {
+          session_id: string;
+          player_id: string;
+          paid_at?: string;
+          marked_by?: string | null;
+        };
+        Update: {
+          paid_at?: string;
+          marked_by?: string | null;
+        };
+        Relationships: [];
+      };
       session_rsvps: {
         Row: {
           id: string;
