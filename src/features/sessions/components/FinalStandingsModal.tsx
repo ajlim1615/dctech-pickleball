@@ -12,6 +12,7 @@ import { Modal } from "@/components/ui/modal";
 
 interface FinalStandingsModalProps {
   sessionTitle: string;
+  sessionDate?: string | null;
   rankings: SessionRankedPlayer[];
   totalGames: number;
   onClose: () => void;
@@ -19,6 +20,7 @@ interface FinalStandingsModalProps {
 
 export function FinalStandingsModal({
   sessionTitle,
+  sessionDate,
   rankings,
   totalGames,
   onClose,
@@ -205,6 +207,7 @@ export function FinalStandingsModal({
       {showShareCard && (
         <ShareLeaderboardModal
           sessionTitle={sessionTitle}
+          sessionDate={sessionDate}
           rankings={displayRankings}
           totalGames={effectiveTotalGames}
           onClose={() => setShowShareCard(false)}

@@ -35,6 +35,8 @@ interface SessionLeaderboardProps {
   initialRankings?: SessionRankedPlayer[];
   matches?: any[];
   sessionTitle?: string;
+  /** Session start time, printed on the share image. */
+  sessionDate?: string | null;
   isSessionActive?: boolean;
   /** Admins can correct finished games. */
   isAdmin?: boolean;
@@ -57,6 +59,7 @@ export function SessionLeaderboard({
   initialRankings = [],
   matches = [],
   sessionTitle = "Session",
+  sessionDate,
   isSessionActive = false,
   isAdmin = false,
   rule = { targetPoints: 11, winByTwo: true },
@@ -702,6 +705,7 @@ export function SessionLeaderboard({
         onClose={() => setShowShareModal(false)}
         rankings={initialRankings}
         sessionTitle={sessionTitle}
+        sessionDate={sessionDate}
         totalGames={totalGamesPlayed}
       />
     </div>

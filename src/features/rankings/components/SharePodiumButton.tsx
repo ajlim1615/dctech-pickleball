@@ -9,6 +9,7 @@ import { ratingLevel } from "@/features/admin/utils/playerDirectory";
 import type { LeaderboardMode, RankedPlayer } from "../api/rankingActions";
 import { HOT_STREAK_MIN } from "../utils/form";
 import { formatPointDiff } from "../utils/leaderboardModes";
+import { exportStyleProperties } from "@/lib/imageExport";
 
 interface SharePodiumButtonProps {
   slots: (RankedPlayer | null)[];
@@ -441,6 +442,7 @@ export function SharePodiumButton({
         pixelRatio: 1,
         width: 1080,
         height: 1080,
+        includeStyleProperties: exportStyleProperties(),
       });
 
       if (preferNativeShare) {

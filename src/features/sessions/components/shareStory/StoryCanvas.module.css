@@ -1,0 +1,153 @@
+/*
+ * 1080x1920 share image. Sizes are in image pixels, not screen pixels.
+ * The top and bottom 250px hold decoration only: story apps cover them.
+ */
+.story { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: var(--story-jakarta), sans-serif; font-weight: 700; font-size: 33px; line-height: 1.2; text-align: left; }
+.story * { box-sizing: border-box; }
+.background { position: absolute; inset: 0; width: 100%; height: 100%; }
+.content { position: absolute; inset: 250px 72px; display: flex; flex-direction: column; justify-content: space-between; }
+.line { display: flex; align-items: center; justify-content: space-between; gap: 26px; }
+.grow { flex: 1; min-width: 0; }
+.clip { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.title { font-weight: 400; margin: 20px 0 18px; line-height: 0.95; }
+.summary { font-size: 37px; }
+.avatar { width: 118px; height: 118px; border-radius: 50%; overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 42px; font-weight: 800; flex: none; }
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
+.champion { position: relative; overflow: hidden; padding: 28px 38px; }
+.championLine { margin-top: 16px; }
+.championName { font-size: 58px; font-weight: 800; line-height: 1.15; }
+.championStat { font-size: 32px; opacity: 0.88; }
+.score { font-size: 112px; line-height: 0.9; white-space: nowrap; }
+.tied .avatar { width: 88px; height: 88px; font-size: 32px; }
+.tied .score { font-size: 88px; }
+.rows { display: flex; flex-direction: column; gap: 14px; margin-top: 20px; }
+.row { height: 104px; padding: 0 34px; gap: 22px; }
+.rank { font-size: 46px; width: 52px; flex: none; }
+.rowName { font-size: 43px; line-height: 1.2; }
+.rowStat { font-size: 32px; opacity: 0.85; white-space: nowrap; }
+.rowScore { font-size: 60px; white-space: nowrap; }
+.story .rowAvatar { width: 74px; height: 74px; font-size: 28px; }
+.more { text-align: center; margin-top: 18px; }
+.empty { padding: 56px 48px; }
+.emptyTitle { line-height: 0.98; }
+.emptyNote { font-size: 42px; margin-top: 32px; }
+
+/* Night Court */
+.nightCourt { color: #fff; background: radial-gradient(circle at 85% 12%, #d4e93838, transparent 42%), radial-gradient(circle at 12% 88%, #10b98130, transparent 45%), linear-gradient(170deg, #0e131b, #05070a); }
+.nightCourt .meta, .nightCourt .summary, .nightCourt .footer, .nightCourt .championStat, .nightCourt .rowStat, .nightCourt .rank, .nightCourt .label, .nightCourt .more { font-family: var(--story-mono), monospace; }
+.nightCourt .tag { background: #d4e938; color: #090c11; padding: 10px 24px; border-radius: 14px; }
+.nightCourt .title { font: italic 900 154px/0.86 var(--story-barlow), sans-serif; margin: 26px 0 24px; }
+.nightCourt .title span, .nightCourt .emptyTitle span, .nightCourt .label, .nightCourt .rank, .nightCourt .score, .nightCourt .brand { color: #d4e938; }
+.nightCourt .summary { font-size: 35px; }
+.nightCourt .champion { border: 4px solid #d4e938a0; border-radius: 44px; background: linear-gradient(135deg, #d4e93836, #ffffff0a 65%); }
+.nightCourt .watermark { position: absolute; right: 190px; top: -34px; font: italic 900 290px/1 var(--story-barlow), sans-serif; color: #d4e93816; }
+.nightCourt .avatar { background: #d4e938; color: #090c11; }
+.nightCourt .rowAvatar { background: #ffffff20; color: #fff; }
+.nightCourt .score, .nightCourt .rowScore { font-family: var(--story-barlow), sans-serif; font-weight: 900; }
+.nightCourt .rowScore { font-size: 66px; }
+.nightCourt .rank { font-size: 40px; }
+.nightCourt .rowStat { font-size: 29px; }
+.nightCourt .row { height: 108px; border-radius: 32px; background: #ffffff0d; border: 2px solid #ffffff18; }
+.nightCourt .footer { border-top: 3px solid #ffffff30; padding-top: 28px; }
+.nightCourt .empty { border: 4px dashed #d4e93890; background: #d4e93810; border-radius: 44px; }
+.nightCourt .emptyTitle { font: italic 900 172px/0.88 var(--story-barlow), sans-serif; }
+
+/* Racquet Club */
+.racquetClub { color: #0e3824; background: #f4efe4; }
+.racquetClub .meta, .racquetClub .summary, .racquetClub .footer, .racquetClub .championStat, .racquetClub .rowStat, .racquetClub .rowScore, .racquetClub .label, .racquetClub .more { font-family: var(--story-mono), monospace; }
+.racquetClub .header { border-bottom: 6px solid; padding-bottom: 26px; text-align: center; }
+.racquetClub .title { font: 400 150px/0.92 var(--story-instrument), serif; margin: 20px 0 22px; }
+.racquetClub .title span { font-style: italic; color: #1a5c3b; }
+.racquetClub .champion { background: #0e3824; color: #f4efe4; border-radius: 36px; }
+.racquetClub .label { display: inline-block; background: #d4e938; color: #0e3824; border-radius: 10px; padding: 7px 20px; font-size: 30px; }
+.racquetClub .avatar { background: #f4efe4; color: #0e3824; }
+.racquetClub .rowAvatar { background: #0e3824; color: #f4efe4; }
+.racquetClub .championName { font: 400 74px/1.1 var(--story-instrument), serif; }
+.racquetClub .score { font-family: var(--story-instrument), serif; font-weight: 400; color: #d4e938; }
+.racquetClub .rows { gap: 0; margin-top: 10px; }
+.racquetClub .row { height: 112px; padding: 0; border-bottom: 3px solid #0e382428; }
+.racquetClub .row:last-child { border: 0; }
+.racquetClub .rank { font: italic 400 64px/1 var(--story-instrument), serif; }
+.racquetClub .rowStat { font-size: 31px; color: #3f6652; opacity: 1; }
+.racquetClub .rowScore { font-size: 44px; }
+.racquetClub .footer { border-top: 6px solid; padding-top: 24px; }
+.racquetClub .seal { width: 80px; height: 80px; border-radius: 50%; background: #d4e938; border: 5px solid; display: flex; align-items: center; justify-content: center; font-family: var(--story-jakarta), sans-serif; font-weight: 800; flex: none; }
+.racquetClub .empty { background: #0e3824; color: #f4efe4; border-radius: 44px; text-align: center; }
+.racquetClub .emptyTitle { font: 400 176px/0.92 var(--story-instrument), serif; }
+.racquetClub .emptyTitle span { font-style: italic; color: #d4e938; }
+
+/* Court Pass */
+.courtPass { color: #fff; background: linear-gradient(165deg, #164e87, #0f3660 58%, #0a2442); }
+.courtPass .meta, .courtPass .footer, .courtPass .championStat, .courtPass .rowStat, .courtPass .rank, .courtPass .label, .courtPass .more { font-family: var(--story-mono), monospace; }
+.courtPass .tag { border: 3px solid #ffffff88; border-radius: 14px; padding: 9px 22px; }
+.courtPass .date, .courtPass .rank, .courtPass .handle { color: #d4e938; }
+.courtPass .title { font: 900 142px/0.88 var(--story-barlow), sans-serif; margin: 30px 0 16px; white-space: nowrap; }
+.courtPass .summary { font-size: 40px; color: #bfdbfe; }
+.courtPass .champion, .courtPass .empty { background: #d4e938; color: #091526; border-radius: 44px; }
+.courtPass .avatar { background: #091526; color: #d4e938; }
+.courtPass .score, .courtPass .rowScore { font-family: var(--story-barlow), sans-serif; font-weight: 900; }
+.courtPass .rowScore { font-size: 66px; }
+.courtPass .rank { font-size: 38px; }
+.courtPass .rowStat { font-size: 31px; color: #bfdbfe; opacity: 1; }
+.courtPass .row { height: 108px; border-radius: 30px; background: #ffffff18; border: 2px solid #ffffff20; }
+.courtPass .perforation { position: relative; border-top: 6px dashed #ffffff50; margin: 0 -72px 34px; }
+.courtPass .notch { position: absolute; top: -33px; left: -30px; width: 60px; height: 60px; border-radius: 50%; background: #071525; }
+.courtPass .notch + .notch { left: auto; right: -30px; }
+.courtPass .barcode { display: flex; gap: 7px; height: 88px; flex: none; }
+.courtPass .barcode i { background: #fff; }
+.courtPass .emptyTitle { font: 900 184px/0.86 var(--story-barlow), sans-serif; }
+
+/* Golden Hour */
+.goldenHour { color: #fff; background: linear-gradient(#ffc24d, #ff8a4a 24%, #ec4f63 48%, #97307c 70%, #35154f 92%); }
+.goldenHour .header { color: #43103f; }
+.goldenHour .title { font: 900 92px/1.02 var(--story-unbounded), sans-serif; letter-spacing: -3px; }
+.goldenHour .champion, .goldenHour .empty { background: #fff2d2; color: #43103f; border-radius: 52px; }
+.goldenHour .avatar { background: #ff6b4a; color: #fff; }
+.goldenHour .score, .goldenHour .rowScore { font-family: var(--story-unbounded), sans-serif; font-weight: 800; }
+.goldenHour .score { font-size: 82px; color: #d0344f; }
+.goldenHour.tied .score { font-size: 66px; }
+.goldenHour .rowScore { font-size: 44px; }
+.goldenHour .row { border-radius: 52px; background: #3a0f4a70; }
+.goldenHour .emptyTitle { font: 900 92px/1.04 var(--story-unbounded), sans-serif; letter-spacing: -3px; }
+
+/* Fiesta */
+.fiesta { color: #1c2a6b; background: #ffc928; }
+.fiesta .title { font: 400 156px/0.95 var(--story-chango), sans-serif; color: #d81f2f; -webkit-text-stroke: 14px #fff; paint-order: stroke fill; }
+.fiesta .champion, .fiesta .empty { background: #d81f2f; color: #fff; border-radius: 36px; border: 10px solid #fff; box-shadow: 0 0 0 8px #1c2a6b; }
+.fiesta .label, .fiesta .score, .fiesta .emptyTitle { color: #ffd84a; }
+.fiesta .avatar { background: #ffd84a; color: #1c2a6b; }
+.fiesta .score, .fiesta .rowScore, .fiesta .rank { font-family: var(--story-chango), sans-serif; font-weight: 400; }
+.fiesta .score { font-size: 88px; }
+.fiesta.tied .score { font-size: 68px; }
+.fiesta .rowScore { font-size: 46px; }
+.fiesta .rows { margin-top: 30px; }
+.fiesta .row { background: #fff; border-radius: 24px; }
+.fiesta .rank { color: #d81f2f; font-size: 42px; }
+.fiesta .emptyTitle { font: 400 168px/0.95 var(--story-chango), sans-serif; }
+
+/* Arcade */
+.arcade { color: #fff; background: #0b0724; font-family: var(--story-vt323), monospace; font-weight: 400; }
+.arcade .title { font: 400 112px/1.12 var(--story-press-start), monospace; color: #ffe14a; text-shadow: 9px 9px 0 #e0297c; }
+.arcade .meta, .arcade .footer, .arcade .more { font-size: 50px; }
+.arcade .summary { font-size: 58px; color: #54e0ff; }
+.arcade .champion, .arcade .empty { border: 10px solid #54e0ff; box-shadow: 0 0 0 10px #0b0724, 0 0 0 18px #e0297c; background: #17104a; }
+.arcade .label { font: 400 30px/1.2 var(--story-press-start), monospace; color: #ff6fae; }
+.arcade .avatar { border-radius: 0; background: #54e0ff; color: #0b0724; font-size: 64px; font-weight: 400; }
+.arcade.tied .avatar { font-size: 48px; }
+.arcade .row .rowAvatar { font-size: 42px; color: inherit; background: currentColor; }
+.arcade .rowAvatar > span { color: #0b0724; }
+.arcade .championName { font-size: 84px; font-weight: 400; line-height: 0.95; }
+.arcade .championStat, .arcade .rowStat { font-size: 48px; line-height: 1; }
+.arcade .score { font: 400 76px/1 var(--story-press-start), monospace; color: #ffe14a; }
+.arcade.tied .score { font-size: 60px; }
+.arcade .rows { margin-top: 38px; gap: 0; }
+.arcade .row { padding: 0 20px; height: 112px; }
+.arcade .rank { font: 400 38px/1 var(--story-press-start), monospace; }
+.arcade .rowName { font-size: 68px; }
+.arcade .rowScore { font: 400 42px/1 var(--story-press-start), monospace; }
+.arcade .row:nth-child(1) { color: #54e0ff; }
+.arcade .row:nth-child(2) { color: #7dff8a; }
+.arcade .row:nth-child(3) { color: #ffb14a; }
+.arcade .row:nth-child(4) { color: #ff8fc0; }
+.arcade .emptyTitle { font: 400 92px/1.25 var(--story-press-start), monospace; color: #ffe14a; }
+.arcade .emptyNote { font-size: 64px; }
