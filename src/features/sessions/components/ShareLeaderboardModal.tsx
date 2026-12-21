@@ -14,7 +14,8 @@ import { exportStyleProperties } from "@/lib/imageExport";
 import { cn } from "@/lib/utils";
 import type { SessionRankedPlayer } from "../utils/sessionLeaderboard";
 import { StoryCanvas } from "./shareStory/StoryCanvas";
-import { buildStoryData } from "./shareStory/storyData";
+import { PersonalStoryCanvas } from "./shareStory/PersonalStoryCanvas";
+import { buildPersonalStory, buildStoryData, playerName } from "./shareStory/storyData";
 import { STORY_THEMES, type StoryThemeId } from "./shareStory/storyThemes";
 
 interface ShareLeaderboardModalProps {
@@ -25,6 +26,10 @@ interface ShareLeaderboardModalProps {
   totalGames: number;
   /** When the session was played, printed on the image. Defaults to today. */
   sessionDate?: string | null;
+  /** The signed-in player, who gets a card of their own if they played. */
+  viewerId?: string;
+  /** Admins can make a card for anyone who played. */
+  isAdmin?: boolean;
 }
 
 const THEME_STORAGE_KEY = "share-story-theme";
@@ -48,11 +53,15 @@ export function ShareLeaderboardModal({
   sessionTitle = "Open Play Session",
   totalGames = 0,
   sessionDate,
+  viewerId,
+  isAdmin = false,
 }: ShareLeaderboardModalProps) {
   const exportRef = useRef<HTMLDivElement>(null);
   const [isDownloading, setIsDownloading] = useState(false);
   const [copied, setCopied] = useState(false);
   const [themeId, setThemeId] = useState<StoryThemeId>(readSavedTheme);
+  const [view, setView] = useState<"standings" | "personal">("standings");
+  const [pickedId, setPickedId] = useState<string | null>(null);
 
   if (isOpen === false) return null;
 
@@ -60,6 +69,13 @@ export function ShareLeaderboardModal({
   const data = buildStoryData(rankings, totalGames);
   const { totalPlayers, totalGames: effectiveTotalGames, remainingCount } = data;
   const topPlayers = [...data.champions, ...data.others];
+
+  // Players get their own card; admins can pick anyone who played.
+  const cardPlayers = rankings.filter((p) => p.games_played > 0 && (isAdmin || p.id === viewerId));
+  const cardPlayer =
+    cardPlayers.find((p) => p.id === pickedId) ?? cardPlayers.find((p) => p.id === viewerId) ?? cardPlayers[0];
+  const personal = view === "personal" ? cardPlayer : undefined;
+  const isOwnCard = cardPlayer?.id === viewerId;
 
   function chooseTheme(id: StoryThemeId) {
     setThemeId(id);
@@ -93,7 +109,8 @@ export function ShareLeaderboardModal({
     const dataUrl = await toPng(exportRef.current, options);
     const blob = await (await fetch(dataUrl)).blob();
     const safeTitle = sessionTitle.toLowerCase().replace(/[^a-z0-9]+/g, "-") || "leaderboard";
-    return { blob, filename: `session-results-${theme.id.toLowerCase()}-${safeTitle}.png` };
+    const kind = personal ? "my-game" : "session-results";
+    return { blob, filename: `${kind}-${theme.id.toLowerCase()}-${safeTitle}.png` };
   }
 
   async function handleDownloadImage() {
@@ -138,7 +155,7 @@ export function ShareLeaderboardModal({
     }
   }
 
-  async function handleShare() {
+  function standingsText() {
     let shareText = `🏆 ${sessionTitle} Results\n📅 ${formattedDate}\n👥 ${totalPlayers} Players • 🏓 ${effectiveTotalGames} Games\n\n`;
     topPlayers.forEach((p, idx) => {
       const rankNo = p.rank || idx + 1;
@@ -148,18 +165,31 @@ export function ShareLeaderboardModal({
     if (remainingCount > 0) {
       shareText += `\n+ ${remainingCount} more players\n`;
     }
+    return shareText;
+  }
+
+  function personalText(player: SessionRankedPlayer) {
+    const { hero, stat, place } = buildPersonalStory(player, rankings);
+    const who = isOwnCard ? "My game" : playerName(player);
+    const record = player.games_won > 0 ? `${hero}, ${stat}` : `${hero} ${stat}`;
+    return `🏓 ${who} at ${sessionTitle}\n📅 ${formattedDate}\n${record}${place ? `\n${place.big} ${place.small}` : ""}\n`;
+  }
+
+  async function handleShare() {
+    const shareText = personal ? personalText(personal) : standingsText();
+    const shareTitle = personal ? `${playerName(personal)} at ${sessionTitle}` : `${sessionTitle} Leaderboard`;
 
     if (navigator.share && exportRef.current) {
       try {
         setIsDownloading(true);
         const rendered = await renderStoryPngBlob();
         const file = rendered
-          ? new File([rendered.blob], "pickleball-story-leaderboard.png", { type: "image/png" })
+          ? new File([rendered.blob], rendered.filename, { type: "image/png" })
           : null;
 
         if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
           await navigator.share({
-            title: `${sessionTitle} Leaderboard`,
+            title: shareTitle,
             text: shareText,
             files: [file],
           });
@@ -167,7 +197,7 @@ export function ShareLeaderboardModal({
           return;
         } else {
           await navigator.share({
-            title: `${sessionTitle} Leaderboard`,
+            title: shareTitle,
             text: shareText,
             url: window.location.href,
           });
@@ -192,7 +222,12 @@ export function ShareLeaderboardModal({
     }
   }
 
-  const story = <StoryCanvas theme={theme} data={data} sessionTitle={sessionTitle} formattedDate={formattedDate} />;
+  const shared = { theme, sessionTitle, formattedDate };
+  const story = personal ? (
+    <PersonalStoryCanvas {...shared} player={personal} rankings={rankings} />
+  ) : (
+    <StoryCanvas {...shared} data={data} />
+  );
 
   return (
     <Modal isOpen={isOpen} onClose={onClose}>
@@ -201,7 +236,7 @@ export function ShareLeaderboardModal({
         <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
           <div>
             <h2 className="text-xl font-extrabold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-              Share standings
+              {!personal ? "Share standings" : isOwnCard ? "Share my game" : "Share player card"}
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">
               A tall image, sized for stories
@@ -215,6 +250,49 @@ export function ShareLeaderboardModal({
             <X className="h-5 w-5" />
           </button>
         </div>
+
+        {/* Whole session, or one player's own card */}
+        {cardPlayer && (
+          <div className="space-y-3">
+            <div role="group" aria-label="What to share" className="grid grid-cols-2 gap-1 rounded-xl bg-slate-100 dark:bg-slate-800 p-1">
+              {(["standings", "personal"] as const).map((option) => (
+                <button
+                  key={option}
+                  type="button"
+                  aria-pressed={view === option}
+                  disabled={isDownloading}
+                  onClick={() => setView(option)}
+                  className={cn(
+                    "rounded-lg py-2 text-sm font-bold transition-colors cursor-pointer disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-emerald-600",
+                    view === option
+                      ? "bg-white dark:bg-slate-950 text-slate-900 dark:text-white shadow-sm"
+                      : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+                  )}
+                >
+                  {option === "standings" ? "Standings" : isAdmin ? "Player card" : "My game"}
+                </button>
+              ))}
+            </div>
+            {personal && cardPlayers.length > 1 && (
+              <label className="flex items-center gap-3 text-sm font-bold text-slate-700 dark:text-slate-200">
+                Player
+                <select
+                  value={personal.id}
+                  disabled={isDownloading}
+                  onChange={(e) => setPickedId(e.target.value)}
+                  className="min-w-0 flex-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-base sm:text-sm font-semibold text-slate-900 dark:text-white"
+                >
+                  {cardPlayers.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {playerName(p)}
+                      {p.id === viewerId ? " (you)" : ""}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+          </div>
+        )}
 
         {/* Scaled 9:16 Story Preview */}
         <div className="flex justify-center">

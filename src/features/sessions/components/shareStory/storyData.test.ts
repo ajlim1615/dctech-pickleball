@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { SessionRankedPlayer } from "../../utils/sessionLeaderboard";
-import { buildStoryData, formatPointDiff, playerInitials } from "./storyData";
+import { buildPersonalStory, buildStoryData, formatPointDiff, playerInitials, splitName } from "./storyData";
 
 function player(id: string, over: Partial<SessionRankedPlayer> = {}): SessionRankedPlayer {
   return {
@@ -55,8 +55,9 @@ describe("buildStoryData", () => {
   });
 
   it("hides point difference when the session does not track scores", () => {
-    const noScores = { points_scored: 0, points_conceded: 0, point_diff: 0 };
-    expect(buildStoryData([player("a", noScores)], 1).showPointDiff).toBe(false);
+    // Winner-only games are saved as 1-0, so points simply mirror wins and losses.
+    const winnerOnly = player("a", { games_won: 6, games_lost: 1, points_scored: 6, points_conceded: 1, point_diff: 5 });
+    expect(buildStoryData([winnerOnly], 1).showPointDiff).toBe(false);
     expect(buildStoryData([player("a")], 1).showPointDiff).toBe(true);
   });
 });
@@ -72,5 +73,45 @@ describe("formatting", () => {
     expect(playerInitials("Marco  Reyes")).toBe("MR");
     expect(playerInitials("Jo")).toBe("JO");
     expect(playerInitials("  ")).toBe("PB");
+  });
+});
+
+describe("buildPersonalStory", () => {
+  const field = [1, 2, 3, 4, 5, 6, 7].map((r) => player(`p${r}`, { rank: r, games_won: 3, games_lost: 1, win_rate: 75 }));
+
+  it("leads with the record and the placement for a top five finish", () => {
+    expect(buildPersonalStory(field[1], field)).toEqual({
+      hero: "3–1",
+      wins: 3,
+      losses: 1,
+      stat: "75% win, +2",
+      place: { big: "2nd", small: "of 7 players" },
+    });
+  });
+
+  it("counts only people who played in the placement", () => {
+    const withNoShow = [...field, player("no", { rank: 8, games_played: 0 })];
+    expect(buildPersonalStory(field[0], withNoShow).place).toEqual({ big: "1st", small: "of 7 players" });
+  });
+
+  it("shows games played instead of a low placement", () => {
+    expect(buildPersonalStory(field[5], field).place).toEqual({ big: "4 games", small: "with 7 players" });
+  });
+
+  it("leaves out a losing point difference", () => {
+    expect(buildPersonalStory(player("a", { ...field[0], point_diff: -8 }), field).stat).toBe("75% win");
+  });
+
+  it("celebrates turning up when there are no wins", () => {
+    const p = player("z", { rank: 7, games_played: 5, games_won: 0, games_lost: 5, win_rate: 0, point_diff: -20 });
+    expect(buildPersonalStory(p, [...field, p])).toEqual({ hero: "5", wins: 5, losses: 0, stat: "games played", place: null });
+  });
+});
+
+describe("personal card wording", () => {
+  it("splits names into two balanced lines", () => {
+    expect(splitName("Andrea Cruz")).toEqual(["Andrea", "Cruz"]);
+    expect(splitName("Maria Concepcion Villanueva-Dela Peña")).toEqual(["Maria Concepcion", "Villanueva-Dela Peña"]);
+    expect(splitName("Jo")).toEqual(["Jo"]);
   });
 });

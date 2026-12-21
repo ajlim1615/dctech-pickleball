@@ -28,7 +28,7 @@ export function CourtLines({ color }: { color: string }) {
 }
 
 /** Holes spread evenly over a sphere, flattened toward the edge like a real ball. */
-function BallHoles({ cx, cy, r, color }: { cx: number; cy: number; r: number; color: string }) {
+export function BallHoles({ cx, cy, r, color }: { cx: number; cy: number; r: number; color: string }) {
   return range(44, (i) => {
     const y = 1 - (2 * (i + 0.5)) / 44;
     const ring = Math.sqrt(1 - y * y);

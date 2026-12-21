@@ -37,6 +37,8 @@ interface SessionLeaderboardProps {
   sessionTitle?: string;
   /** Session start time, printed on the share image. */
   sessionDate?: string | null;
+  /** The signed-in player, for their own share card. */
+  viewerId?: string;
   isSessionActive?: boolean;
   /** Admins can correct finished games. */
   isAdmin?: boolean;
@@ -60,6 +62,7 @@ export function SessionLeaderboard({
   matches = [],
   sessionTitle = "Session",
   sessionDate,
+  viewerId,
   isSessionActive = false,
   isAdmin = false,
   rule = { targetPoints: 11, winByTwo: true },
@@ -706,6 +709,8 @@ export function SessionLeaderboard({
         rankings={initialRankings}
         sessionTitle={sessionTitle}
         sessionDate={sessionDate}
+        viewerId={viewerId}
+        isAdmin={isAdmin}
         totalGames={totalGamesPlayed}
       />
     </div>

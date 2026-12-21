@@ -13,6 +13,8 @@ import { Modal } from "@/components/ui/modal";
 interface FinalStandingsModalProps {
   sessionTitle: string;
   sessionDate?: string | null;
+  viewerId?: string;
+  isAdmin?: boolean;
   rankings: SessionRankedPlayer[];
   totalGames: number;
   onClose: () => void;
@@ -21,6 +23,8 @@ interface FinalStandingsModalProps {
 export function FinalStandingsModal({
   sessionTitle,
   sessionDate,
+  viewerId,
+  isAdmin,
   rankings,
   totalGames,
   onClose,
@@ -208,6 +212,8 @@ export function FinalStandingsModal({
         <ShareLeaderboardModal
           sessionTitle={sessionTitle}
           sessionDate={sessionDate}
+          viewerId={viewerId}
+          isAdmin={isAdmin}
           rankings={displayRankings}
           totalGames={effectiveTotalGames}
           onClose={() => setShowShareCard(false)}

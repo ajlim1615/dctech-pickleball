@@ -16,7 +16,7 @@ interface StoryCanvasProps {
 const BARCODE = [8, 4, 12, 4, 8, 4, 12, 8, 4, 8, 4, 12];
 
 /** The player's profile photo, or their initials when they have none or it can't load. */
-function Avatar({ player, className }: { player: SessionRankedPlayer; className?: string }) {
+export function Avatar({ player, className }: { player: SessionRankedPlayer; className?: string }) {
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
   const url = player.avatar_url;
   return (
@@ -28,6 +28,31 @@ function Avatar({ player, className }: { player: SessionRankedPlayer; className?
         <span>{playerInitials(playerName(player))}</span>
       )}
     </span>
+  );
+}
+
+export function StoryFooter({ theme, sessionTitle }: { theme: StoryTheme; sessionTitle: string }) {
+  return (
+    <div>
+      {theme.id === "courtPass" && (
+        <div className={styles.perforation}>
+          <span className={styles.notch} />
+          <span className={styles.notch} />
+        </div>
+      )}
+      <div className={cn(styles.line, styles.footer)}>
+        <span className={cn(styles.handle, styles.clip)}>@{sessionTitle}</span>
+        {theme.id === "racquetClub" ? (
+          <span className={styles.seal}>PB</span>
+        ) : theme.id === "courtPass" ? (
+          <span className={styles.barcode}>
+            {BARCODE.map((width, i) => <i key={i} style={{ width }} />)}
+          </span>
+        ) : (
+          <span className={styles.brand}>DCTECH</span>
+        )}
+      </div>
+    </div>
   );
 }
 
@@ -102,26 +127,7 @@ export function StoryCanvas({ theme, data, sessionTitle, formattedDate }: StoryC
           </div>
         )}
 
-        <div>
-          {theme.id === "courtPass" && (
-            <div className={styles.perforation}>
-              <span className={styles.notch} />
-              <span className={styles.notch} />
-            </div>
-          )}
-          <div className={cn(styles.line, styles.footer)}>
-            <span className={cn(styles.handle, styles.clip)}>@{sessionTitle}</span>
-            {theme.id === "racquetClub" ? (
-              <span className={styles.seal}>PB</span>
-            ) : theme.id === "courtPass" ? (
-              <span className={styles.barcode}>
-                {BARCODE.map((width, i) => <i key={i} style={{ width }} />)}
-              </span>
-            ) : (
-              <span className={styles.brand}>DCTECH</span>
-            )}
-          </div>
-        </div>
+        <StoryFooter theme={theme} sessionTitle={sessionTitle} />
       </div>
     </div>
   );

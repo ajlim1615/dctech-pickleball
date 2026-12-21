@@ -15,6 +15,17 @@ export interface StoryTheme {
   championLabel: string;
   tiedLabel: string;
   empty: { tag: string; title: ReactNode; headline: ReactNode; note: string };
+  /** The one-player card. */
+  personal: {
+    tag: string;
+    uppercase?: boolean;
+    /** Average letter widths in ems, used to fit the name and record to the image. */
+    nameWidth: number;
+    heroWidth: number;
+    nameMax: number;
+    /** Ball colour and hole colour. */
+    ball: [string, string];
+  };
   /** On the smaller rows, put the stat under the name instead of beside it. */
   stackedStat?: boolean;
   /** Point difference on the smaller rows too. */
@@ -42,6 +53,7 @@ export const STORY_THEMES: StoryTheme[] = [
     stackedStat: true,
     rowDiff: true,
     padRank: true,
+    personal: { tag: "MY GAME", uppercase: true, nameWidth: 0.5, heroWidth: 0.52, nameMax: 172, ball: ["#d4e938", "#4d5710"] },
   },
   {
     id: "racquetClub",
@@ -59,6 +71,7 @@ export const STORY_THEMES: StoryTheme[] = [
       note: "Check in and grab a paddle.",
     },
     rowDiff: true,
+    personal: { tag: "MY GAME", nameWidth: 0.43, heroWidth: 0.5, nameMax: 158, ball: ["#d4e938", "#0e3824"] },
   },
   {
     id: "courtPass",
@@ -76,6 +89,7 @@ export const STORY_THEMES: StoryTheme[] = [
       note: "See you on court.",
     },
     padRank: true,
+    personal: { tag: "MY GAME", uppercase: true, nameWidth: 0.52, heroWidth: 0.52, nameMax: 160, ball: ["#091526", "#d4e938"] },
   },
   {
     id: "goldenHour",
@@ -92,6 +106,7 @@ export const STORY_THEMES: StoryTheme[] = [
       headline: <>First serve<br />is close</>,
       note: "Bring a paddle and a partner.",
     },
+    personal: { tag: "My game", nameWidth: 0.76, heroWidth: 0.88, nameMax: 124, ball: ["#ff6b4a", "#a32c1c"] },
   },
   {
     // Cebuano/Bisaya wording, at the club's request.
@@ -109,6 +124,7 @@ export const STORY_THEMES: StoryTheme[] = [
       headline: <>Dula<br />ta!</>,
       note: "Hapit na ang first serve.",
     },
+    personal: { tag: "Akong dula", nameWidth: 0.78, heroWidth: 0.88, nameMax: 144, ball: ["#ffd84a", "#a8131f"] },
   },
   {
     id: "arcade",
@@ -125,5 +141,6 @@ export const STORY_THEMES: StoryTheme[] = [
       headline: <>READY<br />PLAYER?</>,
       note: "Grab a paddle to start",
     },
+    personal: { tag: "My game", uppercase: true, nameWidth: 1.02, heroWidth: 1.02, nameMax: 116, ball: ["#d4ff3c", "#4d5710"] },
   },
 ];

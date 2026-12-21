@@ -151,3 +151,28 @@
 .arcade .row:nth-child(4) { color: #ff8fc0; }
 .arcade .emptyTitle { font: 400 92px/1.25 var(--story-press-start), monospace; color: #ffe14a; }
 .arcade .emptyNote { font-size: 64px; }
+
+/* "My game": one player's own card, in any theme */
+.personal .who { margin-top: 30px; }
+.story .bigAvatar { width: 230px; height: 230px; font-size: 88px; }
+.arcade .bigAvatar { font-size: 130px; }
+.personal .place { flex: 1; min-width: 0; font-size: 42px; }
+.personal .placeBig { font-size: 120px; line-height: 1; white-space: nowrap; }
+.personal .title { margin: 28px 0 0; white-space: nowrap; }
+.personal .nameLine { overflow: visible; }
+.personal .champion { padding: 40px 44px; text-align: center; }
+.personal .hero { line-height: 0.86; }
+.personal .balls { display: flex; flex-wrap: wrap; margin: 34px auto 28px; }
+.personal .heroStat { font-size: 46px; opacity: 1; }
+.nightCourt .placeBig, .courtPass .placeBig { font: 900 150px/0.9 var(--story-barlow), sans-serif; color: #d4e938; }
+.racquetClub .placeBig { font: 400 150px/0.9 var(--story-instrument), serif; color: #1a5c3b; }
+.racquetClub.personal .header { text-align: left; }
+.racquetClub .bigAvatar { background: #0e3824; color: #f4efe4; }
+.goldenHour .placeBig { font: 900 100px/1 var(--story-unbounded), sans-serif; letter-spacing: -3px; }
+.fiesta .placeBig { font: 400 104px/1 var(--story-chango), sans-serif; color: #1c2a6b; }
+.arcade .placeBig { font: 400 84px/1.2 var(--story-press-start), monospace; color: #54e0ff; }
+.arcade .place { font-size: 58px; }
+.arcade.personal .heroStat { font-size: 62px; }
+/* Outlines scale with the name, which shrinks to fit long ones. */
+.arcade.personal .title { text-shadow: 0.08em 0.08em 0 #e0297c; }
+.fiesta.personal .title { -webkit-text-stroke-width: 0.09em; }

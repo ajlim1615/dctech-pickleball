@@ -1159,6 +1159,8 @@ export function SessionDetailView({
         <FinalStandingsModal
           sessionTitle={session.title}
           sessionDate={session.start_time}
+          viewerId={currentUserId}
+          isAdmin={isAdmin}
           rankings={initialLeaderboard}
           totalGames={initialMatches.length}
           onClose={() => {
@@ -1986,6 +1988,7 @@ export function SessionDetailView({
           matches={initialMatches}
           sessionTitle={session.title}
           sessionDate={session.start_time}
+          viewerId={currentUserId}
           isSessionActive={currentStatus === "active"}
           isAdmin={isAdmin}
           sessionId={session.id}
