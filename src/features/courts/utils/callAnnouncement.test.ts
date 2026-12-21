@@ -29,9 +29,12 @@ describe("speakAnnouncement", () => {
     expect(speakAnnouncement("hi")).toBe(false);
   });
 
-  it("cancels any announcement in progress before speaking", () => {
+  it("cancels any announcement in progress, then says it twice", () => {
     const calls: string[] = [];
-    vi.stubGlobal("speechSynthesis", { cancel: () => calls.push("cancel"), speak: () => calls.push("speak") });
+    vi.stubGlobal("speechSynthesis", {
+      cancel: () => calls.push("cancel"),
+      speak: (u: { text: string }) => calls.push(u.text),
+    });
     vi.stubGlobal(
       "SpeechSynthesisUtterance",
       class {
@@ -41,7 +44,7 @@ describe("speakAnnouncement", () => {
       }
     );
     expect(speakAnnouncement("hi")).toBe(true);
-    expect(calls).toEqual(["cancel", "speak"]);
+    expect(calls).toEqual(["cancel", "hi", "hi"]);
   });
 });
 

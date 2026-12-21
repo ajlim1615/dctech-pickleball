@@ -7,8 +7,11 @@ export function buildCallAnnouncement(courtName: string, teamA: string[], teamB:
   return `${courtName}. ${matchup ? `${matchup}. ` : ""}Please proceed to ${courtName}.`;
 }
 
+/** Said twice, so players who missed the start in a noisy place still hear it. */
+const TIMES_SPOKEN = 2;
+
 /**
- * Speaks `text` with the browser's built-in voice. Returns false when this device
+ * Speaks `text` twice with the browser's built-in voice. Returns false when this device
  * can't speak. Call it straight from a click handler: iOS blocks speech otherwise.
  */
 export function speakAnnouncement(text: string): boolean {
@@ -17,11 +20,14 @@ export function speakAnnouncement(text: string): boolean {
     const Utterance = (globalThis as { SpeechSynthesisUtterance?: typeof SpeechSynthesisUtterance })
       .SpeechSynthesisUtterance;
     if (!synth || !Utterance) return false;
-    const utterance = new Utterance(text);
-    utterance.lang = "en-US";
-    utterance.rate = 0.9;
     synth.cancel();
-    synth.speak(utterance);
+    // Both are queued within the tap; one cancel() stops them both.
+    for (let i = 0; i < TIMES_SPOKEN; i++) {
+      const utterance = new Utterance(text);
+      utterance.lang = "en-US";
+      utterance.rate = 0.9;
+      synth.speak(utterance);
+    }
     return true;
   } catch {
     return false;
