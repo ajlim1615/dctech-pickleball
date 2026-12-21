@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { Plus, UserPlus, X, CheckCircle2, Users, Coffee, UserMinus, Shuffle, HelpCircle, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
@@ -32,6 +32,8 @@ import {
 
 interface SessionQueueLiveBoardProps {
   initialQueue?: QueueEntryWithPlayer[];
+  /** Hands the live line to the page (pass a stable function, e.g. a state setter). */
+  onLiveQueue?: (queue: QueueEntryWithPlayer[]) => void;
   sessionId: string;
   currentUserId?: string;
   userRole?: string;
@@ -141,6 +143,7 @@ const courtLabel = (court?: Pick<ActiveCourtView, "name"> | null) =>
 
 export function SessionQueueLiveBoard({
   initialQueue = EMPTY_QUEUE,
+  onLiveQueue,
   sessionId,
   currentUserId = "",
   userRole = "player",
@@ -167,6 +170,9 @@ export function SessionQueueLiveBoard({
   const isAdmin = !readOnly && (userRole === "admin" || isSystemAdmin);
 
   const { queue: allEntries, myPosition, calledAlert, dismissAlert } = useLiveQueue(initialQueue, currentUserId, sessionId);
+  useEffect(() => {
+    onLiveQueue?.(allEntries);
+  }, [allEntries, onLiveQueue]);
   // Players on a break keep their entry (and place) but are not in line.
   const queue = useMemo(() => allEntries.filter((q) => q.status !== "on_break"), [allEntries]);
   const onBreak = useMemo(() => allEntries.filter((q) => q.status === "on_break"), [allEntries]);

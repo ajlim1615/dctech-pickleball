@@ -21,6 +21,7 @@ import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Modal } from "@/components/ui/modal";
+import { createClient } from "@/lib/supabase/client";
 import { CourtStatusIndicator } from "@/components/layout/CourtStatusIndicator";
 import { finalizeMatch, updateMatchScore, createMatch } from "@/features/matches/api/matchActions";
 import { FinishGameDialog } from "./FinishGameDialog";
@@ -52,7 +53,7 @@ interface StaffCourtMonitorProps {
 
 export function StaffCourtMonitor({
   courtId,
-  courtName = `Court`,
+  courtName: loadedCourtName = `Court`,
   court,
   employees = [],
   sessionId,
@@ -61,6 +62,27 @@ export function StaffCourtMonitor({
   trackScores = true,
 }: StaffCourtMonitorProps) {
   const router = useRouter();
+  // While a session is live the court row carries its session name, so a rename on the
+  // session page reaches an umpire screen that is already open.
+  const [renamedTo, setRenamedTo] = useState<string | null>(null);
+  const courtName = renamedTo ?? loadedCourtName;
+  useEffect(() => {
+    const supabase = createClient();
+    const channel = supabase
+      .channel(`court_name:${courtId}:${Math.random().toString(36).slice(2)}`)
+      .on(
+        "postgres_changes",
+        { event: "UPDATE", schema: "public", table: "courts", filter: `id=eq.${courtId}` },
+        (payload) => {
+          const name = (payload.new as { name?: string }).name;
+          if (sessionId && name) setRenamedTo(name.replace(/\s*\(Rented Court\)/i, ""));
+        }
+      )
+      .subscribe();
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [courtId, sessionId]);
   const [isPending, startTransition] = useTransition();
   // Deactivated accounts can't play, so the player pickers leave them out.
   const activeEmployees = employees.filter((e) => e.is_active !== false);

@@ -427,6 +427,11 @@ export function SessionDetailView({
     [currentStatus, liveCourts, shownCourts, sessionMeta.courtNames]
   );
 
+  // The queue board keeps the line live; the top bar, Add players and Up Next use the
+  // same copy, so their counts and buttons follow results saved on another device.
+  const [liveQueue, setLiveQueue] = useState<QueueEntryWithPlayer[] | null>(null);
+  const lineQueue = currentStatus === "active" && liveQueue ? liveQueue : initialQueue;
+
   // One live Up Next subscription per session page, shared by Courts and Up Next.
   const upNextCards = useLiveUpNext(currentStatus === "active" ? session.id : undefined);
 
@@ -482,8 +487,8 @@ export function SessionDetailView({
 
   // Already in line or on a court: can't be added again.
   const currentlyQueuedIds = useMemo(() => {
-    return new Set([...initialQueue.map((q) => q.player_id), ...onCourtIds]);
-  }, [initialQueue, onCourtIds]);
+    return new Set([...lineQueue.map((q) => q.player_id), ...onCourtIds]);
+  }, [lineQueue, onCourtIds]);
 
   const filteredEmployees = useMemo(() => {
     const query = bulkSearch.trim().toLowerCase();
@@ -1767,8 +1772,8 @@ export function SessionDetailView({
           session={session}
           sessionTitle={displayTitle}
           status={currentStatus}
-          courts={shownCourts}
-          waitingCount={initialQueue.filter((q) => q.status === "waiting").length}
+          courts={panelCourts}
+          waitingCount={lineQueue.filter((q) => q.status === "waiting").length}
           checkedInCount={checkins.length}
           checkedOutCount={checkedOutCount}
           onStart={openStartConfirm}
@@ -1831,9 +1836,9 @@ export function SessionDetailView({
             allowCourtRename={isAdmin && (currentStatus === "active" || currentStatus === "scheduled")}
             syncArenaList={currentStatus === "active"}
             sessionId={session.id}
-            queue={initialQueue}
+            queue={lineQueue}
             cards={upNextCards}
-            waitingQueueCount={initialQueue.filter((q) => q.status === "waiting").length}
+            waitingQueueCount={lineQueue.filter((q) => q.status === "waiting").length}
             targetPoints={sessionMeta.targetPoints}
             winByTwo={sessionMeta.winByTwo}
             trackScores={sessionMeta.trackScores}
@@ -1846,7 +1851,7 @@ export function SessionDetailView({
               <UpNextPanel
                 sessionId={session.id}
                 courts={panelCourts}
-                queue={initialQueue}
+                queue={lineQueue}
                 cards={upNextCards}
                 isAdmin={isAdmin}
                 gamesPlayed={gamesPlayed}
@@ -1942,6 +1947,7 @@ export function SessionDetailView({
         >
           <SessionQueueLiveBoard
             initialQueue={initialQueue}
+            onLiveQueue={setLiveQueue}
             sessionId={session.id}
             currentUserId={currentUserId}
             userRole={userRole}
