@@ -73,20 +73,16 @@ export function GuideView({
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div className="space-y-2">
             <div className="flex items-center gap-2">
-              <Badge variant="volt" className="text-xs font-mono font-bold">
-                PLAYER HANDBOOK & RULES
+              <Badge variant="default" className="text-xs font-mono font-bold">
+                PLAYER GUIDE
               </Badge>
-              <span className="text-xs font-mono text-slate-500 dark:text-slate-400">
-                DCTECH Recreation Committee
-              </span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100 flex items-center gap-2.5">
               <BookOpen className="h-7 w-7 text-emerald-500 dark:text-emerald-400" />
-              Pickleball Rules & Player Guide
+              Rules & guide
             </h1>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-2xl leading-relaxed">
-              The official pickleball rulebook, scoring breakdown, game day workflows, match styles,
-              and FAQs.
+              How to play, how scoring works, and how sessions run at DCTECH.
             </p>
           </div>
 
@@ -96,15 +92,15 @@ export function GuideView({
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Filter current tab..."
-              aria-label="Filter guide content"
+              placeholder="Search this tab"
+              aria-label="Search this tab"
               className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 pl-8 pr-8 py-2 text-xs font-mono text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none"
             />
             {query && (
               <button
                 type="button"
                 onClick={() => setQuery("")}
-                aria-label="Clear filter"
+                aria-label="Clear search"
                 className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
               >
                 <X className="h-3.5 w-3.5" />
@@ -125,7 +121,7 @@ export function GuideView({
               onClick={() => handleSelectTab(tab.id)}
               className={`px-4 py-3 font-bold border-b-2 whitespace-nowrap transition-colors flex items-center gap-1.5 ${
                 isActive
-                  ? "border-emerald-500 text-emerald-600 dark:text-emerald-400 bg-emerald-50/50 dark:bg-emerald-950/20"
+                  ? "border-emerald-500 text-emerald-700 dark:text-emerald-400 bg-emerald-50/50 dark:bg-emerald-950/20"
                   : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
               }`}
             >

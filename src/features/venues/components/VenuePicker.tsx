@@ -21,7 +21,7 @@ export function VenuePicker({
   venueIdName = "venueId",
   defaultValue = "",
   defaultVenueId = null,
-  placeholder = "Search pickleball venue or type custom location...",
+  placeholder = "Search venues or type a place",
   className = "",
 }: VenuePickerProps) {
   const initialMatch = useMemo(
@@ -83,7 +83,7 @@ export function VenuePicker({
       </div>
 
       {activeMatch && (
-        <p className="mt-1 flex items-center gap-1 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+        <p className="mt-1 flex items-center gap-1 text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
           <Check className="h-3 w-3" />
           Google Maps link attached
         </p>

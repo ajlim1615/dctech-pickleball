@@ -20,12 +20,12 @@ function revalidateRsvpPaths(sessionId: string) {
 export async function setRsvp(sessionId: string, going: boolean) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { error: "Sign in to RSVP." };
+  if (!user) return { error: "Sign in to say you're going." };
   if (isRootSystemAdmin(user.email)) return { error: "The system admin account doesn't play." };
 
   const { data: session } = await supabase.from("sessions").select("status").eq("id", sessionId).maybeSingle();
   if (!session) return { error: "Session not found." };
-  if (!canRsvp(session.status)) return { error: "RSVPs close when the session starts." };
+  if (!canRsvp(session.status)) return { error: "This closed when the session started." };
 
   const { error } = going
     ? await supabase
@@ -46,7 +46,7 @@ export async function removeRsvp(sessionId: string, playerId: string) {
   const supabase = await createClient();
   const { data: session } = await supabase.from("sessions").select("status").eq("id", sessionId).maybeSingle();
   if (!session) return { error: "Session not found." };
-  if (!canRsvp(session.status)) return { error: "RSVPs close when the session starts." };
+  if (!canRsvp(session.status)) return { error: "This closed when the session started." };
 
   const { error } = await supabase
     .from("session_rsvps")
@@ -74,7 +74,7 @@ export async function addRsvps(sessionId: string, playerIds: string[]) {
     .eq("id", sessionId)
     .maybeSingle();
   if (!session) return { error: "Session not found." };
-  if (!canRsvp(session.status)) return { error: "RSVPs close when the session starts." };
+  if (!canRsvp(session.status)) return { error: "This closed when the session started." };
 
   const adminClient = createAdminClient();
   if (parseSessionMetadata(session.description).isRanked) {

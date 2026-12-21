@@ -41,7 +41,7 @@ import { SessionConsoleBar } from "./SessionConsoleBar";
 import { UpNextPanel } from "@/features/queue/components/UpNextPanel";
 import { useLiveUpNext } from "@/features/queue/hooks/useLiveUpNext";
 import { RsvpButton } from "./RsvpButton";
-import { QueueModeBadge } from "./RankedBadge";
+import { CourtsBadge, InfoTag, QueueModeBadge, RankedBadge } from "./RankedBadge";
 import { canRsvp } from "@/features/sessions/utils/rsvp";
 import {
   checkInToSession,
@@ -671,9 +671,9 @@ export function SessionDetailView({
           <div className="space-y-2 min-w-0">
             <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
               <span
-                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                className={`inline-flex items-center gap-1.5 rounded-full border border-transparent px-2.5 py-0.5 text-[11px] font-mono font-extrabold uppercase tracking-wide ${
                   currentStatus === "active"
-                    ? "bg-emerald-500 text-white"
+                    ? "bg-emerald-700 text-white"
                     : currentStatus === "completed"
                     ? "bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300"
                     : "bg-amber-100 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300"
@@ -682,17 +682,11 @@ export function SessionDetailView({
                 {currentStatus === "active" && <span className="h-1.5 w-1.5 rounded-full bg-white" />}
                 {currentStatus === "active" ? "Live" : currentStatus === "completed" ? "Finished" : currentStatus === "cancelled" ? "Cancelled" : "Scheduled"}
               </span>
-              <span className="rounded-full border border-slate-200 dark:border-slate-700 px-2.5 py-0.5 text-xs font-medium text-slate-600 dark:text-slate-300">
-                {sessionMeta.isRanked ? "Ranked" : "Casual"}
-              </span>
+              <RankedBadge description={session.description} />
               <QueueModeBadge description={session.description} />
-              <span className="rounded-full border border-slate-200 dark:border-slate-700 px-2.5 py-0.5 text-xs font-medium text-slate-600 dark:text-slate-300 first-letter:uppercase">
-                {describeRule(sessionMeta)}
-              </span>
+              <InfoTag>{describeRule(sessionMeta)}</InfoTag>
               {currentStatus === "active" && (
-                <span className="rounded-full border border-slate-200 dark:border-slate-700 px-2.5 py-0.5 text-xs font-medium text-slate-600 dark:text-slate-300">
-                  {courts?.length || 0} {courts?.length === 1 ? "court" : "courts"}
-                </span>
+                <CourtsBadge count={courts?.length || 0} />
               )}
             </div>
 
@@ -774,14 +768,14 @@ export function SessionDetailView({
             {/* When and where: what people check first */}
             <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-sm text-slate-700 dark:text-slate-300">
               <span className="inline-flex items-center gap-1.5">
-                <Calendar className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                <Calendar className="h-4 w-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
                 <span>
                   {formatPHTDate(session.start_time)}, {formatPHTTime(session.start_time)} –{" "}
                   {formatPHTTime(session.end_time)}
                 </span>
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <MapPin className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                <MapPin className="h-4 w-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
                 <VenueLocationLink
                   location={session.location}
                   venueId={session.venue_id}
@@ -790,18 +784,14 @@ export function SessionDetailView({
               </span>
               {session.max_players && (
                 <span className="inline-flex items-center gap-1.5">
-                  <Users className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                  <span>Cap: {session.max_players} players</span>
+                  <Users className="h-4 w-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
+                  <span>Up to {session.max_players} players</span>
                 </span>
               )}
             </div>
 
             {!isEditingDetails && displayDescription && (
               <SessionDescription text={displayDescription} variant="surface" />
-            )}
-
-            {!isEditingDetails && (
-              <SessionEventDetailsDisplay details={sessionMeta.eventDetails} variant="surface" />
             )}
 
             {/* Check-ins only exist once the session is live */}
@@ -814,16 +804,16 @@ export function SessionDetailView({
                     setSearchCheckin("");
                     setShowCheckedInList(true);
                   }}
-                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/80 text-xs font-medium text-slate-700 dark:text-slate-300 hover:border-emerald-500/50 hover:bg-emerald-50/50 dark:hover:bg-emerald-950/30 hover:text-emerald-600 dark:hover:text-emerald-400 transition-all shadow-2xs cursor-pointer select-none"
-                  title="Click to view all checked-in players"
+                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/80 text-xs font-medium text-slate-700 dark:text-slate-300 hover:border-emerald-500/50 hover:bg-emerald-50/50 dark:hover:bg-emerald-950/30 hover:text-emerald-700 dark:hover:text-emerald-400 transition-all shadow-2xs cursor-pointer select-none"
+                  title="See who&apos;s checked in"
                 >
                   <span className="flex items-center gap-1.5">
-                    <Users className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    <Users className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400 shrink-0" />
                     <span className="font-bold text-slate-900 dark:text-slate-100">{checkins.length}</span>
                     <span>checked in</span>
                   </span>
                   <span className="h-3 w-px bg-slate-300 dark:bg-slate-700" />
-                  <span className="inline-flex items-center gap-1 text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold">
+                  <span className="inline-flex items-center gap-1 text-[11px] text-emerald-700 dark:text-emerald-400 font-semibold">
                     <Eye className="h-3 w-3" />
                     <span>View</span>
                   </span>
@@ -838,7 +828,12 @@ export function SessionDetailView({
             )}
           </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-center gap-3 w-full md:w-auto pt-2 md:pt-0 border-t md:border-t-0 border-slate-100 dark:border-slate-800/80">
+          <div className="flex flex-col gap-4 w-full md:w-auto md:max-w-sm shrink-0 pt-4 md:pt-0 border-t md:border-t-0 border-slate-100 dark:border-slate-800/80 empty:hidden">
+            {/* How busy it will be: the session's courts filling up with everyone going */}
+            {canRsvp(currentStatus) && (
+              <CourtCapacityStrip courts={sessionMeta.courtCount ?? DEFAULT_COURT_COUNT} going={rsvps.length} />
+            )}
+
             {/* Admin Session Lifecycle Controls */}
             {/* Live admin controls live in the console bar below; only Reopen stays here. */}
             {isAdmin && currentStatus === "completed" && (
@@ -849,7 +844,7 @@ export function SessionDetailView({
                 disabled={statusLoading}
                 className="w-full md:w-auto text-xs font-mono text-slate-600 dark:text-slate-400 border-slate-300 dark:border-slate-700 h-11 sm:h-9 justify-center"
               >
-                <span>{statusLoading ? "Reopening..." : "Reopen Session"}</span>
+                <span>{statusLoading ? "Reopening…" : "Reopen session"}</span>
               </Button>
             )}
 
@@ -901,11 +896,8 @@ export function SessionDetailView({
           </div>
         </div>
 
-          {/* How busy it will be: the session's courts filling up with everyone going */}
-          {canRsvp(currentStatus) && (
-            <div className="border-t border-slate-100 dark:border-slate-800 pt-4">
-              <CourtCapacityStrip courts={sessionMeta.courtCount ?? DEFAULT_COURT_COUNT} going={rsvps.length} />
-            </div>
+          {!isEditingDetails && (
+            <SessionEventDetailsDisplay details={sessionMeta.eventDetails} variant="surface" />
           )}
         </div>
       </div>
@@ -943,7 +935,7 @@ export function SessionDetailView({
         <div className="w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-5 shadow-2xl cursor-default">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-500/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
+              <div className="h-10 w-10 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-500/30 flex items-center justify-center text-emerald-700 dark:text-emerald-400 shrink-0">
                 <PlayCircle className="h-5 w-5" />
               </div>
               <div>
@@ -1030,7 +1022,7 @@ export function SessionDetailView({
                       >
                         <span
                           className={`h-4 w-4 shrink-0 rounded flex items-center justify-center border ${
-                            here ? "border-emerald-600 bg-emerald-600 text-white" : "border-slate-300 dark:border-slate-600"
+                            here ? "border-emerald-600 bg-emerald-700 text-white" : "border-slate-300 dark:border-slate-600"
                           }`}
                         >
                           {here && <Check className="h-3 w-3" />}
@@ -1088,15 +1080,15 @@ export function SessionDetailView({
         <div className="w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-5 shadow-2xl cursor-default">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className="h-10 w-10 rounded-2xl bg-amber-50 dark:bg-amber-950/60 border border-amber-500/30 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0">
+                <div className="h-10 w-10 rounded-2xl bg-amber-50 dark:bg-amber-950/60 border border-amber-500/30 flex items-center justify-center text-amber-700 dark:text-amber-400 shrink-0">
                   <AlertTriangle className="h-5 w-5" />
                 </div>
                 <div>
                   <h3 className="text-base font-extrabold text-slate-900 dark:text-slate-100">
-                    Finish {session.title} Session
+                    End {session.title}?
                   </h3>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
-                    Games still in progress are not saved. All courts are freed, the queue is cleared, and final standings are shown.
+                    Record any game still in play first. Ending clears the queue, frees the courts and shows the final standings.
                   </p>
                 </div>
               </div>
@@ -1117,11 +1109,11 @@ export function SessionDetailView({
                 disabled={isFinishing}
                 className="font-semibold text-xs"
               >
-                Keep Playing
+                Keep playing
               </Button>
               <Button
                 type="button"
-                variant="default"
+                variant="volt"
                 disabled={isFinishing}
                 onClick={async () => {
                   setIsFinishing(true);
@@ -1136,9 +1128,9 @@ export function SessionDetailView({
                   }
                   setIsFinishing(false);
                 }}
-                className="bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shadow-sm cursor-pointer"
+                className="font-bold text-xs shadow-sm cursor-pointer"
               >
-                {isFinishing ? "Completing..." : "Finish & Archive Session"}
+                {isFinishing ? "Ending…" : "End session"}
               </Button>
             </div>
           </div>
@@ -1171,14 +1163,14 @@ export function SessionDetailView({
             <div className="p-5 sm:p-6 border-b border-slate-200 dark:border-slate-800/80 shrink-0 space-y-3">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <div className="h-10 w-10 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-500/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
+                  <div className="h-10 w-10 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-500/30 flex items-center justify-center text-emerald-700 dark:text-emerald-400 shrink-0">
                     <Users className="h-5 w-5" />
                   </div>
                   <div>
                     <h3 className="text-base font-extrabold text-slate-900 dark:text-slate-100 flex items-center gap-2 flex-wrap">
-                      Checked-In Attendees
+                      Checked in
                       <Badge variant="default" className="text-[10px] font-mono font-bold py-0.5">
-                        {checkins.length} Active
+                        {checkins.length}
                       </Badge>
                       {showPaymentTracking && checkins.length > 0 && (() => {
                         const paidCount = checkins.filter((c) => paidIds.has(c.player_id || c.player?.id)).length;
@@ -1215,7 +1207,7 @@ export function SessionDetailView({
                 <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                 <input
                   type="text"
-                  placeholder="Search checked-in attendee..."
+                  placeholder="Search players"
                   value={searchCheckin}
                   onChange={(e) => setSearchCheckin(e.target.value)}
                   autoFocus
@@ -1239,10 +1231,10 @@ export function SessionDetailView({
                 <div className="py-12 text-center font-mono text-xs text-slate-400 space-y-2">
                   <Users className="h-8 w-8 text-slate-300 dark:text-slate-700 mx-auto" />
                   <p className="text-slate-600 dark:text-slate-400 font-semibold">
-                    No attendees match &quot;{searchCheckin}&quot;
+                    No one checked in matches &quot;{searchCheckin}&quot;
                   </p>
                   <p className="text-slate-400 text-[11px]">
-                    Try searching by another coworker name.
+                    Try a first or last name.
                   </p>
                 </div>
               ) : (
@@ -1267,7 +1259,7 @@ export function SessionDetailView({
                             <div className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-1 min-w-0">
                               <span className="truncate" title={playerName}>{playerName}</span>
                               {isCurrentUser && (
-                                <Badge variant="volt" className="shrink-0 text-[9px] font-mono py-0 px-1">
+                                <Badge variant="default" className="shrink-0 text-[9px] font-mono py-0 px-1">
                                   YOU
                                 </Badge>
                               )}
@@ -1321,7 +1313,7 @@ export function SessionDetailView({
                               className="shrink-0 text-[10px] font-mono text-slate-500 border-slate-300 dark:border-slate-700"
                               title="In a game right now. Check out after it's finished."
                             >
-                              On Court
+                              On court
                             </Badge>
                           ) : (isAdmin || isCurrentUser) && (
                             <Button
@@ -1334,7 +1326,7 @@ export function SessionDetailView({
                               title={isCurrentUser ? "Check out of session" : `Check out ${playerName} and remove from queue`}
                             >
                               <UserMinus className="h-3 w-3 mr-1 shrink-0 text-rose-500" />
-                              <span>{checkingOutPlayerId === (c.player_id || c.player?.id) ? "Checking out..." : "Check Out"}</span>
+                              <span>{checkingOutPlayerId === (c.player_id || c.player?.id) ? "Checking out…" : "Check out"}</span>
                             </Button>
                           )}
                         </div>
@@ -1370,22 +1362,22 @@ export function SessionDetailView({
             <div className="p-5 sm:p-6 border-b border-slate-200 dark:border-slate-800 shrink-0 space-y-4">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <div className="h-11 w-11 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-500/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0 shadow-xs">
+                  <div className="h-11 w-11 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-500/30 flex items-center justify-center text-emerald-700 dark:text-emerald-400 shrink-0 shadow-xs">
                     <Users className="h-5 w-5" />
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
                       <h3 className="text-lg font-extrabold text-slate-900 dark:text-slate-100">
-                        Add Players to Queue
+                        Add players to the queue
                       </h3>
                       {modalTab === "roster" && (
-                        <Badge variant="volt" className="text-[10px] font-mono font-bold py-0.5 px-2">
-                          {selectedPlayerIds.length} Selected
+                        <Badge variant="default" className="text-[10px] font-mono font-bold py-0.5 px-2">
+                          {selectedPlayerIds.length} selected
                         </Badge>
                       )}
                     </div>
                     <p className="text-xs text-slate-500 dark:text-slate-400 font-mono mt-0.5">
-                      {session.title} • Live Paddle Station
+                      {session.title}
                     </p>
                   </div>
                 </div>
@@ -1406,24 +1398,24 @@ export function SessionDetailView({
                   onClick={() => setModalTab("roster")}
                   className={`pb-3 text-xs font-mono font-bold border-b-2 transition-colors cursor-pointer flex items-center gap-1.5 shrink-0 whitespace-nowrap ${
                     modalTab === "roster"
-                      ? "border-emerald-500 text-emerald-600 dark:text-emerald-400"
+                      ? "border-emerald-500 text-emerald-700 dark:text-emerald-400"
                       : "border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
                   }`}
                 >
                   <Users className="h-3.5 w-3.5" />
-                  <span>Coworker Roster ({eligibleEmployees.length})</span>
+                  <span>Employees ({eligibleEmployees.length})</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setModalTab("walkin")}
                   className={`pb-3 text-xs font-mono font-bold border-b-2 transition-colors cursor-pointer flex items-center gap-1.5 shrink-0 whitespace-nowrap ${
                     modalTab === "walkin"
-                      ? "border-emerald-500 text-emerald-600 dark:text-emerald-400"
+                      ? "border-emerald-500 text-emerald-700 dark:text-emerald-400"
                       : "border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
                   }`}
                 >
                   <UserPlus className="h-3.5 w-3.5" />
-                  <span>+ Walk-In / Guest</span>
+                  <span>Walk-in or guest</span>
                 </button>
               </div>
             </div>
@@ -1437,7 +1429,7 @@ export function SessionDetailView({
                     <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                     <input
                       type="text"
-                      placeholder="Search coworker name or email..."
+                      placeholder="Search name or email"
                       value={bulkSearch}
                       onChange={(e) => setBulkSearch(e.target.value)}
                       autoFocus
@@ -1461,7 +1453,7 @@ export function SessionDetailView({
                     onClick={handleSelectAllAvailable}
                     className="text-xs font-mono shrink-0 h-10 font-semibold cursor-pointer"
                   >
-                    Select All
+                    Select all
                   </Button>
                   {selectedPlayerIds.length > 0 && (
                     <Button
@@ -1482,7 +1474,7 @@ export function SessionDetailView({
                     <div className="py-12 text-center font-mono text-xs text-slate-400 space-y-2">
                       <Users className="h-8 w-8 text-slate-300 dark:text-slate-700 mx-auto" />
                       <p className="font-semibold text-slate-600 dark:text-slate-400">
-                        No coworkers match &quot;{bulkSearch}&quot;
+                        No employees match &quot;{bulkSearch}&quot;
                       </p>
                     </div>
                   ) : (
@@ -1509,7 +1501,7 @@ export function SessionDetailView({
                             <div
                               className={`h-5 w-5 rounded-md border flex items-center justify-center transition-colors shrink-0 ${
                                 isSelected
-                                  ? "bg-emerald-500 border-emerald-500 text-white shadow-2xs"
+                                  ? "bg-emerald-700 border-emerald-500 text-white shadow-2xs"
                                   : isQueued
                                   ? "bg-slate-200 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-400"
                                   : "border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
@@ -1531,7 +1523,7 @@ export function SessionDetailView({
                           <div className="flex items-center gap-2 shrink-0">
                             {isQueued ? (
                               <Badge variant="outline" className="text-[10px] font-mono text-slate-400 border-slate-300 dark:border-slate-700">
-                                {onCourtIds.has(emp.id) ? "On Court" : "Already Queued"}
+                                {onCourtIds.has(emp.id) ? "On court" : "In the queue"}
                               </Badge>
                             ) : emp.skill_rating ? (
                               <Badge variant="outline" className="text-[10px] font-mono font-bold">
@@ -1548,7 +1540,7 @@ export function SessionDetailView({
                 {/* Modal Footer */}
                 <div className="p-4 sm:p-5 bg-slate-50 dark:bg-slate-950/80 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs font-mono shrink-0 px-6">
                   <span className="text-slate-500 dark:text-slate-400">
-                    {selectedPlayerIds.length} coworker{selectedPlayerIds.length !== 1 ? "s" : ""} selected
+                    {selectedPlayerIds.length} {selectedPlayerIds.length === 1 ? "player" : "players"} selected
                   </span>
                   <div className="flex items-center gap-2.5">
                     <Button
@@ -1569,7 +1561,7 @@ export function SessionDetailView({
                       onClick={handleBulkQueueSubmit}
                       className="font-bold shadow-sm cursor-pointer px-4"
                     >
-                      {isBulkAdding ? "Queueing..." : `Queue Selected (${selectedPlayerIds.length})`}
+                      {isBulkAdding ? "Adding…" : selectedPlayerIds.length > 0 ? `Add ${selectedPlayerIds.length} to queue` : "Add to queue"}
                     </Button>
                   </div>
                 </div>
@@ -1583,7 +1575,7 @@ export function SessionDetailView({
                   {/* Full Name */}
                   <div className="space-y-1.5">
                     <label className="text-xs font-mono font-bold text-slate-700 dark:text-slate-300">
-                      Player / Guest Full Name <span className="text-rose-500">*</span>
+                      Full name <span className="text-rose-500">*</span>
                     </label>
                     <input
                       type="text"
@@ -1600,12 +1592,12 @@ export function SessionDetailView({
                   {sessionMeta.isRanked ? (
                     <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/40 px-3.5 py-2.5 text-xs text-slate-600 dark:text-slate-300">
                       <span className="font-semibold text-slate-900 dark:text-slate-100">Ranked session:</span>{" "}
-                      Only DCTECH employees can be added. Non-employee guests can only be added in Casual sessions.
+                      only DCTECH employees can play. Guests can join casual sessions.
                     </div>
                   ) : (
                     <div className="space-y-1.5">
                       <label className="text-xs font-mono font-bold text-slate-700 dark:text-slate-300">
-                        Player Category
+                        Who is it?
                       </label>
                       <div className="grid grid-cols-2 gap-2">
                         <button
@@ -1618,10 +1610,10 @@ export function SessionDetailView({
                           }`}
                         >
                           <div className="font-bold flex items-center gap-1.5">
-                            <span>🏷️ Guest / Non-Employee</span>
+                            <span>Guest</span>
                           </div>
                           <div className="text-[10px] font-normal text-slate-500 dark:text-slate-400 mt-0.5">
-                            No login · queue only
+                            Not a DCTECH employee
                           </div>
                         </button>
 
@@ -1635,10 +1627,10 @@ export function SessionDetailView({
                           }`}
                         >
                           <div className="font-bold flex items-center gap-1.5">
-                            <span>🏢 Internal Coworker</span>
+                            <span>DCTECH employee</span>
                           </div>
                           <div className="text-[10px] font-normal text-slate-500 dark:text-slate-400 mt-0.5">
-                            Unregistered or walk-in employee
+                            Not in the app yet
                           </div>
                         </button>
                       </div>
@@ -1650,10 +1642,10 @@ export function SessionDetailView({
                     <div className="space-y-1.5 rounded-xl border border-emerald-500/20 bg-emerald-50/50 dark:bg-emerald-950/20 p-3">
                       <div className="flex items-center justify-between">
                         <label className="text-xs font-semibold text-emerald-800 dark:text-emerald-300">
-                          DCTECH Work Email
+                          DCTECH work email
                         </label>
                         <span className="text-[10px] text-slate-500 dark:text-slate-400 font-normal">
-                          Optional (auto-generated if empty)
+                          Optional
                         </span>
                       </div>
                       <input
@@ -1664,7 +1656,7 @@ export function SessionDetailView({
                         className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:border-emerald-500 focus:outline-none font-mono"
                       />
                       <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-tight">
-                        Syncs match history and rating automatically when they log in with this email.
+                        They&apos;ll sign in with this email and keep their games and rating.
                       </p>
                     </div>
                   )}
@@ -1675,7 +1667,7 @@ export function SessionDetailView({
                       <label className="font-bold text-slate-700 dark:text-slate-300">
                         Starting skill rating
                       </label>
-                      <span className="font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-md border border-emerald-500/30">
+                      <span className="font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-md border border-emerald-500/30">
                         ★ {walkInRating.toFixed(2)}
                       </span>
                     </div>
@@ -1683,10 +1675,10 @@ export function SessionDetailView({
                     <div className="grid grid-cols-5 gap-1.5">
                       {[
                         { label: "2.0 Beg", value: 2.0 },
-                        { label: "2.5 Nov", value: 2.5 },
+                        { label: "2.5 Beg+", value: 2.5 },
                         { label: "3.0 Int", value: 3.0 },
-                        { label: "3.5 Adv", value: 3.5 },
-                        { label: "4.0+ Pro", value: 4.0 },
+                        { label: "3.5 Int+", value: 3.5 },
+                        { label: "4.0+ Adv", value: 4.0 },
                       ].map((tier) => (
                         <button
                           key={tier.value}
@@ -1694,7 +1686,7 @@ export function SessionDetailView({
                           onClick={() => setWalkInRating(tier.value)}
                           className={`py-2 px-1 rounded-xl border text-center text-xs font-mono font-bold transition-all cursor-pointer ${
                             walkInRating === tier.value
-                              ? "border-emerald-500 bg-emerald-500 text-white shadow-xs"
+                              ? "border-emerald-500 bg-emerald-700 text-white shadow-xs"
                               : "border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/40 text-slate-700 dark:text-slate-300 hover:border-slate-300"
                           }`}
                         >
@@ -1712,7 +1704,7 @@ export function SessionDetailView({
                     <div
                       className={`h-5 w-5 rounded-md border flex items-center justify-center transition-colors shrink-0 ${
                         walkInAutoQueue
-                          ? "bg-emerald-500 border-emerald-500 text-white shadow-2xs"
+                          ? "bg-emerald-700 border-emerald-500 text-white shadow-2xs"
                           : "border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
                       }`}
                     >
@@ -1720,10 +1712,10 @@ export function SessionDetailView({
                     </div>
                     <div className="text-xs font-mono">
                       <div className="font-bold text-slate-900 dark:text-slate-100">
-                        Check In & Queue Immediately
+                        Check in and add to the queue now
                       </div>
                       <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                        Add this player straight to today&apos;s active paddle rack
+                        They join at the back of the line
                       </div>
                     </div>
                   </div>
@@ -1749,7 +1741,7 @@ export function SessionDetailView({
                     className="font-bold shadow-sm cursor-pointer px-5"
                   >
                     <UserPlus className="h-4 w-4 mr-1.5" />
-                    {isCreatingWalkIn ? "Registering..." : "Create & Queue Walk-In"}
+                    {isCreatingWalkIn ? "Adding…" : walkInAutoQueue ? "Add to queue" : "Add player"}
                   </Button>
                 </div>
               </form>
@@ -1794,8 +1786,8 @@ export function SessionDetailView({
                 </span>
                 <span className="text-xs text-slate-500 dark:text-slate-400 hidden sm:inline">
                   {currentStatus === "scheduled"
-                    ? "Applies when session starts"
-                    : "Live arena courts"}
+                    ? "Used when the session starts"
+                    : "In use now"}
                 </span>
               </div>
               <div className="flex items-center gap-1.5">
@@ -1872,8 +1864,8 @@ export function SessionDetailView({
                 <h3 className="text-base font-extrabold text-slate-900 dark:text-slate-100">Add a court</h3>
                 <p className="text-sm text-slate-600 dark:text-slate-400">
                   {currentStatus === "active"
-                    ? `It joins the live arena right away (total: ${pendingCourtCount ?? displayCourtCount + 1} courts).`
-                    : `It's added to this scheduled session (total: ${pendingCourtCount ?? displayCourtCount + 1} courts).`}
+                    ? `It opens right away (total: ${pendingCourtCount ?? displayCourtCount + 1} courts).`
+                    : `It's added to this session (total: ${pendingCourtCount ?? displayCourtCount + 1} courts).`}
                 </p>
               </div>
               <label className="block space-y-1.5">

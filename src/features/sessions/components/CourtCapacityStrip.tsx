@@ -33,7 +33,7 @@ function MiniCourt({ filled, label }: { filled: number; label: string }) {
       <line x1="36" y1="1" x2="36" y2="39" className="stroke-slate-500 dark:stroke-slate-400" strokeWidth="1.5" />
       {SPOTS.map((s, i) =>
         i < filled ? (
-          <circle key={i} cx={s.x} cy={s.y} r="5" className="fill-emerald-500 dark:fill-[#d4e938]" />
+          <circle key={i} cx={s.x} cy={s.y} r="5" className="fill-emerald-500 dark:fill-emerald-400" />
         ) : (
           <circle
             key={i}
@@ -64,7 +64,7 @@ export function CourtCapacityStrip({ courts, going }: { courts: number; going: n
         : `${cap.openSpots} ${cap.openSpots === 1 ? "spot" : "spots"} left before anyone waits`;
 
   return (
-    <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+    <div className="flex flex-col gap-2.5">
       <div className="flex flex-wrap gap-2">
         {cap.perCourt.map((filled, i) => (
           <MiniCourt key={i} filled={filled} label={`Court ${i + 1}: ${filled} of 4 spots taken`} />

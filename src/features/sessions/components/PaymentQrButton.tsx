@@ -51,7 +51,7 @@ export function PaymentQrButton({
           onClick={() => setOpen(true)}
           className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-950/60 hover:bg-emerald-900/70 px-2.5 py-1 text-[11px] font-semibold text-emerald-200 transition-colors cursor-pointer"
         >
-          <QrCode className="h-3.5 w-3.5 text-[#d4e938] shrink-0" aria-hidden />
+          <QrCode className="h-3.5 w-3.5 text-emerald-300 shrink-0" aria-hidden />
           <span>Scan QR to pay</span>
         </button>
       ) : variant === "compact" ? (
@@ -90,7 +90,7 @@ export function PaymentQrButton({
             <div className="flex items-center gap-2">
               <QrCode className="h-5 w-5 text-emerald-500 shrink-0" aria-hidden />
               <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
-                Scan QR to Pay
+                Scan QR to pay
               </h3>
             </div>
             <button
@@ -123,13 +123,13 @@ export function PaymentQrButton({
               )}
               {paymentName && (
                 <p className="flex items-center justify-between gap-2">
-                  <span className="text-slate-500 dark:text-slate-400">Account Name</span>
+                  <span className="text-slate-500 dark:text-slate-400">Account name</span>
                   <span className="font-semibold text-slate-900 dark:text-slate-100">{paymentName}</span>
                 </p>
               )}
               {paymentInfo && (
                 <p className="flex items-center justify-between gap-2">
-                  <span className="text-slate-500 dark:text-slate-400">Account #</span>
+                  <span className="text-slate-500 dark:text-slate-400">Account number</span>
                   <span className="font-mono font-semibold text-slate-800 dark:text-slate-200">{paymentInfo}</span>
                 </p>
               )}
@@ -141,7 +141,7 @@ export function PaymentQrButton({
               type="button"
               onClick={handleDownload}
               disabled={downloading}
-              className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs py-2.5 px-3 transition-colors cursor-pointer disabled:opacity-60"
+              className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-volt hover:bg-volt-hover text-slate-950 font-bold text-xs py-2.5 px-3 transition-colors cursor-pointer disabled:opacity-60"
             >
               <Download className="h-3.5 w-3.5" aria-hidden />
               <span>{downloading ? "Saving…" : "Save QR image"}</span>
@@ -158,7 +158,7 @@ export function PaymentQrButton({
             </a>
           </div>
           <p className="text-[11px] text-center text-slate-500 dark:text-slate-400">
-            On mobile? Tap <strong>Save QR image</strong>, then upload it in GCash / Maya.
+            On your phone? Tap <strong>Save QR image</strong>, then upload it in GCash / Maya.
           </p>
         </div>
       </Modal>

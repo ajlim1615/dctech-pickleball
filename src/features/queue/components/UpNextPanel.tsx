@@ -187,7 +187,7 @@ export function UpNextPanel({
               disabled={pending || waiting.length === 0}
               className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 px-3 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-emerald-500"
             >
-              <Plus className="h-4 w-4" /> Add match
+              <Plus className="h-4 w-4" /> Add game
             </button>
           </div>
         )}
@@ -213,7 +213,7 @@ export function UpNextPanel({
 
       {cards.length === 0 ? (
         <p className="rounded-xl border border-dashed border-slate-300 dark:border-slate-700 p-4 text-center text-sm text-slate-500 dark:text-slate-400">
-          Not enough players waiting for the next match yet.
+          Not enough players waiting for the next game yet.
         </p>
       ) : (
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
@@ -275,7 +275,7 @@ export function UpNextPanel({
                   type="button"
                   onClick={() => send(card)}
                   disabled={pending || !canSendCard(card, freeCourtIds)}
-                  className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 text-sm font-bold text-white disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+                  className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-volt hover:bg-volt-hover text-sm font-bold text-slate-950 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
                 >
                   <Send className="h-4 w-4" />
                   {working === "send" && sendingId === card.id

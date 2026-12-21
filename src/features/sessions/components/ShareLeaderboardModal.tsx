@@ -250,7 +250,7 @@ function StoryCanvas({
                   color: "#ecfdf5",
                 }}
               >
-                No match results recorded yet.
+                No results yet.
               </div>
             </div>
           </>
@@ -544,7 +544,7 @@ export function ShareLeaderboardModal({
       if (!rendered) return;
       const { blob, filename } = rendered;
 
-      // iOS Safari / PWAs don't save <a download> to Photos; the native share sheet has "Save Image".
+      // iOS Safari / PWAs don't save <a download> to Photos; the native share sheet has "Save image".
       const isIOS =
         /iPad|iPhone|iPod/.test(navigator.userAgent) ||
         (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
@@ -572,7 +572,7 @@ export function ShareLeaderboardModal({
     } catch (err: any) {
       if (err?.name === "AbortError") return;
       console.error("Error generating image:", err);
-      alert("Failed to export image. You can use the Share or Copy option.");
+      alert("The image couldn't be saved. Try Share or Copy instead.");
     } finally {
       setIsDownloading(false);
     }
@@ -628,7 +628,7 @@ export function ShareLeaderboardModal({
       setCopied(true);
       setTimeout(() => setCopied(false), 2500);
     } catch (e) {
-      alert("Sharing not supported on this browser.");
+      alert("This browser can't share. Save the image instead.");
     }
   }
 
@@ -648,10 +648,10 @@ export function ShareLeaderboardModal({
         <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
           <div>
             <h2 className="text-xl font-extrabold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-              Share Leaderboard
+              Share standings
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Optimized 9:16 Story format (1080 × 1920)
+              A tall image, sized for stories
             </p>
           </div>
           <button
@@ -705,15 +705,15 @@ export function ShareLeaderboardModal({
           <div className="flex items-center gap-2">
             <Button
               type="button"
-              variant="default"
+              variant="volt"
               onClick={handleShare}
               disabled={isDownloading}
-              className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-5 rounded-2xl text-sm shadow-md flex items-center justify-center gap-2 cursor-pointer"
+              className="flex-1 font-bold py-5 rounded-2xl text-sm shadow-md flex items-center justify-center gap-2 cursor-pointer"
             >
               {copied ? (
                 <>
                   <Check className="h-4 w-4 text-emerald-200" />
-                  Copied Text!
+                  Copied
                 </>
               ) : (
                 <>
@@ -730,8 +730,8 @@ export function ShareLeaderboardModal({
               disabled={isDownloading}
               className="flex-1 py-5 rounded-2xl text-sm font-bold border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 shadow-xs flex items-center justify-center gap-2 cursor-pointer"
             >
-              <Download className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-              {isDownloading ? "Saving..." : "Save Image"}
+              <Download className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
+              {isDownloading ? "Saving..." : "Save image"}
             </Button>
           </div>
 

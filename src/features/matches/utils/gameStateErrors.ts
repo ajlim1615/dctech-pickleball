@@ -49,7 +49,7 @@ const MESSAGES: Record<GameStateError, string> = {
   already_saved: "This game was already saved.",
   invalid_finish_reason: "This game couldn't be saved: unknown finish type. Nothing was changed.",
   bad_status: "A session can only be ended or cancelled here.",
-  in_other_card: "That player is already in another Up Next match.",
+  in_other_card: "That player is already in another Up Next game.",
   not_waiting: "That player isn't waiting in line.",
   teams_incomplete: "Fill every slot before starting or saving this game.",
   wrong_court: "This match is set for a different court.",

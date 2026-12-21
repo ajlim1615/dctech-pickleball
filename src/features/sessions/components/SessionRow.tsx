@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { formatPHTTime } from "@/lib/timezone";
 import { parseSessionMetadata } from "@/lib/utils";
 import { describeRule } from "@/features/matches/utils/scoring";
@@ -7,22 +8,28 @@ import { VenueLocationLink } from "@/features/venues/components/VenueLocationLin
 import { SessionEventDetailsDisplay } from "./SessionEventDetailsDisplay";
 import type { Session, Venue } from "@/types";
 
-/** Ranked/Casual and scoring rule, as quiet chips. */
+/** Ranked/Casual, queue mode, scoring rule, and courts as a clean typographic line (no pill soup). */
 export function SessionRuleChips({ description }: { description?: string | null }) {
   const meta = parseSessionMetadata(description);
   const modeMeta = MATCHING_STYLE_REGISTRY[meta.matchingMode];
-  const chip = "rounded-full border border-slate-200 dark:border-slate-700 px-2.5 py-0.5 text-xs font-medium text-slate-600 dark:text-slate-300";
+  const courts = meta.courtCount ?? DEFAULT_COURT_COUNT;
   return (
-    <div className="flex flex-wrap items-center gap-1.5">
-      <span className={chip}>{meta.isRanked ? "Ranked" : "Casual"}</span>
-      <span className={chip} title={`Queue mode: ${modeMeta.label} — ${modeMeta.adminSummary}`}>
-        {modeMeta.label}
+    <p
+      className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-slate-500 dark:text-slate-400"
+      title={`Game mode: ${modeMeta.label} — ${modeMeta.adminSummary}`}
+    >
+      <span className="font-semibold text-slate-700 dark:text-slate-200">
+        {meta.isRanked ? "Ranked" : "Casual"}
       </span>
-      <span className={`${chip} first-letter:uppercase`}>{describeRule(meta)}</span>
-      <span className={chip}>
-        {(meta.courtCount ?? DEFAULT_COURT_COUNT)} {(meta.courtCount ?? DEFAULT_COURT_COUNT) === 1 ? "court" : "courts"}
+      <span aria-hidden>·</span>
+      <span>{modeMeta.label}</span>
+      <span aria-hidden>·</span>
+      <span className="first-letter:uppercase">{describeRule(meta)}</span>
+      <span aria-hidden>·</span>
+      <span className="tabular-nums">
+        {courts} {courts === 1 ? "court" : "courts"}
       </span>
-    </div>
+    </p>
   );
 }
 
@@ -64,22 +71,29 @@ export function SessionRow({
           <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">{month}</span>
         </div>
         <div className="min-w-0 space-y-1">
-          <h3 className={`truncate text-base font-semibold ${muted ? "text-slate-600 dark:text-slate-300" : "text-slate-900 dark:text-slate-100"}`}>
-            {session.title}
-          </h3>
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
+            <Link
+              href={`/sessions/${session.id}`}
+              className={`truncate text-base font-bold tracking-tight hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors ${
+                muted ? "text-slate-600 dark:text-slate-300" : "text-slate-900 dark:text-slate-100"
+              }`}
+            >
+              {session.title}
+            </Link>
+            {rsvpCount ? (
+              <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums">
+                {rsvpCount} going
+              </span>
+            ) : null}
+          </div>
           <p className="text-sm text-slate-500 dark:text-slate-400">
-            {formatPHTTime(session.start_time)} – {formatPHTTime(session.end_time)},{" "}
+            {formatPHTTime(session.start_time)} – {formatPHTTime(session.end_time)} ·{" "}
             <VenueLocationLink
               location={session.location || "DCTECH Sports Arena"}
               venueId={session.venue_id}
               venues={venues}
             />
           </p>
-          {rsvpCount ? (
-            <p className="text-sm font-medium text-emerald-700 dark:text-emerald-400">
-              <span className="tabular-nums">{rsvpCount}</span> going
-            </p>
-          ) : null}
           {!muted && <SessionRuleChips description={session.description} />}
           {!muted && <SessionEventDetailsDisplay description={session.description} variant="compact" />}
         </div>

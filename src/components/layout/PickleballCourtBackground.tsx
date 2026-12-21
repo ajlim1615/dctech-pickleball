@@ -45,7 +45,7 @@ export function BackgroundSpotlightButton() {
       onClick={() => setSpotlight(!active)}
       title="View animated pickleball background"
       aria-label="View animated pickleball background"
-      className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:border-emerald-500/40 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-pointer"
+      className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:border-emerald-500/40 hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors cursor-pointer"
     >
       <Eye className="h-4 w-4" />
     </button>
@@ -477,7 +477,7 @@ function CourtStage({
         {/* Ball rallying diagonally between the 4 doubles players */}
         <g
           className={`pickleball-rally transition-colors duration-300 ${
-            spotlight ? "text-lime-600 dark:text-[#d4e938]" : "text-lime-600/50 dark:text-[#d4e938]/50"
+            spotlight ? "text-lime-600 dark:text-volt" : "text-lime-600/50 dark:text-volt/50"
           }`}
           transform={`translate(${layout.rally[0][0]} ${layout.rally[0][1]})`}
           style={
@@ -567,7 +567,7 @@ export function PickleballCourtBackground() {
       >
         {/* Soft stadium ambient glows */}
         <div className="court-glow-drift absolute -top-32 left-1/4 h-[28rem] w-[28rem] rounded-full bg-emerald-500/[0.07] dark:bg-emerald-500/[0.11] blur-3xl" />
-        <div className="court-glow-drift absolute -bottom-32 right-1/4 h-[26rem] w-[26rem] rounded-full bg-lime-400/[0.08] dark:bg-[#d4e938]/[0.07] blur-3xl [animation-delay:-8s]" />
+        <div className="court-glow-drift absolute -bottom-32 right-1/4 h-[26rem] w-[26rem] rounded-full bg-lime-400/[0.08] dark:bg-volt/[0.07] blur-3xl [animation-delay:-8s]" />
 
         {/* Perforated dot-grid fills the whole screen */}
         <svg
@@ -595,28 +595,28 @@ export function PickleballCourtBackground() {
         {/* Multi-depth floating pickleballs */}
         <div
           className={`pb-float-b absolute top-[5%] right-[5%] transition-colors duration-300 ${
-            spotlight ? "text-lime-600/80 dark:text-[#d4e938]/80" : "text-lime-600/25 dark:text-[#d4e938]/25"
+            spotlight ? "text-lime-600/80 dark:text-volt/80" : "text-lime-600/25 dark:text-volt/25"
           }`}
         >
           <PickleballSvg className="h-12 w-12" />
         </div>
         <div
           className={`pb-float-c absolute bottom-[5%] left-[5%] transition-colors duration-300 [animation-delay:-5s] ${
-            spotlight ? "text-lime-600/75 dark:text-[#d4e938]/75" : "text-lime-600/20 dark:text-[#d4e938]/20"
+            spotlight ? "text-lime-600/75 dark:text-volt/75" : "text-lime-600/20 dark:text-volt/20"
           }`}
         >
           <PickleballSvg className="h-10 w-10" />
         </div>
         <div
           className={`pb-float-a hidden md:block absolute top-[12%] left-[4%] transition-colors duration-300 [animation-delay:-9s] ${
-            spotlight ? "text-emerald-600/70 dark:text-emerald-400/70" : "text-emerald-600/20 dark:text-emerald-400/20"
+            spotlight ? "text-emerald-700/70 dark:text-emerald-400/70" : "text-emerald-700/20 dark:text-emerald-400/20"
           }`}
         >
           <PickleballSvg className="h-8 w-8" />
         </div>
         <div
           className={`pb-float-b hidden sm:block absolute bottom-[6%] right-[5%] transition-colors duration-300 [animation-delay:-11s] ${
-            spotlight ? "text-lime-600/70 dark:text-[#d4e938]/70" : "text-lime-600/20 dark:text-[#d4e938]/20"
+            spotlight ? "text-lime-600/70 dark:text-volt/70" : "text-lime-600/20 dark:text-volt/20"
           }`}
         >
           <PickleballSvg className="h-10 w-10" />
@@ -630,7 +630,7 @@ export function PickleballCourtBackground() {
           className="fixed top-4 right-4 z-50 inline-flex items-center gap-1.5 rounded-full border border-slate-200 dark:border-slate-700 bg-white/95 dark:bg-slate-900/95 px-3.5 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100 shadow-lg backdrop-blur-md hover:border-emerald-500/50 transition-colors cursor-pointer"
         >
           <X className="h-3.5 w-3.5" />
-          <span>Back to App</span>
+          <span>Back to app</span>
         </button>
       )}
     </>

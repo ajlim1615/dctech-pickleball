@@ -67,7 +67,7 @@ export function NewPlayersList({
                     <div className="flex items-center gap-1.5 min-w-0">
                       <span className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">{name}</span>
                       {isMe && (
-                        <span className="shrink-0 rounded-full bg-emerald-600/15 dark:bg-[#d4e938]/15 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wide text-emerald-700 dark:text-[#d4e938]">
+                        <span className="shrink-0 rounded-full bg-emerald-600/15 dark:bg-emerald-500/15 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wide text-emerald-700 dark:text-emerald-400">
                           You
                         </span>
                       )}
@@ -91,7 +91,7 @@ export function NewPlayersList({
                     type="button"
                     onClick={() => onView(player)}
                     aria-label={`View ${name}'s stats`}
-                    className="sm:hidden h-9 w-9 inline-flex items-center justify-center rounded-lg text-slate-500 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                    className="sm:hidden h-9 w-9 inline-flex items-center justify-center rounded-lg text-slate-500 hover:text-emerald-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                   >
                     <Eye className="h-4 w-4" aria-hidden />
                   </button>
@@ -101,7 +101,7 @@ export function NewPlayersList({
                     variant="ghost"
                     size="sm"
                     onClick={() => onView(player)}
-                    className="text-xs text-slate-600 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+                    className="text-xs text-slate-600 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-400 hover:bg-slate-100 dark:hover:bg-slate-800"
                   >
                     <Eye className="h-3.5 w-3.5 mr-1" aria-hidden /> View
                   </Button>

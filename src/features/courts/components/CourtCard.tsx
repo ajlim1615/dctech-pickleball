@@ -179,7 +179,7 @@ export function CourtCard({
     isAdministrator && hasPlayersOnCourt && activeMatch && actions && !actions.pending && !isPending && !pendingWinner
   );
   const waiting = (queue ?? []).filter((q) => q.status === "waiting");
-  // Admins can still pick these (after a confirm) in Choose Players, Replace and Fill slot.
+  // Admins can still pick these (after a confirm) in Choose players, Replace and Fill slot.
   const onBreak = (queue ?? []).filter((q) => q.status === "on_break");
   const [sheet, setSheet] = useState<
     | { kind: "player"; player: Profile; team: ScoringTeam }
@@ -248,14 +248,14 @@ export function CourtCard({
     clearCardFlash();
 
     if (!hasPlayersOnCourt || !activeMatch) {
-      flashCard("error", "Cannot submit score: No players or active match on this court.");
+      flashCard("error", "There's no game on this court to score.");
       return;
     }
 
     if (!getWinner(finalA, finalB, rule)) {
       flashCard(
         "error",
-        `Cannot submit match: Score is not finished yet. This session plays ${describeRule(rule)}.`
+        `The game isn't finished yet. This session plays ${describeRule(rule)}.`
       );
       return;
     }
@@ -273,7 +273,7 @@ export function CourtCard({
         if (res?.error) {
           flashCard("error", res.error);
         } else {
-          flashCard("success", `Saved ${saved}. Players are back in the queue. Tap Start when the next match is ready.`);
+          flashCard("success", `Saved ${saved}. Players are back in the queue. Tap Start when the next game is ready.`);
           setScoreA(0);
           setScoreB(0);
           setPendingWinner(null);
@@ -303,7 +303,7 @@ export function CourtCard({
         if (res?.error) {
           flashCard("error", res.error);
         } else {
-          flashCard("success", "Game finished. Players are back in the queue. Tap Start when the next match is ready.");
+          flashCard("success", "Game finished. Players are back in the queue. Tap Start when the next game is ready.");
           setScoreA(0);
           setScoreB(0);
           setPendingWinner(null);
@@ -630,7 +630,7 @@ export function CourtCard({
               ? isGameOver
                 ? `Game over · ${winner} won`
                 : `Game in progress · ${describeRule(rule)}`
-              : "Open · waiting for the next match"}
+              : "Open · waiting for the next game"}
           </p>
         ) : !hasPlayersOnCourt ? (
           <>
@@ -644,7 +644,7 @@ export function CourtCard({
               </div>
             ) : (
               <p className="text-center text-xs text-slate-500 dark:text-slate-400">
-                No Up Next match for this court yet · {waitingQueueCount} waiting
+                No Up Next game for this court yet · {waitingQueueCount} waiting
               </p>
             )}
             <Button
@@ -664,7 +664,7 @@ export function CourtCard({
               disabled={!actions || waiting.length + onBreak.length < 2}
               className="w-full h-11 text-sm font-semibold rounded-xl cursor-pointer disabled:cursor-not-allowed"
             >
-              Choose Players
+              Choose players
             </Button>
             {canChangeStatus && (
               <div className="pt-2 border-t border-slate-100 dark:border-slate-800/80">
@@ -709,7 +709,7 @@ export function CourtCard({
               {isPending
                 ? "Saving result…"
                 : isGameOver
-                ? `Submit result · ${winner} wins ${Math.max(scoreA, scoreB)}–${Math.min(scoreA, scoreB)}`
+                ? `Save result · ${winner} wins ${Math.max(scoreA, scoreB)}–${Math.min(scoreA, scoreB)}`
                 : `Playing ${describeRule(rule)}`}
             </Button>
             <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
@@ -1004,8 +1004,8 @@ function CourtStateLabel({ state, startedAt }: { state: CourtState; startedAt?: 
   if (state === "in_play") {
     return (
       <span className="inline-flex items-center gap-1.5">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-xs font-semibold text-slate-700 dark:text-slate-200">
-          <span className="h-1.5 w-1.5 rounded-full bg-rose-500" />
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/50 px-2 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
           In play
         </span>
         <CourtDurationClock startedAt={startedAt} />
@@ -1014,8 +1014,8 @@ function CourtStateLabel({ state, startedAt }: { state: CourtState; startedAt?: 
   }
   if (state === "open" || state === "available") {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/50 px-2 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
-        <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+      <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-xs font-semibold text-slate-700 dark:text-slate-200">
+        <span className="h-1.5 w-1.5 rounded-full bg-slate-400 dark:bg-slate-500" />
         Open
       </span>
     );

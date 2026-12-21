@@ -24,7 +24,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "DCTECH | Pickleball",
-  description: "Internal open-play pickleball queue, court management, and match scoring platform for DCTECH employees.",
+  description: "Join sessions, follow the queue and track your rating at DCTECH pickleball open play.",
   manifest: "/manifest.json",
   icons: {
     icon: [

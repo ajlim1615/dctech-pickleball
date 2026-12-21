@@ -12,9 +12,9 @@ const buttonVariants = cva(
         default:
           "bg-emerald-500 text-slate-950 font-semibold hover:bg-emerald-400 shadow-sm active:bg-emerald-600",
         volt:
-          "bg-[#d4e938] text-slate-950 font-bold hover:bg-[#c2d72f] shadow-sm active:bg-[#b0c528]",
+          "bg-volt text-slate-950 font-bold hover:bg-volt-hover shadow-sm active:bg-volt-active",
         destructive:
-          "bg-rose-500 text-white hover:bg-rose-600 shadow-sm active:bg-rose-700",
+          "bg-rose-600 text-white hover:bg-rose-700 shadow-sm active:bg-rose-800",
         outline:
           "border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900/60 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 active:bg-slate-200 dark:active:bg-slate-700",
         secondary:
@@ -22,7 +22,7 @@ const buttonVariants = cva(
         ghost:
           "hover:bg-slate-100 dark:hover:bg-slate-800/80 hover:text-slate-900 dark:hover:text-slate-100 text-slate-600 dark:text-slate-300 active:bg-slate-200",
         link:
-          "text-emerald-600 dark:text-emerald-400 underline-offset-4 hover:underline",
+          "text-emerald-700 dark:text-emerald-400 underline-offset-4 hover:underline",
       },
       size: {
         default: "h-10 px-4 py-2",

@@ -482,7 +482,7 @@ export function SharePodiumButton({
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        className="inline-flex h-10 shrink-0 items-center gap-1.5 self-start sm:self-auto rounded-xl border border-white/15 bg-white/10 px-3.5 text-xs font-bold text-white hover:bg-white/15 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-[#d4e938]"
+        className="inline-flex h-10 shrink-0 items-center gap-1.5 self-start sm:self-auto rounded-xl border border-white/15 bg-white/10 px-3.5 text-xs font-bold text-white hover:bg-white/15 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-volt"
       >
         <Share2 className="h-3.5 w-3.5" aria-hidden />
         Share podium
@@ -492,8 +492,8 @@ export function SharePodiumButton({
         <div className="relative w-[min(92vw,440px)] rounded-3xl border border-slate-800 bg-slate-950 p-4 sm:p-5 shadow-2xl space-y-4 cursor-default">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-sm font-extrabold text-white">Share Podium Card</h2>
-              <p className="text-xs text-slate-400">1080×1080 PNG ready for group chats & posts</p>
+              <h2 className="text-sm font-extrabold text-white">Share podium</h2>
+              <p className="text-xs text-slate-400">A square image for group chats and posts</p>
             </div>
             <button
               type="button"
@@ -552,22 +552,22 @@ export function SharePodiumButton({
               type="button"
               disabled={status === "busy"}
               onClick={() => void exportImage(false)}
-              className="flex-1 inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-[#d4e938] hover:bg-[#c5db28] text-slate-950 text-xs font-extrabold cursor-pointer disabled:opacity-50 transition-colors"
+              className="flex-1 inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-volt hover:bg-volt-hover text-slate-950 text-xs font-extrabold cursor-pointer disabled:opacity-50 transition-colors"
             >
               {status === "busy" ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
-                  Generating...
+                  Making image…
                 </>
               ) : status === "done" ? (
                 <>
                   <Check className="h-4 w-4" aria-hidden />
-                  Saved!
+                  Saved
                 </>
               ) : (
                 <>
                   <Download className="h-4 w-4" aria-hidden />
-                  Download PNG
+                  Download image
                 </>
               )}
             </button>

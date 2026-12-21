@@ -125,7 +125,7 @@ export function LeaderboardTable({
       console.error("Failed to load rankings view:", err);
       if (requestSeqRef.current === seq) {
         setRankings([]);
-        setLoadError("Could not load rankings right now. Please try again.");
+        setLoadError("Rankings couldn't load. Please try again.");
       }
     } finally {
       if (requestSeqRef.current === seq) {
@@ -293,7 +293,7 @@ export function LeaderboardTable({
                 : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
             }`}
           >
-            All-Time
+            All-time
           </button>
         </div>
 
@@ -347,7 +347,7 @@ export function LeaderboardTable({
       {!isLoadingView && !loadError && currentPlayer && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-emerald-500/30 bg-emerald-50/70 dark:bg-emerald-500/10 px-4 py-2.5">
           <div className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-100">
-            <span className="rounded-full bg-emerald-600/15 dark:bg-[#d4e938]/15 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wide text-emerald-700 dark:text-[#d4e938]">
+            <span className="rounded-full bg-emerald-600/15 dark:bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wide text-emerald-700 dark:text-emerald-400">
               You
             </span>
             <span className="font-mono font-black">
@@ -395,7 +395,7 @@ export function LeaderboardTable({
       ) : loadError ? (
         <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50 p-12 text-center shadow-sm">
           <Trophy className="mx-auto h-12 w-12 text-slate-300 dark:text-slate-600 mb-3" />
-          <h1 className="text-base font-bold text-slate-900 dark:text-slate-100">Unable to load rankings</h1>
+          <h1 className="text-base font-bold text-slate-900 dark:text-slate-100">Rankings couldn&apos;t load</h1>
           <p className="text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-md mx-auto">{loadError}</p>
         </Card>
       ) : rankings.length === 0 ? (

@@ -45,21 +45,21 @@ export function CourtPlayerSheet({
     >
       <div className="space-y-1">
         <button type="button" className={item} onClick={onReplace}>
-          <Repeat className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+          <Repeat className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
           <span className="min-w-0">
             <span className="block text-sm font-semibold text-slate-900 dark:text-slate-100">Replace player</span>
             <span className="block text-xs text-slate-500 dark:text-slate-400">Choose someone from the line; {name} goes to the back</span>
           </span>
         </button>
         <button type="button" className={item} onClick={onSwitch} disabled={!canSwitch}>
-          <ArrowLeftRight className="mt-0.5 h-4 w-4 shrink-0 text-sky-600" />
+          <ArrowLeftRight className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
           <span className="min-w-0">
             <span className="block text-sm font-semibold text-slate-900 dark:text-slate-100">Switch teams</span>
             <span className="block text-xs text-slate-500 dark:text-slate-400">Switch with someone on {otherTeamLabel}</span>
           </span>
         </button>
         <button type="button" className={item} onClick={onNoShow}>
-          <UserX className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+          <UserX className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
           <span className="min-w-0">
             <span className="block text-sm font-semibold text-slate-900 dark:text-slate-100">Mark as no-show</span>
             <span className="block text-xs text-slate-500 dark:text-slate-400">The next in line comes in; {name} goes on a break</span>

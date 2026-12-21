@@ -195,7 +195,7 @@ export function SessionLeaderboard({
             }`}
           >
             <Trophy className="h-4 w-4" />
-            Session Standings ({initialRankings.length})
+            Standings ({initialRankings.length})
           </button>
           <button
             type="button"
@@ -207,7 +207,7 @@ export function SessionLeaderboard({
             }`}
           >
             <History className="h-4 w-4" />
-            Match Logs ({totalGamesPlayed})
+            Games ({totalGamesPlayed})
           </button>
           {activityFeed && (
             <button
@@ -234,7 +234,7 @@ export function SessionLeaderboard({
               size="sm"
               onClick={handleExport}
               disabled={isExporting}
-              title="Download the leaderboard, attendance and every game as an Excel file"
+              title="Download the standings, attendance and every game as an Excel file"
               className="font-bold text-xs font-mono shadow-xs flex items-center gap-1.5 cursor-pointer"
             >
               <FileSpreadsheet className="h-3.5 w-3.5" />
@@ -243,13 +243,13 @@ export function SessionLeaderboard({
           )}
           <Button
             type="button"
-            variant="volt"
+            variant="outline"
             size="sm"
             onClick={() => setShowShareModal(true)}
             className="font-bold text-xs font-mono shadow-xs flex items-center gap-1.5 cursor-pointer"
           >
             <Share2 className="h-3.5 w-3.5" />
-            <span>Share Leaderboard</span>
+            <span>Share standings</span>
           </Button>
         </div>
       </div>
@@ -263,7 +263,7 @@ export function SessionLeaderboard({
                 // Medal follows the shared rank: two players tied for 1st both get gold.
                 const idx = Math.min(2, (player.rank || position + 1) - 1);
                 const medalColors = [
-                  "border-amber-400/60 bg-gradient-to-b from-amber-500/10 to-amber-500/5 dark:border-amber-400/40 text-amber-600 dark:text-amber-400",
+                  "border-amber-400/60 bg-gradient-to-b from-amber-500/10 to-amber-500/5 dark:border-amber-400/40 text-amber-700 dark:text-amber-400",
                   "border-slate-300 bg-gradient-to-b from-slate-200/40 to-slate-200/10 dark:border-slate-700 dark:bg-slate-800/40 text-slate-700 dark:text-slate-300",
                   "border-amber-700/40 bg-gradient-to-b from-amber-700/10 to-amber-700/5 dark:border-amber-700/30 text-amber-700 dark:text-amber-500",
                 ];
@@ -298,7 +298,7 @@ export function SessionLeaderboard({
                         <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400 flex items-center gap-2">
                           <span>{player.games_won}W - {player.games_lost}L</span>
                           <span>•</span>
-                          <span className="font-bold text-emerald-600 dark:text-emerald-400">
+                          <span className="font-bold text-emerald-700 dark:text-emerald-400">
                             {player.win_rate}% Win Rate
                           </span>
                         </div>
@@ -306,11 +306,11 @@ export function SessionLeaderboard({
                     </div>
 
                     <div className="flex items-center justify-between text-xs font-mono pt-2 border-t border-black/5 dark:border-white/5">
-                      <span className="text-slate-500 dark:text-slate-400">Point Differential:</span>
+                      <span className="text-slate-500 dark:text-slate-400">Point diff:</span>
                       <span
                         className={`font-bold ${
                           player.point_diff > 0
-                            ? "text-emerald-600 dark:text-emerald-400"
+                            ? "text-emerald-700 dark:text-emerald-400"
                             : player.point_diff < 0
                             ? "text-rose-600 dark:text-rose-400"
                             : "text-slate-500"
@@ -331,14 +331,14 @@ export function SessionLeaderboard({
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
               <input
                 type="text"
-                placeholder="Search session player..."
+                placeholder="Search players"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 className="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-emerald-500 font-mono"
               />
             </div>
             <div className="flex items-center gap-3 text-xs font-mono text-slate-500 dark:text-slate-400">
-              <span>Total wins · Minimum {MIN_QUALIFIED_GAMES} completed games</span>
+              <span>Sorted by wins · {MIN_QUALIFIED_GAMES} games to be ranked</span>
               <span className="text-slate-300 dark:text-slate-700">|</span>
               <span>Showing {mainSorted.length} {hasQualified ? "ranked" : "players"}</span>
             </div>
@@ -419,7 +419,7 @@ export function SessionLeaderboard({
                   {mainSorted.length === 0 ? (
                     <tr>
                       <td colSpan={7} className="py-8 text-center text-slate-400">
-                        No checked-in players or match records found for this session.
+                        No players or games in this session yet.
                       </td>
                     </tr>
                   ) : (
@@ -458,7 +458,7 @@ export function SessionLeaderboard({
                               </span>
                             </div>
                           </td>
-                          <td className="py-3 px-4 text-right text-emerald-600 dark:text-emerald-400 font-bold">
+                          <td className="py-3 px-4 text-right text-emerald-700 dark:text-emerald-400 font-bold">
                             {formatRating(player.skill_rating)}
                           </td>
                           <td className="py-3 px-4 text-right text-slate-600 dark:text-slate-400">
@@ -467,13 +467,13 @@ export function SessionLeaderboard({
                           <td className="py-3 px-4 text-right font-medium text-slate-700 dark:text-slate-300">
                             {player.games_won} - {player.games_lost}
                           </td>
-                          <td className="py-3 px-4 text-right font-bold text-emerald-600 dark:text-emerald-400">
+                          <td className="py-3 px-4 text-right font-bold text-emerald-700 dark:text-emerald-400">
                             {player.games_played > 0 ? `${player.win_rate}%` : "-"}
                           </td>
                           <td
                             className={`py-3 px-4 text-right font-bold ${
                               player.point_diff > 0
-                                ? "text-emerald-600 dark:text-emerald-400"
+                                ? "text-emerald-700 dark:text-emerald-400"
                                 : player.point_diff < 0
                                 ? "text-rose-600 dark:text-rose-400"
                                 : "text-slate-400"
@@ -499,7 +499,7 @@ export function SessionLeaderboard({
             <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 shadow-xs overflow-hidden">
               <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100 dark:border-slate-800">
                 <div className="text-xs font-bold font-mono text-slate-600 dark:text-slate-300">
-                  Provisional · fewer than {MIN_QUALIFIED_GAMES} games ({provisionalSorted.length})
+                  Not ranked yet · fewer than {MIN_QUALIFIED_GAMES} games ({provisionalSorted.length})
                 </div>
                 <Button
                   type="button"
@@ -532,7 +532,7 @@ export function SessionLeaderboard({
                               {player.full_name || player.display_name}
                             </div>
                             <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                              {player.win_rate}% win rate · Games played: {player.games_played} · {needed} more to qualify
+                              {player.win_rate}% win rate · Games played: {player.games_played} · {needed} more to be ranked
                             </div>
                           </div>
                         </div>
@@ -552,7 +552,7 @@ export function SessionLeaderboard({
         <div className="space-y-4">
           {visibleMatches.length === 0 ? (
             <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-8 text-center font-mono text-xs text-slate-500">
-              No matches recorded for this session yet. Matches played on facility courts will appear here in real time.
+              No games yet. They show up here as soon as they start.
             </Card>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -598,7 +598,7 @@ export function SessionLeaderboard({
                           </span>
                         )}
                         <Badge
-                          variant={isCompleted ? "outline" : "volt"}
+                          variant={isCompleted ? "outline" : "default"}
                           className="font-mono text-[9px] uppercase tracking-wider font-bold"
                         >
                           {isCompleted ? "FINAL" : "IN PLAY"}
@@ -618,7 +618,7 @@ export function SessionLeaderboard({
                         >
                           <div className="flex items-center gap-2 min-w-0">
                             {row.won ? (
-                              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden />
+                              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-400" aria-hidden />
                             ) : (
                               <span className="h-4 w-4 shrink-0 flex items-center justify-center text-slate-300 dark:text-slate-700" aria-hidden>
                                 ·
@@ -696,7 +696,7 @@ export function SessionLeaderboard({
 
       {editing && <EditResultModal match={editing} rule={rule} onClose={() => setEditing(null)} />}
 
-      {/* Share Leaderboard Modal */}
+      {/* Share standings Modal */}
       <ShareLeaderboardModal
         isOpen={showShareModal}
         onClose={() => setShowShareModal(false)}

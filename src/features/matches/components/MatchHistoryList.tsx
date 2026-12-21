@@ -121,9 +121,9 @@ export function MatchHistoryList({ initialMatches = [] }: MatchHistoryListProps)
             </p>
             <Link
               href="/sessions"
-              className="inline-flex items-center justify-center rounded-lg bg-emerald-500 px-4 py-2 font-bold text-slate-950 text-xs hover:bg-emerald-400 shadow-sm"
+              className="inline-flex items-center justify-center rounded-lg bg-volt px-4 py-2 font-bold text-slate-950 text-xs hover:bg-volt-hover shadow-sm"
             >
-              Go to Sessions
+              Go to sessions
             </Link>
           </Card>
         ) : (
@@ -175,7 +175,7 @@ export function MatchHistoryList({ initialMatches = [] }: MatchHistoryListProps)
 
                   <div className="text-right font-mono tabular-nums sm:border-l sm:border-slate-200 dark:sm:border-slate-800/80 sm:pl-6">
                     <div className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100">
-                      <span className={m.winner === "team_a" ? "text-emerald-600 dark:text-emerald-400" : "text-slate-700 dark:text-slate-300"}>
+                      <span className={m.winner === "team_a" ? "text-emerald-700 dark:text-emerald-400" : "text-slate-700 dark:text-slate-300"}>
                         {m.resultOnly ? (m.scoreA > m.scoreB ? "W" : "L") : m.scoreA}
                       </span>
                       <span className="text-slate-400 dark:text-slate-600 mx-1">:</span>
@@ -183,7 +183,7 @@ export function MatchHistoryList({ initialMatches = [] }: MatchHistoryListProps)
                         {m.resultOnly ? (m.scoreB > m.scoreA ? "W" : "L") : m.scoreB}
                       </span>
                     </div>
-                    <div className="text-[10px] text-emerald-600 dark:text-emerald-400 flex items-center justify-end gap-1 mt-0.5">
+                    <div className="text-[10px] text-emerald-700 dark:text-emerald-400 flex items-center justify-end gap-1 mt-0.5">
                       <CheckCircle2 className="h-3 w-3" /> Saved
                     </div>
                   </div>

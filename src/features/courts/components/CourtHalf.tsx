@@ -190,7 +190,7 @@ export function CourtHalf({
             disabled={plusDisabled}
             aria-label={`Add a point to ${label}`}
             className={`flex h-11 w-14 shrink-0 items-center justify-center rounded-lg text-white disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed active:scale-95 transition-transform focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500 ${
-              isA ? "bg-emerald-600 hover:bg-emerald-700" : "bg-sky-600 hover:bg-sky-700"
+              isA ? "bg-emerald-700 hover:bg-emerald-800" : "bg-sky-700 hover:bg-sky-800"
             }`}
           >
             <Plus className="h-5 w-5" />

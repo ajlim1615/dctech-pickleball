@@ -25,10 +25,6 @@
     --input: #e2e8f0;
     --ring: #059669;
     --radius: 0.5rem;
-    --court-lime: #84cc16;
-    --court-emerald: #059669;
-    --court-amber: #d97706;
-    --court-sky: #0284c7;
   }
 
   .dark {
@@ -52,11 +48,24 @@
     --border: #1e293b;
     --input: #1e293b;
     --ring: #10b981;
-    --court-lime: #d4e938;
-    --court-emerald: #10b981;
-    --court-amber: #f59e0b;
-    --court-sky: #0ea5e9;
   }
+}
+
+/*
+ * Palette: every color has one job.
+ *   slate    backgrounds, borders, text, information tags
+ *   volt     the main button in a screen area (plus the court artwork)
+ *   emerald  live / in play, active, success, links, Team 1
+ *   amber    scheduled, waiting, paused, warnings, awards
+ *   rose     errors, removing things, losses
+ *   sky      Team 2 only
+ * Outside the palette on purpose: podium medals, the Throne Room, share images,
+ * and shirt color swatches.
+ */
+@theme {
+  --color-volt: #d4e938;
+  --color-volt-hover: #c2d72f;
+  --color-volt-active: #b0c528;
 }
 
 @theme inline {

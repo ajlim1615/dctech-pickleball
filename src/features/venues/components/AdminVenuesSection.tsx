@@ -101,10 +101,10 @@ export function AdminVenuesSection({ venues, onVenuesChange }: AdminVenuesSectio
         <div>
           <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
             <MapPin className="h-4 w-4 text-emerald-500" />
-            Pickleball Venues ({activeCount})
+            Venues ({activeCount})
           </h3>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Saved venues appear in the session location picker with a clickable Google Maps link for players.
+            Pick these when you schedule a session. Players get a Google Maps link.
           </p>
         </div>
         {!isAdding && (
@@ -254,7 +254,7 @@ export function AdminVenuesSection({ venues, onVenuesChange }: AdminVenuesSectio
                         href={venue.maps_url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-[11px] text-emerald-600 dark:text-emerald-400 hover:underline truncate max-w-full"
+                        className="inline-flex items-center gap-1 text-[11px] text-emerald-700 dark:text-emerald-400 hover:underline truncate max-w-full"
                       >
                         <ExternalLink className="h-3 w-3 shrink-0" />
                         <span className="truncate">{venue.maps_url}</span>

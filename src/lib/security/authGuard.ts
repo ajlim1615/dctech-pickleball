@@ -15,7 +15,7 @@ export async function requireAuthenticatedUser(): Promise<{ error?: string; cont
   const authData = await getCurrentUser();
 
   if (!authData?.user) {
-    return { error: "Authentication required. Please sign in." };
+    return { error: "Please sign in." };
   }
 
   if (!authData.profile) {
@@ -49,7 +49,7 @@ export async function requireAuthenticatedUser(): Promise<{ error?: string; cont
 export async function requireAdminUser(): Promise<{ error?: string; context?: AuthContext }> {
   const authRes = await requireAuthenticatedUser();
   if (authRes.error || !authRes.context) {
-    return { error: authRes.error || "Authentication required." };
+    return { error: authRes.error || "Please sign in." };
   }
 
   const { role, email } = authRes.context;
@@ -70,7 +70,7 @@ export async function requireAdminUser(): Promise<{ error?: string; context?: Au
 export async function requireSystemAdmin(): Promise<{ error?: string; context?: AuthContext }> {
   const authRes = await requireAuthenticatedUser();
   if (authRes.error || !authRes.context) {
-    return { error: authRes.error || "Authentication required." };
+    return { error: authRes.error || "Please sign in." };
   }
   if (!isRootSystemAdmin(authRes.context.email)) {
     return { error: "Only the System Admin account (admin@dctechmicro.com) can do this." };

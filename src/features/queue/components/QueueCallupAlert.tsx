@@ -38,10 +38,10 @@ export function QueueCallupAlert({ courtName, callKey, onAcknowledge }: QueueCal
   return (
     <div
       role="alert"
-      className="fixed inset-x-4 top-20 z-50 mx-auto max-w-md rounded-2xl border-2 border-[#d4e938] bg-slate-950 p-4 text-slate-100 shadow-2xl sm:inset-x-auto sm:right-6"
+      className="fixed inset-x-4 top-20 z-50 mx-auto max-w-md rounded-2xl border-2 border-volt bg-slate-950 p-4 text-slate-100 shadow-2xl sm:inset-x-auto sm:right-6"
     >
       <div className="flex items-start gap-3">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#d4e938] text-slate-950">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-volt text-slate-950">
           <BellRing className="h-5 w-5" />
         </div>
         <div className="min-w-0 flex-1">

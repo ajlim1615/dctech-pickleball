@@ -26,12 +26,12 @@ export interface GuideTabDefinition {
 }
 
 export const GUIDE_TABS: GuideTabDefinition[] = [
-  { id: "rules", label: "1. Pickleball Rules 101", minRole: "player" },
-  { id: "flow", label: "2. Game Day & Features", minRole: "player" },
-  { id: "matchstyles", label: "3. Match Styles & Rotations", minRole: "player" },
-  { id: "faq", label: "4. Player FAQs", minRole: "player" },
-  { id: "staff", label: "5. Staff & Umpire Guide", minRole: "staff" },
-  { id: "admin", label: "6. Admin Operations", minRole: "admin" },
+  { id: "rules", label: "Rules", minRole: "player" },
+  { id: "flow", label: "Game day", minRole: "player" },
+  { id: "matchstyles", label: "Game modes", minRole: "player" },
+  { id: "faq", label: "Questions", minRole: "player" },
+  { id: "staff", label: "Umpires", minRole: "staff" },
+  { id: "admin", label: "Admin", minRole: "admin" },
 ];
 
 export function getVisibleGuideTabs(access: GuideRoleAccess): GuideTabDefinition[] {
@@ -58,7 +58,8 @@ export interface CoreRuleItem {
   number: string;
   badge: string;
   title: string;
-  accent: "emerald" | "sky" | "amber" | "purple" | "lime" | "rose";
+  /** Defaults to a check mark. */
+  icon?: "alert" | "trophy";
   bullets: string[];
 }
 
@@ -66,21 +67,19 @@ export const CORE_RULES: CoreRuleItem[] = [
   {
     number: "01",
     badge: "SERVICE",
-    title: "1. The Underhand Serve",
-    accent: "emerald",
+    title: "The underhand serve",
     bullets: [
       "Paddle contact must be below the waist (navel level).",
       "Swing must move in an upward arc; paddle head below wrist.",
       "Feet must stay behind the baseline, between the center line and sideline, until the ball is struck.",
-      "Must land diagonally crosscourt past the 7ft Kitchen line.",
+      "Must land diagonally crosscourt past the kitchen line.",
       "Drop Serve is allowed (dropped from natural height, struck off bounce).",
     ],
   },
   {
     number: "02",
     badge: "BOUNCE",
-    title: "2. The Two-Bounce Rule",
-    accent: "sky",
+    title: "The two-bounce rule",
     bullets: [
       "Bounce 1: Receiving team must let the serve bounce.",
       "Bounce 2: Serving team must let the return bounce.",
@@ -90,11 +89,11 @@ export const CORE_RULES: CoreRuleItem[] = [
   },
   {
     number: "03",
-    badge: "CRITICAL",
-    title: "3. The Kitchen (NVZ)",
-    accent: "amber",
+    badge: "KITCHEN",
+    title: "The kitchen (non-volley zone)",
+    icon: "alert",
     bullets: [
-      "7-foot zone on both sides of the net (Non-Volley Zone).",
+      "The 7-foot zone on each side of the net.",
       "You cannot touch the kitchen or kitchen line while volleying in the air.",
       "Momentum carrying you into the kitchen after a volley is a fault.",
       "You can stand in the kitchen any time. You just can't volley there: step in to play a ball that has bounced.",
@@ -102,9 +101,8 @@ export const CORE_RULES: CoreRuleItem[] = [
   },
   {
     number: "04",
-    badge: "ROTATION",
-    title: "4. Side-Out Scoring System",
-    accent: "purple",
+    badge: "SCORING",
+    title: "Side-out scoring",
     bullets: [
       "Only the serving team can score points.",
       "In doubles, Server 1 serves until losing a rally, then Server 2 serves.",
@@ -115,24 +113,23 @@ export const CORE_RULES: CoreRuleItem[] = [
   },
   {
     number: "05",
-    badge: "VICTORY",
-    title: "5. Game Victory (To 11, Win by 2)",
-    accent: "lime",
+    badge: "WINNING",
+    title: "Winning a game (to 11, win by 2)",
+    icon: "trophy",
     bullets: [
       "Standard games are played to 11 points.",
-      "A team must win by a minimum margin of 2 points (e.g. 11–9, 12–10, 14–12).",
-      "Fast-play or tournament sessions can be configured to 6 points (first to 6) or win/loss-only tracking.",
+      "A team must win by at least 2 points (e.g. 11–9, 12–10, 14–12).",
+      "Some sessions play first to 6, or only record who won.",
     ],
   },
   {
     number: "06",
-    badge: "BOUNDS",
-    title: "6. Official Line Call Rulings",
-    accent: "rose",
+    badge: "LINES",
+    title: "Line calls",
     bullets: [
       "Sidelines & Baselines: If the ball touches any part of the line, it is IN.",
-      "Kitchen Line on Serve: If a serve hits the NVZ kitchen line, it is a FAULT (OUT).",
-      "During live play, the kitchen line is part of the NVZ.",
+      "Kitchen Line on Serve: If a serve hits the kitchen line, it is a FAULT (OUT).",
+      "During live play, the kitchen line is part of the kitchen.",
     ],
   },
 ];
@@ -144,27 +141,27 @@ export interface FaultItem {
 
 export const OFFICIAL_FAULTS: FaultItem[] = [
   {
-    title: "Out of Bounds / Net",
-    description: "Ball hit out of the court boundaries or failing to clear the net.",
+    title: "Out or into the net",
+    description: "The ball lands out or doesn't clear the net.",
   },
   {
-    title: "Kitchen Volley Fault",
-    description: "Volleying while touching the kitchen, or momentum landing in the NVZ after hitting.",
+    title: "Volley in the kitchen",
+    description: "Volleying while touching the kitchen, or momentum carrying you in after you hit.",
   },
   {
-    title: "Two-Bounce Violation",
+    title: "Volley too early",
     description: "Volleying before the ball has bounced once on each side of the court.",
   },
   {
-    title: "Double Bounce",
+    title: "Double bounce",
     description: "Ball bouncing twice on the same side before being hit.",
   },
   {
-    title: "Body / Clothing Contact",
+    title: "Ball hits a player",
     description: "Ball touching any player, clothing, or accessory before bouncing.",
   },
   {
-    title: "Net Touch",
+    title: "Touching the net",
     description: "Touching the net, net posts, or opponent's court while the ball is in play.",
   },
 ];
@@ -175,36 +172,32 @@ export interface FlowStep {
   description: string;
   href: string;
   ctaLabel: string;
-  accent: "emerald" | "lime" | "sky" | "purple";
 }
 
 export const PLAYER_FLOW_STEPS: FlowStep[] = [
   {
     step: "01",
-    title: "RSVP & Check In to a Session",
+    title: "Say you're going",
     description:
-      'Tap "I\'m going" on upcoming scheduled sessions to RSVP. Once a session starts, check in on the session page to join the roster and view live standings.',
+      'Tap I\'m going on an upcoming session. When it starts, everyone who has arrived is shuffled into the line.',
     href: "/sessions",
-    ctaLabel: "Open Sessions",
-    accent: "emerald",
+    ctaLabel: "See sessions",
   },
   {
     step: "02",
-    title: "Join Queue & Partner Mode",
+    title: "Join the queue",
     description:
-      "Once the session is live, join the rotation as a Solo Player—or pair up with a Coworker or guest if the admin turned on Allow partners.",
+      "Came later? Tap Join queue on the session page. If the session allows partners, you can join with an employee or guest.",
     href: "/sessions",
-    ctaLabel: "Open Sessions",
-    accent: "lime",
+    ctaLabel: "See sessions",
   },
   {
     step: "03",
-    title: "Wait Estimate, Activity & Call-Up",
+    title: "Wait for your game",
     description:
-      "Track your queue position, live wait timer, session game count, estimated wait-time card, and live session activity feed. When an admin starts your game, you'll get a live call-up alert with your court.",
+      "The session page shows your place in line, a wait timer and your game count. When your game starts, you'll get an alert with your court.",
     href: "/sessions",
-    ctaLabel: "Check Session",
-    accent: "sky",
+    ctaLabel: "See sessions",
   },
 ];
 
@@ -218,55 +211,55 @@ export interface AppFeatureCard {
 
 export const PLAYER_APP_FEATURES: AppFeatureCard[] = [
   {
-    title: "Live Arena Scoreboards",
+    title: "Live scores",
     description:
-      "The home screen streams live scores, active players, and timers for all facility courts in real time without refreshing.",
+      "Home shows every court's score, players and timer as they change.",
     href: "/",
-    ctaLabel: "View Live Courts",
+    ctaLabel: "Go to Home",
     iconName: "activity",
   },
   {
-    title: "Sessions & Final Standings",
+    title: "Sessions and standings",
     description:
-      "RSVP to upcoming sessions, check in when live, follow the session activity feed and wait-time card, and share high-res leaderboard or final standings cards.",
+      "Say you're going, follow a live session, and share the final standings as an image.",
     href: "/sessions",
-    ctaLabel: "Browse Sessions",
+    ctaLabel: "See sessions",
     iconName: "calendar",
   },
   {
-    title: "Company Leaderboard & Ratings",
+    title: "Rankings and ratings",
     description:
-      `${RATING_GUIDE_COPY.start} ${RATING_GUIDE_COPY.ranked} You can tap any player's avatar to view their photo full size.`,
+      `${RATING_GUIDE_COPY.start} ${RATING_GUIDE_COPY.ranked} Tap a player's photo to see it full size.`,
     href: "/rankings",
-    ctaLabel: "View Rankings",
+    ctaLabel: "See rankings",
     iconName: "trophy",
   },
   {
-    title: "Match History",
+    title: "Results",
     description:
-      "Review completed matches across sessions, including final scores, team pairings, and court assignments.",
+      "Every finished game, with the score, teams and court.",
     href: "/matches",
-    ctaLabel: "View Matches",
+    ctaLabel: "See results",
     iconName: "history",
   },
   {
-    title: "Player Profile & Rating History",
+    title: "Your profile",
     description:
-      "Update your profile details and inspect your personal match log and rating progression over time.",
+      "Change your photo and password, and see your games and how your rating has moved.",
     href: "/profile",
-    ctaLabel: "Open Profile",
+    ctaLabel: "Go to profile",
     iconName: "user",
   },
 ];
 
 export const PARTNER_LOCK_FEATURE = {
-  badge: "FEATURE",
-  tag: "Team Pairing",
-  title: "Coworker Partner Lock",
+  badge: "OPTIONAL",
+  tag: "Same team",
+  title: "Playing with a partner",
   description:
-    'Only in sessions where the admin turned on Allow partners. When joining with "+ Coworker", the engine guarantees you stay on the same doubles team against 2 challengers.',
-  strategy: "Preserves premade doubles pairs.",
-  bestFor: "Coworkers training for doubles tournaments.",
+    'Only when the session allows partners. Join with an employee or guest and you\'ll always be on the same team.',
+  strategy: "Keeps pairs together.",
+  bestFor: "Pairs practising for a tournament.",
 };
 
 export interface FaqItem {
@@ -278,10 +271,10 @@ export const PLAYER_FAQS: FaqItem[] = [
   {
     question: "Why do some players have slightly more games than others, and how does fair matching work?",
     answer:
-      "In rotation styles, #1 in line always plays next, so waiting longest guarantees your spot. Among the first eight waiting, players with fewer games since arriving get a gentle nudge so fast and slow courts even out. Late arrivals start neutral instead of leapfrogging earlier players, and totals can still differ slightly due to arrival times, breaks, or court speeds.",
+      "In most game modes, #1 in line always plays next, so waiting longest guarantees your spot. Among the first eight waiting, players with fewer games since they arrived are more likely to be picked. Late arrivals don't jump ahead of anyone. Totals can still differ a little because of arrival times, breaks and how long games take.",
   },
   {
-    question: "What if I am called to a court but need a minute (tying shoes / arriving)?",
+    question: "What if I'm called to a court but need a minute?",
     answer:
       "Tell an admin right away. Before the first point is played, they can swap the next person in line in for you, so the court doesn't wait. You go back into the line and play in a later game.",
   },
@@ -292,29 +285,29 @@ export const PLAYER_FAQS: FaqItem[] = [
       : "To go home, tap Check out: it takes you out of the line. You can check back in once, at the back of the line; after that, ask an admin. You can't check out in the middle of a game. Need a short break instead? Ask an admin to put you on one so you keep your place.",
   },
   {
-    question: "Can I pair up with a specific colleague for Doubles?",
+    question: "Can I play with a specific partner?",
     answer:
-      'Yes, if the admin turned on Allow partners for that session. Then, in the queue on the session page, choose "+ Coworker" and pick their name from the employee list. You will be assigned to the same team when called. Otherwise everyone joins solo and the game mode makes the teams.',
+      'Yes, if the session allows partners. On the session page, use the button next to Join queue, choose Employee or Guest, and add their name. You\'ll be on the same team. Otherwise everyone joins solo and the game mode makes the teams.',
   },
   {
-    question: "How are match scores recorded and how does my rating change?",
+    question: "Who records the score, and how does my rating change?",
     answer:
-      `${RATING_GUIDE_COPY.change} ${RATING_GUIDE_COPY.start} ${RATING_GUIDE_COPY.ranked} Only administrators finalize official match scores, and they can correct a saved result if needed.`,
+      `${RATING_GUIDE_COPY.change} ${RATING_GUIDE_COPY.start} ${RATING_GUIDE_COPY.ranked} Admins save the results, and can fix one if it's wrong.`,
   },
   {
     question: "When can I join the queue for a session?",
     answer:
-      'You can tap "I\'m going" on upcoming scheduled sessions to RSVP early, while the live queue itself opens once the admin starts the session.',
+      'When an admin starts the session. Before that, tap I\'m going so they know to expect you.',
   },
   {
-    question: "What is the difference between 11-point, 6-point, and Result-Only sessions?",
+    question: "Why do some sessions play to 11, some to 6, and some without scores?",
     answer:
-      "Admins can configure each session's scoring target (11 pts win-by-2 or fast 6 pts) and whether exact point scores are tracked or only the winning team is recorded.",
+      "An admin picks this for each session: to 11 (win by 2), first to 6 for quicker games, or just recording who won.",
   },
   {
-    question: "Can I use this app on my iPhone, Android, or iPad at the venue?",
+    question: "Can I use this on my phone or tablet?",
     answer:
-      'Yes! The app is mobile-friendly with a bottom navigation bar. You can also tap "Add to Home Screen" in Safari or Chrome to install it as a standalone full-screen app.',
+      'Yes. Open it in Safari or Chrome, then choose Add to Home Screen to keep it like any other app.',
   },
 ];
 
@@ -329,26 +322,26 @@ export interface RoleGuideSection {
 
 export const STAFF_GUIDE_SECTIONS: RoleGuideSection[] = [
   {
-    title: "Court Monitor & Live Umpiring",
-    badge: "STAFF / UMPIRE",
+    title: "Umpiring a court",
+    badge: "UMPIRE",
     description:
-      "Stationed staff manage live match flow and scoring from the court's Umpire view.",
+      "Keep score for a court from its umpire view.",
     href: "/",
-    ctaLabel: "Open Live Courts",
+    ctaLabel: "See sessions",
     items: [
       {
-        label: "Access Umpire Mode",
-        detail: "Tap Umpire on your court's card on the session page to open its full-screen scoring view.",
+        label: "Open the umpire view",
+        detail: "Tap Umpire on your court's card on the session page to open it full screen.",
       },
       {
-        label: "Live Scoring & Side-Out",
+        label: "Keep score",
         detail:
-          "Increment Team A / Team B points in real time; public scoreboards update immediately via live subscriptions.",
+          "Add points for Team 1 or Team 2. Everyone sees the score change right away.",
       },
       {
-        label: "Admin Score & Queue Handoff",
+        label: "What only admins can do",
         detail:
-          "Staff handle live point tracking in Court Monitor; finalizing official match scores, fixing saved results, and calling the next 4 players are admin-only actions.",
+          "Saving the final result, fixing a saved result, and starting the next game.",
       },
     ],
   },
@@ -356,37 +349,37 @@ export const STAFF_GUIDE_SECTIONS: RoleGuideSection[] = [
 
 export const ADMIN_GUIDE_SECTIONS: RoleGuideSection[] = [
   {
-    title: "Session Lifecycle & Matchmaking Config",
+    title: "Setting up sessions",
     badge: "SESSIONS",
     description:
-      "Create, edit, start, complete, or cancel open-play sessions in Admin (/admin) with per-session rules.",
+      "Schedule, edit, start, end or cancel sessions. Each one has its own rules.",
     href: "/admin",
-    ctaLabel: "Open Admin Panel",
+    ctaLabel: "Go to Admin",
     items: [
       {
-        label: "Matchmaking Mode",
+        label: "Game mode",
         detail:
-          "Choose from all 8 session matching styles (Balanced, Social Mix, Skill Separated, Winners/Losers, Skill Courts, Mixed Doubles, King/Queen, Club Wars).",
+          "Choose how players are matched (Balanced, Social Mix, Skill Separated, Winners/Losers, Skill Courts, Mixed Doubles, King/Queen, Club Wars).",
       },
       {
-        label: "Scoring & Ranking Tags",
+        label: "Ranked and scoring",
         detail:
-          "Configure Ranked vs. Casual, target points (11 pts win-by-2 or 6 pts), and point-by-point vs. win/loss-only tracking.",
+          "Choose ranked or casual, play to 11 (win by 2) or 6, and record scores or just who won.",
       },
       {
-        label: "Per-Session Courts, Partners & Spread",
+        label: "Courts, partners and rating gap",
         detail:
-          "Set a custom court count per session, toggle Allow partners on/off, and configure the max rating spread for Skill Separated mode.",
+          "Set how many courts, whether partners can join together, and the biggest rating gap for Skill Separated.",
       },
     ],
   },
   {
-    title: "Courts, Staff & Queue Controls",
-    badge: "OPERATIONS",
+    title: "Running courts and the queue",
+    badge: "COURTS",
     description:
-      "Full operational control over venue courts, staff assignments, and live queue order.",
+      "What you can change while a session is on.",
     href: "/admin",
-    ctaLabel: "Manage Operations",
+    ctaLabel: "Go to Admin",
     items: [
       {
         label: "Courts",
@@ -394,39 +387,39 @@ export const ADMIN_GUIDE_SECTIONS: RoleGuideSection[] = [
           "Add a court (you'll name it) or remove an empty one with its ×. Set a free court to Open, Maintenance or Reserved; a court shows In play by itself while a game is on it.",
       },
       {
-        label: "Staff Assignment",
-        detail: "Assign or unassign staff umpires to specific courts.",
+        label: "Umpires",
+        detail: "Assign an umpire to a court, or take them off it.",
       },
       {
-        label: "Live Queue Tools & No-Show Swaps",
+        label: "Queue changes and no-shows",
         detail:
-          "Add players to the line, tap a name in the line to remove or check them out, and tap a player on a live court to replace them, switch teams or mark a no-show (with Undo). Tap a name on an Up Next match to swap that player, then start it on an open court. Saving a result never starts the next game by itself.",
+          "Add players to the line, tap a name in the line to remove or check them out, and tap a player on a live court to replace them, switch teams or mark a no-show (with Undo). Tap a name on an Up Next game to swap that player, then start it on an open court. Saving a result never starts the next game by itself.",
       },
       {
-        label: "Result Correction & Activity Audit",
+        label: "Fixing results and checking activity",
         detail:
-          "Fix a saved match result from the session or leaderboard (recalculating ratings) and inspect timestamped session events in the Admin Activity Audit tab.",
+          "Fix a saved result from the session's Games tab; ratings are recalculated. The Activity tab in Admin shows who did what, and when.",
       },
     ],
   },
   {
-    title: "Player Directory & Walk-Ins",
+    title: "Players and walk-ins",
     badge: "PLAYERS",
     description:
-      "Manage employee accounts, ratings, and on-site walk-in participants.",
+      "Manage accounts and ratings, and add people who turn up on the day.",
     href: "/admin",
-    ctaLabel: "Open Directory",
+    ctaLabel: "Go to Admin",
     items: [
       {
-        label: "Walk-In Players",
-        detail: "Quickly register walk-in players so they can check in and join the queue immediately.",
+        label: "Walk-ins",
+        detail: "Add someone from the session page and they can go straight into the queue.",
       },
       {
-        label: "Turning Accounts On or Off",
+        label: "Turning accounts on or off",
         detail: "Any admin can turn a player's account on or off from the Players tab. It can be switched back at any time.",
       },
       {
-        label: "System Admin Only",
+        label: "System Admin only",
         detail:
           "Only the System Admin account (admin@dctechmicro.com) can change a player's rating, name or email, remove a profile photo, make someone an admin or a player, and reset a password. A new or changed email must be a @dctechmicro.com address, and becomes what the player signs in with. A reset puts the password back to the starting one; the player sets a new password the next time they sign in.",
       },

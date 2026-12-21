@@ -31,7 +31,7 @@ export function MonthlyChampionsStrip({
           className="inline-flex items-center gap-1.5 text-sm font-extrabold text-slate-900 dark:text-slate-100"
         >
           <Crown className="h-4 w-4 text-[#c8961e] dark:text-[#f5c84c]" aria-hidden />
-          Past Monthly Champions
+          Past monthly champions
         </h2>
         <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
           {champions.length} {champions.length === 1 ? "month" : "months"}

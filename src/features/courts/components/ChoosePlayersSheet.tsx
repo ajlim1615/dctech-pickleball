@@ -22,7 +22,7 @@ export function ChoosePlayersSheet({
   perSide,
   pending,
   gamesPlayed,
-  actionLabel = "Fill Court",
+  actionLabel = "Start game",
   pendingLabel = "Starting…",
   onFill,
   onClose,
@@ -106,9 +106,9 @@ export function ChoosePlayersSheet({
           aria-pressed={selected}
           className={`flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-left text-sm cursor-pointer focus-visible:outline-2 focus-visible:outline-emerald-500 ${
             inA
-              ? "border-emerald-500 bg-emerald-600 text-white"
+              ? "border-emerald-500 bg-emerald-700 text-white"
               : inB
-                ? "border-sky-500 bg-sky-600 text-white"
+                ? "border-sky-500 bg-sky-700 text-white"
                 : "border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 hover:border-emerald-500"
           }`}
         >
@@ -176,7 +176,7 @@ export function ChoosePlayersSheet({
               type="button"
               disabled={!full || pending}
               onClick={() => onFill(state.teamA, state.teamB, fromBreak)}
-              className="min-h-11 rounded-xl bg-emerald-600 text-sm font-bold text-white disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-emerald-500"
+              className="min-h-11 rounded-xl bg-volt text-sm font-bold text-slate-950 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-emerald-500"
             >
               {pending ? pendingLabel : actionLabel}
             </button>

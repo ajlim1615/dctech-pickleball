@@ -78,7 +78,7 @@ export function PlayerStatsModal({
                     <img src={player.avatar_url} alt="" className="h-full w-full object-cover" />
                   </button>
                 ) : (
-                  <div className="relative flex h-16 w-16 sm:h-20 sm:w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-2 border-emerald-500/50 bg-slate-100 dark:bg-slate-950 font-mono text-2xl font-bold text-emerald-600 dark:text-emerald-400 shadow-md">
+                  <div className="relative flex h-16 w-16 sm:h-20 sm:w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-2 border-emerald-500/50 bg-slate-100 dark:bg-slate-950 font-mono text-2xl font-bold text-emerald-700 dark:text-emerald-400 shadow-md">
                     {player.full_name?.slice(0, 2).toUpperCase() || "DC"}
                   </div>
                 )}
@@ -88,7 +88,7 @@ export function PlayerStatsModal({
                     <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-slate-100">
                       {player.full_name || player.display_name}
                     </h2>
-                    <Badge variant="volt" className="text-xs font-mono font-bold">
+                    <Badge variant="default" className="text-xs font-mono font-bold">
                       {player.rank === null
                         ? isMonthly
                           ? "Unranked"
@@ -108,9 +108,6 @@ export function PlayerStatsModal({
                     <Badge variant="secondary" className="text-[10px] font-mono uppercase">
                       {player.role}
                     </Badge>
-                    <span className="text-[11px] text-slate-500 dark:text-slate-400 font-mono">
-                      Verified DCTECH Player
-                    </span>
                   </div>
                 </div>
               </div>
@@ -135,14 +132,14 @@ export function PlayerStatsModal({
 
               <Card className="border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 p-3.5 text-center shadow-2xs">
                 <div className="text-[10px] font-mono text-slate-500 dark:text-slate-400 font-bold uppercase">GAMES WON</div>
-                <div className="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">
+                <div className="text-2xl font-extrabold text-slate-900 dark:text-slate-100 mt-0.5">
                   {player.games_won}
                 </div>
               </Card>
 
               <Card className="border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 p-3.5 text-center shadow-2xs">
                 <div className="text-[10px] font-mono text-slate-500 dark:text-slate-400 font-bold uppercase">WIN RATE</div>
-                <div className="text-2xl font-extrabold text-emerald-700 dark:text-[#d4e938] mt-0.5">
+                <div className="text-2xl font-extrabold text-slate-900 dark:text-slate-100 mt-0.5">
                   {player.win_rate}%
                 </div>
               </Card>
@@ -151,13 +148,13 @@ export function PlayerStatsModal({
                 <div className="text-[10px] font-mono text-slate-500 dark:text-slate-400 font-bold uppercase">
                   {isMonthly ? "POINT DIFF" : "SKILL RATING"}
                 </div>
-                <div className="text-2xl font-extrabold text-sky-600 dark:text-sky-400 mt-0.5 font-mono">
+                <div className="text-2xl font-extrabold text-slate-900 dark:text-slate-100 mt-0.5 font-mono">
                   {isMonthly ? formatPointDiff(player.point_diff) : formatRating(player.skill_rating)}
                 </div>
               </Card>
             </div>
 
-            {/* Recent Match History Section */}
+            {/* Games by session Section */}
             <div className="space-y-3">
               <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800/80 pb-2 gap-2">
                 {selectedSession ? (
@@ -172,7 +169,7 @@ export function PlayerStatsModal({
                 ) : (
                   <h3 className="font-bold text-sm text-slate-900 dark:text-slate-100 flex items-center gap-2">
                     <Trophy className="h-4 w-4 text-emerald-500" />
-                    {isMonthly && periodLabel ? `${periodLabel} Match History` : "Recent Match History"}
+                    {isMonthly && periodLabel ? `${periodLabel} Match History` : "Games by session"}
                   </h3>
                 )}
                 <span className="text-xs font-mono text-slate-500 truncate">
@@ -187,13 +184,13 @@ export function PlayerStatsModal({
               {isLoadingMatches ? (
                 <div className="py-8 text-center text-xs font-mono text-slate-400 space-y-2">
                   <Loader2 className="h-5 w-5 animate-spin mx-auto text-emerald-500" />
-                  <p>Loading match history...</p>
+                  <p>Loading games…</p>
                 </div>
               ) : sessionGroups.length === 0 ? (
                 <div className="py-8 text-center text-xs font-mono text-slate-400 space-y-1.5 bg-slate-50 dark:bg-slate-950/40 rounded-xl border border-dashed border-slate-200 dark:border-slate-800">
                   <Trophy className="h-5 w-5 text-slate-400 dark:text-slate-600 mx-auto" />
-                  <p className="text-slate-700 dark:text-slate-300 font-semibold">No Logged Matches</p>
-                  <p className="text-slate-500 text-[11px]">This player has not finished any recorded open-play matches yet.</p>
+                  <p className="text-slate-700 dark:text-slate-300 font-semibold">No games yet</p>
+                  <p className="text-slate-500 text-[11px]">Finished games will show up here.</p>
                 </div>
               ) : selectedSession ? (
                 <div className="divide-y divide-slate-200 dark:divide-slate-800/60 max-h-80 overflow-y-auto pr-1">
@@ -226,13 +223,13 @@ export function PlayerStatsModal({
                           <div className="text-[11px] font-mono text-slate-600 dark:text-slate-400 space-y-0.5">
                             {m.partner && (
                               <div className="flex items-center gap-1 text-emerald-700 dark:text-emerald-400">
-                                <span className="font-semibold text-slate-500 dark:text-slate-400">🤝 Partner:</span>
+                                <span className="font-semibold text-slate-500 dark:text-slate-400">Partner:</span>
                                 <span className="font-bold">{m.partner}</span>
                               </div>
                             )}
                             {m.opponents && (
                               <div className="flex items-center gap-1 text-slate-600 dark:text-slate-300">
-                                <span className="font-semibold text-slate-400">⚔️ vs:</span>
+                                <span className="font-semibold text-slate-400">vs</span>
                                 <span className="font-medium text-slate-700 dark:text-slate-200">{m.opponents}</span>
                               </div>
                             )}
@@ -259,7 +256,7 @@ export function PlayerStatsModal({
                           <div className="flex items-center gap-2 flex-wrap">
                             {placementLabel && (
                               <Badge
-                                variant={group.placement?.rank === 1 ? "volt" : "secondary"}
+                                variant={group.placement?.rank === 1 ? "amber" : "secondary"}
                                 className="text-[10px] font-mono font-bold py-0.5 px-1.5 shrink-0"
                               >
                                 {placementLabel}
@@ -278,7 +275,7 @@ export function PlayerStatsModal({
                             </span>
                             <span>·</span>
                             <span>
-                              {group.matches.length} {group.matches.length === 1 ? "Match" : "Matches"}
+                              {group.matches.length} {group.matches.length === 1 ? "game" : "games"}
                             </span>
                           </div>
                         </div>
@@ -291,7 +288,7 @@ export function PlayerStatsModal({
                           className="min-h-10 sm:min-h-8 shrink-0 text-xs font-semibold cursor-pointer"
                         >
                           <Eye className="h-3.5 w-3.5 mr-1" />
-                          View matches
+                          View games
                         </Button>
                       </div>
                     );

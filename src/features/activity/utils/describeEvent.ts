@@ -156,10 +156,10 @@ export function describeEvent(
           const winners = team(aWon ? teams.teamA : teams.teamB);
           const losers = team(aWon ? teams.teamB : teams.teamA);
           const scoreSuffix = resultOnly ? "" : ` (${aWon ? `${a}-${b}` : `${b}-${a}`})`;
-          return `${gameLoc ?? "Match"}: ${winners} beat ${losers}${scoreSuffix}`;
+          return `${gameLoc ?? "Game"}: ${winners} beat ${losers}${scoreSuffix}`;
         }
         if (teams) {
-          return `${gameLoc ?? "Match"}: ${team(teams.teamA)} vs ${team(teams.teamB)} finished ${a}-${b}`;
+          return `${gameLoc ?? "Game"}: ${team(teams.teamA)} vs ${team(teams.teamB)} finished ${a}-${b}`;
         }
         return resultOnly
           ? `${gameLoc ?? "A game"} finished`

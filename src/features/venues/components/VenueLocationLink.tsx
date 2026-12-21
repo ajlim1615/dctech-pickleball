@@ -27,7 +27,7 @@ export function VenueLocationLink({
       target="_blank"
       rel="noopener noreferrer"
       title={`Open ${location} in Google Maps`}
-      className={`inline-flex items-center gap-1 underline decoration-dotted underline-offset-4 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors ${className}`}
+      className={`inline-flex items-center gap-1 underline decoration-dotted underline-offset-4 hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors ${className}`}
     >
       <span>{location}</span>
       <ExternalLink className="h-3 w-3 shrink-0 opacity-75" />

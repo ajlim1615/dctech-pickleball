@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Activity, PlayCircle, Trophy, User, ShieldCheck } from "lucide-react";
+import { House, PlayCircle, Trophy, User, ShieldCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useClientUserProfile } from "@/hooks/useClientUserProfile";
 
@@ -16,7 +16,7 @@ export function MobileBottomNav() {
   if (isLoginPage || !userRole) return null;
 
   const navItems = [
-    { label: "Courts", href: "/", icon: Activity },
+    { label: "Home", href: "/", icon: House },
     { label: "Sessions", href: "/sessions", icon: PlayCircle },
     { label: "Rankings", href: "/rankings", icon: Trophy },
     { label: "Profile", href: "/profile", icon: User },
@@ -39,7 +39,7 @@ export function MobileBottomNav() {
               className={cn(
                 "flex flex-col items-center justify-center flex-1 py-1.5 px-1 text-[10px] font-mono transition-all rounded-xl active:scale-90 select-none",
                 isActive
-                  ? "text-emerald-600 dark:text-[#d4e938] font-bold"
+                  ? "text-emerald-700 dark:text-emerald-400 font-bold"
                   : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
               )}
             >

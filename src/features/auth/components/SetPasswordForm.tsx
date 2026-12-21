@@ -22,7 +22,7 @@ export function SetPasswordForm({ email }: { email?: string }) {
         setMessage({ type: "error", text: res.error });
         setLoading(false);
       } else {
-        setMessage({ type: "success", text: "Password set! Taking you to the arena..." });
+        setMessage({ type: "success", text: "Password set! Taking you in…" });
         window.location.href = "/";
       }
     } catch (err) {
@@ -63,7 +63,7 @@ export function SetPasswordForm({ email }: { email?: string }) {
           line safe.
         </CardDescription>
         {email && (
-          <p className="text-[11px] font-mono text-emerald-600 dark:text-emerald-400/80">{email}</p>
+          <p className="text-[11px] font-mono text-emerald-700 dark:text-emerald-400/80">{email}</p>
         )}
       </CardHeader>
 
@@ -73,12 +73,12 @@ export function SetPasswordForm({ email }: { email?: string }) {
             role={message.type === "error" ? "alert" : "status"}
             className={`flex items-start gap-2.5 rounded-lg border p-3 text-xs ${
               message.type === "error"
-                ? "border-rose-500/30 bg-rose-50 dark:bg-red-950/40 text-rose-700 dark:text-red-300"
+                ? "border-rose-500/30 bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300"
                 : "border-emerald-500/30 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300"
             }`}
           >
             {message.type === "error" ? (
-              <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-rose-500 dark:text-red-400" />
+              <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-rose-500 dark:text-rose-400" />
             ) : (
               <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5 text-emerald-500 dark:text-emerald-400" />
             )}
@@ -121,11 +121,11 @@ export function SetPasswordForm({ email }: { email?: string }) {
             />
           </div>
 
-          <Button type="submit" disabled={loading} variant="default" className="w-full font-semibold mt-2">
+          <Button type="submit" disabled={loading} variant="volt" className="w-full font-semibold mt-2">
             {loading ? (
               <span className="flex items-center gap-2">
                 <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-slate-950 border-t-transparent" />
-                Saving...
+                Saving…
               </span>
             ) : (
               <span className="flex items-center gap-2">

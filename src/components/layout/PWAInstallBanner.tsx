@@ -84,7 +84,7 @@ export function PWAInstallBanner() {
         </div>
         <div className="text-xs">
           <div className="font-bold text-slate-900 dark:text-slate-100">Install DCTECH | Pickleball</div>
-          <div className="text-slate-500 dark:text-slate-400">Add to home screen for court alerts</div>
+          <div className="text-slate-500 dark:text-slate-400">Add it to your home screen for court alerts</div>
         </div>
       </div>
 

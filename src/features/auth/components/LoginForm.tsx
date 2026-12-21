@@ -36,14 +36,14 @@ export function LoginForm() {
         setMessage({ type: "error", text: res.error });
         setLoading(false);
       } else if (res?.success) {
-        setMessage({ type: "success", text: "Signed in! Redirecting to arena..." });
+        setMessage({ type: "success", text: "Signed in! Taking you in…" });
         window.location.href = "/";
       }
     } catch (err) {
       console.error("Auth submit error:", err);
       setMessage({
         type: "error",
-        text: err instanceof Error ? err.message : "An unexpected error occurred. Please try again.",
+        text: err instanceof Error ? err.message : "Something went wrong. Please try again.",
       });
       setLoading(false);
     }
@@ -66,7 +66,7 @@ export function LoginForm() {
           DCTECH <span className="text-emerald-500 font-normal">|</span> Pickleball
         </CardTitle>
         <CardDescription className="text-xs text-slate-500 dark:text-slate-400">
-          DCTECH Employee Pickleball & Open Play Platform
+          Open play for DCTECH employees
         </CardDescription>
       </CardHeader>
 
@@ -76,12 +76,12 @@ export function LoginForm() {
           <div
             className={`flex items-start gap-2.5 rounded-lg border p-3 text-xs ${
               message.type === "error"
-                ? "border-rose-500/30 bg-rose-50 dark:bg-red-950/40 text-rose-700 dark:text-red-300"
+                ? "border-rose-500/30 bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300"
                 : "border-emerald-500/30 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300"
             }`}
           >
             {message.type === "error" ? (
-              <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-rose-500 dark:text-red-400" />
+              <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-rose-500 dark:text-rose-400" />
             ) : (
               <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5 text-emerald-500 dark:text-emerald-400" />
             )}
@@ -149,7 +149,7 @@ export function LoginForm() {
                 onClick={() => setShowPassword((v) => !v)}
                 aria-label={showPassword ? "Hide password" : "Show password"}
                 aria-pressed={showPassword}
-                className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 focus-visible:outline-none focus-visible:text-emerald-600 cursor-pointer"
+                className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 focus-visible:outline-none focus-visible:text-emerald-700 cursor-pointer"
               >
                 {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
@@ -159,17 +159,17 @@ export function LoginForm() {
           <Button
             type="submit"
             disabled={loading}
-            variant="default"
+            variant="volt"
             className="w-full font-semibold mt-2"
           >
             {loading ? (
               <span className="flex items-center gap-2">
                 <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-slate-950 border-t-transparent" />
-                Processing...
+                Signing in…
               </span>
             ) : (
               <span className="flex items-center gap-2">
-                Sign In to Courts <ArrowRight className="h-4 w-4" />
+                Sign in <ArrowRight className="h-4 w-4" />
               </span>
             )}
           </Button>
@@ -179,7 +179,7 @@ export function LoginForm() {
         <div className="pt-2 flex flex-col items-center gap-2 border-t border-slate-100 dark:border-slate-800/80 text-xs">
           <div className="text-center space-y-1.5">
             <p className="text-slate-600 dark:text-slate-400">
-              Default password for DCTECH colleagues:{" "}
+              First time here? Your password is{" "}
               <code className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 font-mono font-bold">
                 dctech123
               </code>

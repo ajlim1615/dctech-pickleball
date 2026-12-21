@@ -104,8 +104,8 @@ async function prepareQrDataUrl(file: File): Promise<string> {
 
 /**
  * Optional event logistics fields for Create & Edit Session forms:
- * Theme (Everyone or Men / Women), Fee, Account Name, Account # / Payment Info,
- * Player cap, Inclusions (quick chips + custom), What to bring, and Sponsor.
+ * Theme (Everyone or Men / Women), Fee, Account name, Account number,
+ * Player limit, Inclusions (quick chips + custom), What to bring, and Sponsor.
  */
 export function SessionEventDetailsFields({
   defaultValues,
@@ -183,12 +183,12 @@ export function SessionEventDetailsFields({
         </span>
       </div>
 
-      {/* Row 1: Theme / Dress code (Everyone vs Men / Women) */}
+      {/* Row 1: Dress code (Everyone vs Men / Women) */}
       <div className="space-y-2 rounded-xl border border-slate-200/80 dark:border-slate-800/90 bg-slate-50/50 dark:bg-slate-900/40 p-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <label className="text-xs font-medium text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
             <Palette className="h-3.5 w-3.5 text-emerald-500 shrink-0" aria-hidden />
-            Theme / Dress code
+            Dress code
           </label>
           <input type="hidden" name="themeMode" value={themeMode} />
           <div
@@ -241,8 +241,7 @@ export function SessionEventDetailsFields({
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div className="space-y-1">
-              <span className="text-[11px] font-semibold text-sky-700 dark:text-sky-300 flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-sky-500" aria-hidden />
+              <span className="text-[11px] font-semibold text-slate-700 dark:text-slate-300">
                 Men
               </span>
               <div className="relative flex items-center">
@@ -262,8 +261,7 @@ export function SessionEventDetailsFields({
             </div>
 
             <div className="space-y-1">
-              <span className="text-[11px] font-semibold text-pink-700 dark:text-pink-300 flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-pink-500" aria-hidden />
+              <span className="text-[11px] font-semibold text-slate-700 dark:text-slate-300">
                 Women
               </span>
               <div className="relative flex items-center">
@@ -285,7 +283,7 @@ export function SessionEventDetailsFields({
         )}
       </div>
 
-      {/* Row 2: Fee, Account Name, Account # / Payment Info */}
+      {/* Row 2: Fee, Account name, Account number */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
         <div className="space-y-1.5">
           <label className="text-xs font-medium text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
@@ -305,7 +303,7 @@ export function SessionEventDetailsFields({
         <div className="space-y-1.5">
           <label className="text-xs font-medium text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
             <User className="h-3.5 w-3.5 text-emerald-500 shrink-0" aria-hidden />
-            Account Name
+            Account name
           </label>
           <input
             type="text"
@@ -320,7 +318,7 @@ export function SessionEventDetailsFields({
         <div className="space-y-1.5">
           <label className="text-xs font-medium text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
             <CreditCard className="h-3.5 w-3.5 text-emerald-500 shrink-0" aria-hidden />
-            Account # / Payment Info
+            Account number
           </label>
           <input
             type="text"
@@ -422,7 +420,7 @@ export function SessionEventDetailsFields({
       <div className="space-y-2">
         <label className="text-xs font-medium text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
           <PackageCheck className="h-3.5 w-3.5 text-emerald-500 shrink-0" aria-hidden />
-          Inclusions
+          What&apos;s included
         </label>
         <input type="hidden" name="inclusions" value={combinedInclusions} />
         <div className="flex flex-wrap gap-1.5">
@@ -451,12 +449,12 @@ export function SessionEventDetailsFields({
           value={customInclusions}
           onChange={(e) => setCustomInclusions(e.target.value)}
           maxLength={250}
-          placeholder="Other inclusions (comma-separated, e.g. Gatorade, Prizes)"
+          placeholder="Anything else, separated by commas (e.g. Gatorade, prizes)"
           className={inputClass}
         />
       </div>
 
-      {/* Row 4: What to bring, Player cap, Sponsor */}
+      {/* Row 4: What to bring, Player limit, Sponsor */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
         <div className="space-y-1.5">
           <label className="text-xs font-medium text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
@@ -476,7 +474,7 @@ export function SessionEventDetailsFields({
         <div className="space-y-1.5">
           <label className="text-xs font-medium text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
             <Users className="h-3.5 w-3.5 text-emerald-500 shrink-0" aria-hidden />
-            Player cap
+            Player limit
           </label>
           <input
             type="number"

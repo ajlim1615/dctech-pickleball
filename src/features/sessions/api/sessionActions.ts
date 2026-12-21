@@ -246,7 +246,7 @@ export async function createSession(formData: FormData) {
   const trackScores = (formData.get("trackScores") as string | null) !== "false";
 
   if (!rawTitle || !startTime || !endTime) {
-    return { error: "Session title, start time, and end time are required." };
+    return { error: "Add a session name, start time and end time." };
   }
 
   const title = sanitizeString(rawTitle);
@@ -488,7 +488,7 @@ export async function checkInToSession(sessionId: string, playerId?: string) {
   let targetPlayerId = playerId;
 
   const { data: { user: me } } = await supabase.auth.getUser();
-  if (!me) return { error: "Authentication required to check in." };
+  if (!me) return { error: "Sign in to check in." };
   if (!targetPlayerId) {
     targetPlayerId = me.id;
   } else if (targetPlayerId !== me.id) {
@@ -523,7 +523,7 @@ export async function checkInToSession(sessionId: string, playerId?: string) {
     .eq("id", targetPlayerId)
     .single();
   if (profile?.email?.toLowerCase() === "admin@dctechmicro.com") {
-    return { error: "The System Admin account (admin@dctechmicro.com) is a non-playing administrator and cannot check in to play." };
+    return { error: "The System Admin account (admin@dctechmicro.com) doesn't play, so it can't check in." };
   }
   if (profile && isGuestProfile(profile) && parseSessionMetadata(sessionRow?.description).isRanked) {
     return { error: GUEST_RANKED_MESSAGE };
@@ -570,7 +570,7 @@ export async function checkOutOfSession(sessionId: string, playerId?: string) {
   const { data: { user } } = await supabase.auth.getUser();
 
   if (!user) {
-    return { error: "Authentication required to check out." };
+    return { error: "Sign in to check out." };
   }
 
   let targetPlayerId = playerId;

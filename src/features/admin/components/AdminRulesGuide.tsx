@@ -62,7 +62,7 @@ const PHASES: { id: string; label: string; when: string; icon: typeof Sunrise; s
         title: <>Start the session</>,
         detail: (
           <>
-            <Btn>Start session</Btn> shuffles everyone going into the line and opens the courts. Anyone else joins at
+            <Btn>Start session</Btn> asks who has arrived. Everyone you tick is shuffled into the line. Anyone else joins at
             the back with <Btn>Join queue</Btn>, or you can use <Btn>Add players</Btn>.
           </>
         ),
@@ -72,9 +72,9 @@ const PHASES: { id: string; label: string; when: string; icon: typeof Sunrise; s
         title: <>Put players on courts</>,
         detail: (
           <>
-            <Btn>Start Up Next</Btn> or <Btn>Choose Players</Btn> on an open court, or <Btn>Fill open courts</Btn> for all of them.
-            When a game is saved the court frees up and shows the next Up Next match. Tap Start when you&apos;re ready.
-            To change an Up Next match, tap a player&apos;s name on its card and pick who takes their spot.
+            <Btn>Start Up Next</Btn> or <Btn>Choose players</Btn> on an open court, or <Btn>Fill open courts</Btn> for all of them.
+            When a game is saved the court frees up and shows the next Up Next game. Tap Start when you&apos;re ready.
+            To change an Up Next game, tap a player&apos;s name on its card and pick who takes their spot.
           </>
         ),
       },
@@ -94,7 +94,7 @@ const PHASES: { id: string; label: string; when: string; icon: typeof Sunrise; s
         detail: (
           <>
             Win/loss only: tap the side that won, then <Btn>Record win</Btn>. Scored games: count the points, then{" "}
-            <Btn>Submit result</Btn>. Ranked games update ratings straight away.
+            <Btn>Save result</Btn>. Ranked games update ratings straight away.
           </>
         ),
       },
@@ -143,7 +143,7 @@ const PHASES: { id: string; label: string; when: string; icon: typeof Sunrise; s
         title: <>Fix a wrong result</>,
         detail: (
           <>
-            Session standings → Match logs → <Btn>Fix result</Btn>. Ratings are recalculated for that game.
+            Session page → Games → <Btn>Fix result</Btn>. Ratings are recalculated for that game.
           </>
         ),
       },
@@ -152,7 +152,7 @@ const PHASES: { id: string; label: string; when: string; icon: typeof Sunrise; s
 ];
 
 const PICKING = [
-  "The line is in arrival order. Everyone going starts in a random order, then each finished game goes to the back.",
+  "The line is in arrival order. Everyone there at the start is put in a random order, then each finished game goes to the back.",
   "For each court the app looks at the first few people in line, and always takes whoever is first.",
   "The session's game mode picks the best group of 4 from them: close ratings, fewer repeat partners and opponents.",
   "Partners who joined together stay together, but only when the session allows partners.",
@@ -222,7 +222,7 @@ export function AdminRulesGuide() {
             >
               <div className="flex items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 px-4 py-3">
                 <h3 className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-slate-100">
-                  <Icon className="h-4 w-4 text-emerald-600 dark:text-emerald-400" aria-hidden />
+                  <Icon className="h-4 w-4 text-emerald-700 dark:text-emerald-400" aria-hidden />
                   {phase.label}
                   <span className="font-normal text-slate-400 dark:text-slate-500">{phase.when}</span>
                 </h3>
@@ -244,7 +244,7 @@ export function AdminRulesGuide() {
                         onClick={() => toggle(key)}
                         className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-emerald-500 ${
                           isDone
-                            ? "border-emerald-600 bg-emerald-600 text-white"
+                            ? "border-emerald-600 bg-emerald-700 text-white"
                             : "border-slate-300 dark:border-slate-600 hover:border-emerald-500"
                         }`}
                       >
@@ -274,7 +274,7 @@ export function AdminRulesGuide() {
         {/* How players are picked */}
         <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/80 shadow-sm p-4 space-y-3">
           <h3 className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-slate-100">
-            <Users className="h-4 w-4 text-emerald-600 dark:text-emerald-400" aria-hidden />
+            <Users className="h-4 w-4 text-emerald-700 dark:text-emerald-400" aria-hidden />
             How players are picked
           </h3>
           <ul className="space-y-2">
@@ -315,13 +315,13 @@ export function AdminRulesGuide() {
                   <td className="py-2 pr-2 text-slate-700 dark:text-slate-300">{row.action}</td>
                   <td className="py-2 text-center">
                     {row.admins ? (
-                      <Check className="mx-auto h-4 w-4 text-emerald-600 dark:text-emerald-400" aria-label="Yes" />
+                      <Check className="mx-auto h-4 w-4 text-emerald-700 dark:text-emerald-400" aria-label="Yes" />
                     ) : (
                       <span className="text-slate-300 dark:text-slate-600" aria-label="No">–</span>
                     )}
                   </td>
                   <td className="py-2 text-center">
-                    <Check className="mx-auto h-4 w-4 text-emerald-600 dark:text-emerald-400" aria-label="Yes" />
+                    <Check className="mx-auto h-4 w-4 text-emerald-700 dark:text-emerald-400" aria-label="Yes" />
                   </td>
                 </tr>
               ))}

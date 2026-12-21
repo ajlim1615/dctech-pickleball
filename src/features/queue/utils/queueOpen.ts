@@ -8,7 +8,7 @@ import type { SessionStatus } from "@/types";
 export function queueClosedReason(status: SessionStatus | null | undefined): string | null {
   if (status === "active") return null;
   if (status === "scheduled") {
-    return "The line opens when the session starts. Tap \"I'm going\" to be shuffled into it.";
+    return "The line opens when the session starts. Tap \"I'm going\" so admins know to expect you.";
   }
   return "This session is not open for queueing.";
 }

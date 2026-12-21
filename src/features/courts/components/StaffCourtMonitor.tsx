@@ -181,12 +181,12 @@ export function StaffCourtMonitor({
   function handleSideOut() {
     if (serverNumber === 1) {
       setServerNumber(2);
-      showNotice(`Rotated to Server #2 for Team ${servingTeam}`);
+      showNotice(`Server 2 now serving for Team ${servingTeam}`);
     } else {
       const nextTeam = servingTeam === "A" ? "B" : "A";
       setServerNumber(1);
       setServingTeam(nextTeam);
-      showNotice(`Side Out! Turnover to Team ${nextTeam} (Server #1)`);
+      showNotice(`Side out. Now serving: Team ${nextTeam} (Server #1)`);
     }
 
     if (typeof window !== "undefined" && "vibrate" in navigator) {
@@ -198,7 +198,7 @@ export function StaffCourtMonitor({
 
   async function handleStartManualMatch() {
     if (!sessionId) {
-      alert("No active session scheduled. Please schedule a session in Admin panel first.");
+      alert("No session is live. Start one in Admin first.");
       return;
     }
 
@@ -207,7 +207,7 @@ export function StaffCourtMonitor({
 
     const required = format === "doubles" ? 2 : 1;
     if (teamAPlayers.length < required || teamBPlayers.length < required) {
-      alert(`Please select all players for ${format === "doubles" ? "Doubles (2 per team)" : "Singles (1 per team)"}.`);
+      alert(`Choose every player for ${format === "doubles" ? "Doubles (2 per team)" : "Singles (1 per team)"}.`);
       return;
     }
 
@@ -221,7 +221,7 @@ export function StaffCourtMonitor({
       });
 
       if (res?.error || !res.matchId) {
-        alert(res?.error || "Failed to start match");
+        alert(res?.error || "The game couldn't start");
       } else {
         setActiveMatchId(res.matchId);
         const nameA = employees.filter((e) => teamAPlayers.includes(e.id)).map((e) => e.full_name || e.display_name).join(" & ");
@@ -232,7 +232,7 @@ export function StaffCourtMonitor({
         setScoreB(0);
         setServingTeam("A");
         setServerNumber(2);
-        showNotice("Match started live on court!");
+        showNotice("Game started.");
         router.refresh();
       }
     });
@@ -244,9 +244,9 @@ export function StaffCourtMonitor({
     startTransition(async () => {
       const res = await callNextUp(sessionId, courtId, 4);
       if (res?.error) {
-        showNotice(`Queue empty or error: ${res.error}`);
+        showNotice(`Couldn't start the next game: ${res.error}`);
       } else {
-        showNotice(`Next players called from the queue to ${courtName}!`);
+        showNotice(`Next players sent to ${courtName}.`);
         setScoreA(0);
         setScoreB(0);
         setServerNumber(2);
@@ -321,18 +321,18 @@ export function StaffCourtMonitor({
     return (
       <div className="mx-auto max-w-2xl px-4 py-12">
         <Card className="border-emerald-500/40 bg-white dark:bg-slate-900/90 text-center p-8 space-y-5 shadow-2xl backdrop-blur-md">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 shadow-xs">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 shadow-xs">
             <Trophy className="h-8 w-8" />
           </div>
           <div className="space-y-1">
             <h2 className="text-2xl font-extrabold text-slate-900 dark:text-slate-100">
-              Match Completed & Recorded!
+              Game saved
             </h2>
-            <p className="text-sm font-mono text-emerald-600 dark:text-emerald-400 font-bold">
-              {trackScores ? `Final Score: ${scoreA} – ${scoreB} (${winner} Victory)` : `${winner} Victory`}
+            <p className="text-sm font-mono text-emerald-700 dark:text-emerald-400 font-bold">
+              {trackScores ? `${winner} won ${Math.max(scoreA, scoreB)}–${Math.min(scoreA, scoreB)}` : `${winner} won`}
             </p>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Player skill ratings and leaderboard standings have been updated.
+              Standings are up to date. Ranked games also update ratings.
             </p>
           </div>
 
@@ -355,7 +355,7 @@ export function StaffCourtMonitor({
               }}
               className="text-xs"
             >
-              Umpire Next Match
+              Umpire next game
             </Button>
           </div>
         </Card>
@@ -385,26 +385,26 @@ export function StaffCourtMonitor({
       <div className="w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-5 shadow-2xl cursor-default">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-500/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
+              <div className="h-10 w-10 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-500/30 flex items-center justify-center text-emerald-700 dark:text-emerald-400 shrink-0">
                 <Trophy className="h-5 w-5" />
               </div>
               <div>
                 <h3 className="text-base font-extrabold text-slate-900 dark:text-slate-100">
-                  Finalize Match Score
+                  Save this result?
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
                   {trackScores ? (
                     <>
-                      Record final score: <span className="font-bold text-emerald-600 dark:text-emerald-400">{scoreA} – {scoreB}</span> for {courtName}?
+                      Final score: <span className="font-bold text-emerald-700 dark:text-emerald-400">{scoreA} – {scoreB}</span> for {courtName}?
                     </>
                   ) : (
                     <>
-                      Record a win for <span className="font-bold text-emerald-600 dark:text-emerald-400">{winningTeamName}</span> on {courtName}?
+                      Record a win for <span className="font-bold text-emerald-700 dark:text-emerald-400">{winningTeamName}</span> on {courtName}?
                     </>
                   )}
                 </p>
                 <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">
-                  This will update player ratings and free the court.
+                  This frees the court. Ranked games also update ratings.
                 </p>
               </div>
             </div>
@@ -424,16 +424,16 @@ export function StaffCourtMonitor({
               disabled={isPending}
               className="inline-flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors disabled:opacity-50"
             >
-              Keep Playing
+              Keep playing
             </button>
             <button
               type="button"
               onClick={confirmFinalizeGame}
               disabled={isPending}
-              className="inline-flex items-center justify-center rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 text-xs font-bold shadow-sm transition-colors disabled:opacity-50 gap-1.5 cursor-pointer"
+              className="inline-flex items-center justify-center rounded-lg bg-volt hover:bg-volt-hover text-slate-950 px-4 py-2 text-xs font-bold shadow-sm transition-colors disabled:opacity-50 gap-1.5 cursor-pointer"
             >
               <Trophy className="h-3.5 w-3.5" />
-              {isPending ? "Recording..." : "Confirm & Record Score"}
+              {isPending ? "Saving…" : "Save result"}
             </button>
           </div>
       </div>
@@ -454,8 +454,8 @@ export function StaffCourtMonitor({
           <span className="px-2 py-0.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 font-mono text-[10px] font-bold text-slate-600 dark:text-slate-300">
             {describeRule(rule)}
           </span>
-          <Badge variant="volt" className="text-xs font-mono">
-            STAFF UMPIRE MODE
+          <Badge variant="default" className="text-xs font-mono">
+            UMPIRE
           </Badge>
           <CourtStatusIndicator status={activeMatchId ? "occupied" : (court?.status || "available")} />
         </div>
@@ -478,13 +478,13 @@ export function StaffCourtMonitor({
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-100">{courtName} Umpire Monitor</h1>
+                <h1 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-100">{courtName}</h1>
                 <Badge variant="default" className="text-[10px] font-mono">
                   ACTIVE
                 </Badge>
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400 font-mono">
-                Assigned Referee: <span className="text-emerald-600 dark:text-emerald-400 font-bold">{court?.assigned_staff?.full_name || "Sports Staff"}</span>
+                Umpire: <span className="text-emerald-700 dark:text-emerald-400 font-bold">{court?.assigned_staff?.full_name || "Not assigned"}</span>
               </p>
             </div>
           </div>
@@ -499,7 +499,7 @@ export function StaffCourtMonitor({
                 className="text-xs font-mono font-bold"
               >
                 <BellRing className="h-3.5 w-3.5 mr-1" />
-                Call Queue
+                Start next game
               </Button>
             )}
           </div>
@@ -511,14 +511,14 @@ export function StaffCourtMonitor({
         <div className="space-y-4">
           <Card className="border-emerald-500/40 bg-emerald-50/40 dark:bg-emerald-950/20 p-6 space-y-4 shadow-sm text-center">
             <div className="space-y-1">
-              <div className="mx-auto inline-flex items-center justify-center p-2 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 mb-1">
+              <div className="mx-auto inline-flex items-center justify-center p-2 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 mb-1">
                 <Zap className="h-6 w-6" />
               </div>
               <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100">
-                {courtName} is Ready for Next Rotation
+                {courtName} is open
               </h3>
               <p className="text-xs text-slate-600 dark:text-slate-400 max-w-md mx-auto leading-relaxed">
-                Click below to automatically call the next 4 players from the active paddle queue, balance teams by skill rating, and start live referee scoring immediately.
+                Start a game with the next 4 players from the queue, or choose the players yourself.
               </p>
             </div>
 
@@ -532,7 +532,7 @@ export function StaffCourtMonitor({
                 className="w-full sm:w-auto font-bold text-xs h-11 px-6 shadow-md shadow-emerald-500/10 font-mono"
               >
                 <Zap className="h-4 w-4 mr-2" />
-                {isPending ? "Assigning Queued Players..." : "⚡ Auto-Call Next 4 Players from Queue"}
+                {isPending ? "Starting…" : "Start next game from queue"}
               </Button>
 
               <Button
@@ -542,7 +542,7 @@ export function StaffCourtMonitor({
                 onClick={() => setShowManualSetup(!showManualSetup)}
                 className="w-full sm:w-auto text-xs font-mono"
               >
-                {showManualSetup ? "Hide Manual Setup" : "Manual Player Override"}
+                {showManualSetup ? "Hide player list" : "Choose players"}
               </Button>
             </div>
           </Card>
@@ -552,10 +552,10 @@ export function StaffCourtMonitor({
             <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 p-6 space-y-4 shadow-sm">
               <div className="text-center space-y-1">
                 <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100">
-                  Manual Custom Match Setup
+                  Choose players
                 </h4>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Pick specific players manually from the directory.
+                  Pick who plays on each team.
                 </p>
               </div>
 
@@ -590,15 +590,15 @@ export function StaffCourtMonitor({
               {/* Player Selection Dropdowns */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
                 <div className="rounded-xl border border-emerald-500/30 bg-slate-50 dark:bg-slate-950/60 p-4 space-y-3">
-                  <span className="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400 uppercase">
-                    TEAM 1 PLAYERS
+                  <span className="text-xs font-mono font-bold text-emerald-700 dark:text-emerald-400 uppercase">
+                    TEAM 1
                   </span>
                   <select
                     value={selectedP1}
                     onChange={(e) => setSelectedP1(e.target.value)}
                     className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-xs text-slate-800 dark:text-slate-200 focus:border-emerald-500 focus:outline-none font-mono"
                   >
-                    <option value="">-- Select Player 1 --</option>
+                    <option value="">Player 1</option>
                     {activeEmployees.map((e) => (
                       <option key={e.id} value={e.id}>
                         {e.full_name || e.display_name} ({e.skill_rating.toFixed(2)})
@@ -612,7 +612,7 @@ export function StaffCourtMonitor({
                       onChange={(e) => setSelectedP2(e.target.value)}
                       className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-xs text-slate-800 dark:text-slate-200 focus:border-emerald-500 focus:outline-none font-mono"
                     >
-                      <option value="">-- Select Player 2 --</option>
+                      <option value="">Player 2</option>
                       {activeEmployees.map((e) => (
                         <option key={e.id} value={e.id}>
                           {e.full_name || e.display_name} ({e.skill_rating.toFixed(2)})
@@ -624,14 +624,14 @@ export function StaffCourtMonitor({
 
                 <div className="rounded-xl border border-sky-500/30 bg-slate-50 dark:bg-slate-950/60 p-4 space-y-3">
                   <span className="text-xs font-mono font-bold text-sky-600 dark:text-sky-400 uppercase">
-                    TEAM 2 PLAYERS
+                    TEAM 2
                   </span>
                   <select
                     value={selectedP3}
                     onChange={(e) => setSelectedP3(e.target.value)}
                     className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-xs text-slate-800 dark:text-slate-200 focus:border-emerald-500 focus:outline-none font-mono"
                   >
-                    <option value="">-- Select Player 1 --</option>
+                    <option value="">Player 1</option>
                     {activeEmployees.map((e) => (
                       <option key={e.id} value={e.id}>
                         {e.full_name || e.display_name} ({e.skill_rating.toFixed(2)})
@@ -645,7 +645,7 @@ export function StaffCourtMonitor({
                       onChange={(e) => setSelectedP4(e.target.value)}
                       className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-xs text-slate-800 dark:text-slate-200 focus:border-emerald-500 focus:outline-none font-mono"
                     >
-                      <option value="">-- Select Player 2 --</option>
+                      <option value="">Player 2</option>
                       {activeEmployees.map((e) => (
                         <option key={e.id} value={e.id}>
                           {e.full_name || e.display_name} ({e.skill_rating.toFixed(2)})
@@ -665,7 +665,7 @@ export function StaffCourtMonitor({
                 className="w-full font-bold text-xs h-11 shadow-md shadow-emerald-500/10"
               >
                 <Play className="h-4 w-4 mr-2" />
-                {isPending ? "Starting Match..." : "Start Custom Match on this Court"}
+                {isPending ? "Starting…" : "Start game"}
               </Button>
             </Card>
           )}
@@ -708,7 +708,7 @@ export function StaffCourtMonitor({
                 GAME WON BY {winningTeamName?.toUpperCase()} ({Math.max(scoreA, scoreB)} – {Math.min(scoreA, scoreB)})!
               </div>
               <p className="text-xs text-slate-600 dark:text-slate-300 font-sans">
-                Game over ({describeRule(rule)}). Tap &quot;Complete Game & Record Score&quot; below to record the match stats and free the court for the next queue pod.
+                Game over ({describeRule(rule)}). Tap Save result below to record it and free the court.
               </p>
             </div>
           )}
@@ -716,14 +716,14 @@ export function StaffCourtMonitor({
           {/* Official Pickleball Announcer Box */}
           <div className="rounded-2xl border-2 border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-6 text-center space-y-2 font-mono shadow-sm">
             <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-widest flex items-center justify-center gap-1.5">
-              <Volume2 className="h-4 w-4 text-emerald-600 dark:text-[#d4e938]" />
-              OFFICIAL PICKLEBALL CALL
+              <Volume2 className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
+              SCORE TO CALL
             </span>
-            <div className="text-5xl sm:text-6xl font-black text-emerald-700 dark:text-[#d4e938] tracking-tight">
+            <div className="text-5xl sm:text-6xl font-black text-emerald-700 dark:text-emerald-400 tracking-tight">
               {pickleballCall}
             </div>
             <div className="text-xs text-slate-600 dark:text-slate-400">
-              Serving: <span className="text-emerald-600 dark:text-emerald-400 font-bold">Team {servingTeam}</span> • Server #{serverNumber}
+              Serving: <span className="text-emerald-700 dark:text-emerald-400 font-bold">Team {servingTeam}</span> • Server #{serverNumber}
             </div>
           </div>
 
@@ -738,14 +738,14 @@ export function StaffCourtMonitor({
               }`}
             >
               <div className="flex items-center justify-between">
-                <span className="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400 uppercase">
+                <span className="text-xs font-mono font-bold text-emerald-700 dark:text-emerald-400 uppercase">
                   TEAM 1 {servingTeam === "A" ? "(SERVING)" : ""}
                 </span>
                 {servingTeam === "A" ? (
                   <button
                     type="button"
                     onClick={handleToggleServerNumber}
-                    title="Click to toggle Server 1 vs 2"
+                    title="Switch between server 1 and 2"
                     className="cursor-pointer transition-transform hover:scale-105"
                   >
                     <Badge variant="default" className="text-[10px] font-mono">
@@ -756,9 +756,9 @@ export function StaffCourtMonitor({
                   <button
                     type="button"
                     onClick={() => handleSetServingTeam("A")}
-                    className="text-[10px] font-mono text-slate-400 hover:text-emerald-600 hover:underline"
+                    className="text-[10px] font-mono text-slate-400 hover:text-emerald-700 hover:underline"
                   >
-                    Set Serving
+                    Set as serving
                   </button>
                 )}
               </div>
@@ -773,10 +773,10 @@ export function StaffCourtMonitor({
                   label={teamAName}
                   onCommit={setScoreA}
                   disabled={isPending}
-                  className="text-7xl font-black font-mono text-emerald-600 dark:text-emerald-400 py-1"
+                  className="text-7xl font-black font-mono text-emerald-700 dark:text-emerald-400 py-1"
                 />
               ) : (
-                <div className="text-7xl font-black font-mono text-emerald-600 dark:text-emerald-400 py-1">
+                <div className="text-7xl font-black font-mono text-emerald-700 dark:text-emerald-400 py-1">
                   {scoreA}
                 </div>
               )}
@@ -798,7 +798,7 @@ export function StaffCourtMonitor({
                   size="icon"
                   onClick={() => handlePointForTeam("A")}
                   disabled={isGameWon}
-                  className="h-12 w-12 rounded-xl text-lg font-bold shadow-md shadow-emerald-500/20 disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="bg-emerald-700 hover:bg-emerald-800 text-white h-12 w-12 rounded-xl text-lg font-bold shadow-md shadow-emerald-500/20 disabled:opacity-40 disabled:cursor-not-allowed"
                   title={isGameWon ? "Game over" : "Add 1 point"}
                 >
                   <Plus className="h-6 w-6" />
@@ -822,7 +822,7 @@ export function StaffCourtMonitor({
                   <button
                     type="button"
                     onClick={handleToggleServerNumber}
-                    title="Click to toggle Server 1 vs 2"
+                    title="Switch between server 1 and 2"
                     className="cursor-pointer transition-transform hover:scale-105"
                   >
                     <Badge variant="sky" className="text-[10px] font-mono">
@@ -835,7 +835,7 @@ export function StaffCourtMonitor({
                     onClick={() => handleSetServingTeam("B")}
                     className="text-[10px] font-mono text-slate-400 hover:text-sky-600 hover:underline"
                   >
-                    Set Serving
+                    Set as serving
                   </button>
                 )}
               </div>
@@ -871,11 +871,11 @@ export function StaffCourtMonitor({
                 </Button>
                 <Button
                   type="button"
-                  variant="volt"
+                  variant="default"
                   size="icon"
                   onClick={() => handlePointForTeam("B")}
                   disabled={isGameWon}
-                  className="h-12 w-12 rounded-xl text-lg font-bold shadow-md shadow-emerald-500/20 disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="bg-sky-700 hover:bg-sky-800 text-white h-12 w-12 rounded-xl text-lg font-bold shadow-md shadow-emerald-500/20 disabled:opacity-40 disabled:cursor-not-allowed"
                   title={isGameWon ? "Game over" : "Add 1 point"}
                 >
                   <Plus className="h-6 w-6" />
@@ -891,10 +891,10 @@ export function StaffCourtMonitor({
               variant="outline"
               size="lg"
               onClick={handleSideOut}
-              className="font-mono text-xs font-bold border-amber-500/40 text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/30 h-12"
+              className="font-mono text-xs font-bold border-amber-500/40 text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/30 h-12"
             >
               <RotateCcw className="h-4 w-4 mr-2 shrink-0" />
-              Side Out / Rotate Server
+              Next server / side out
             </Button>
 
             {FINISH_EARLY_ENABLED && (
@@ -917,17 +917,17 @@ export function StaffCourtMonitor({
               disabled={isPending || !isGameWon}
               className={`font-mono text-xs font-bold h-12 px-4 transition-all flex items-center justify-center gap-2 ${
                 isGameWon
-                  ? "bg-emerald-500 hover:bg-emerald-400 text-slate-950 ring-4 ring-emerald-500/30 font-black shadow-lg cursor-pointer"
+                  ? "bg-volt hover:bg-volt-hover text-slate-950 ring-4 ring-volt/30 font-black shadow-lg cursor-pointer"
                   : "opacity-50 cursor-not-allowed bg-slate-100 dark:bg-slate-800/80 text-slate-400 dark:text-slate-500 border border-slate-200 dark:border-slate-700"
               }`}
             >
               <Trophy className={`h-4 w-4 shrink-0 ${isGameWon ? "text-slate-950" : "text-slate-400"}`} />
               <span className="truncate">
                 {isPending
-                  ? "Finalizing Game..."
+                  ? "Saving…"
                   : isGameWon
-                  ? `Finalize Victory (${scoreA} – ${scoreB})`
-                  : `Play ${describeRule(rule)} to complete`}
+                  ? `Save result (${scoreA}–${scoreB})`
+                  : `Playing ${describeRule(rule)}`}
               </span>
             </Button>
           </div>

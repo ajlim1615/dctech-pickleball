@@ -154,7 +154,7 @@ export function WhosGoing({
         </div>
         <div className="flex items-center gap-3">
           {error && (
-            <p role="alert" className="text-xs font-medium text-red-600 dark:text-red-400">
+            <p role="alert" className="text-xs font-medium text-rose-600 dark:text-rose-400">
               {error}
             </p>
           )}
@@ -169,7 +169,7 @@ export function WhosGoing({
               }}
               className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
             >
-              <UserPlus className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+              <UserPlus className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" />
               {showAdd ? "Close" : "Add player"}
             </button>
           )}
@@ -240,7 +240,7 @@ export function WhosGoing({
                           <span
                             className={`h-4 w-4 shrink-0 rounded flex items-center justify-center border ${
                               selected
-                                ? "border-emerald-600 bg-emerald-600 text-white"
+                                ? "border-emerald-600 bg-emerald-700 text-white"
                                 : "border-slate-300 dark:border-slate-600"
                             }`}
                           >
@@ -270,7 +270,7 @@ export function WhosGoing({
                   type="button"
                   onClick={handleAddSelected}
                   disabled={isAdding || selectedIds.length === 0}
-                  className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50 cursor-pointer"
+                  className="rounded-lg bg-volt px-3 py-1.5 text-xs font-semibold text-slate-950 hover:bg-volt-hover disabled:opacity-50 cursor-pointer"
                 >
                   {isAdding
                     ? "Adding…"
@@ -293,8 +293,8 @@ export function WhosGoing({
                         : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950/60 text-slate-600 dark:text-slate-400"
                     }`}
                   >
-                    <div>Guest / Non-Employee</div>
-                    <div className="text-[10px] font-normal opacity-75">No login · Casual only</div>
+                    <div>Guest</div>
+                    <div className="text-[10px] font-normal opacity-75">Not an employee · casual only</div>
                   </button>
                   <button
                     type="button"
@@ -305,8 +305,8 @@ export function WhosGoing({
                         : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950/60 text-slate-600 dark:text-slate-400"
                     }`}
                   >
-                    <div>DCTECH Employee</div>
-                    <div className="text-[10px] font-normal opacity-75">Unregistered coworker</div>
+                    <div>DCTECH employee</div>
+                    <div className="text-[10px] font-normal opacity-75">Not in the app yet</div>
                   </button>
                 </div>
               ) : (
@@ -363,7 +363,7 @@ export function WhosGoing({
                 <button
                   type="submit"
                   disabled={isAdding || !walkInName.trim()}
-                  className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50 cursor-pointer"
+                  className="rounded-lg bg-volt px-3 py-1.5 text-xs font-semibold text-slate-950 hover:bg-volt-hover disabled:opacity-50 cursor-pointer"
                 >
                   {isAdding ? "Adding…" : "Add to Who's going"}
                 </button>
@@ -375,7 +375,7 @@ export function WhosGoing({
 
       {rsvps.length === 0 ? (
         <p className="text-sm text-slate-500 dark:text-slate-400">
-          Be the first: tap I&apos;m going and you&apos;ll be shuffled into the line when it starts.
+          No one yet. Be the first to tap I&apos;m going.
         </p>
       ) : (
         <ul
@@ -448,7 +448,7 @@ export function WhosGoing({
                         onClick={() => handleRemove(r.playerId)}
                         disabled={isRemoving}
                         aria-label={`Confirm removing ${labelName}`}
-                        className="rounded-md bg-red-600 px-2 py-0.5 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-50 cursor-pointer"
+                        className="rounded-md bg-rose-600 px-2 py-0.5 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-50 cursor-pointer"
                       >
                         Remove
                       </button>
@@ -469,7 +469,7 @@ export function WhosGoing({
                       disabled={isRemoving}
                       aria-label={`Remove ${labelName} from Who's going`}
                       title={`Remove ${r.name}`}
-                      className="h-7 w-7 shrink-0 rounded-full flex items-center justify-center text-slate-400 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/40 dark:hover:text-red-400 disabled:opacity-50 cursor-pointer transition-opacity"
+                      className="h-7 w-7 shrink-0 rounded-full flex items-center justify-center text-slate-400 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40 dark:hover:text-rose-400 disabled:opacity-50 cursor-pointer transition-opacity"
                     >
                       <X className="h-3.5 w-3.5" />
                     </button>

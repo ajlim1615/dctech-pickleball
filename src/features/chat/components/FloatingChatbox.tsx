@@ -350,7 +350,7 @@ export function FloatingChatbox() {
 
     if (error) {
       setMessages(previous);
-      setErrorMsg("Could not delete message.");
+      setErrorMsg("The message couldn't be deleted.");
     }
   }
 
@@ -390,7 +390,7 @@ export function FloatingChatbox() {
                 setConfirmAction(null);
                 setIsOpen(false);
               }}
-              aria-label="Close chatbox"
+              aria-label="Close chat"
               className="rounded-lg p-1.5 text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-200/60 dark:hover:bg-slate-800 transition-colors cursor-pointer"
             >
               <X className="h-4 w-4" />
@@ -529,7 +529,7 @@ export function FloatingChatbox() {
                         <div
                           className={`max-w-[82%] rounded-2xl px-3 py-2 text-xs leading-relaxed break-words shadow-2xs ${
                             isMine
-                              ? "bg-emerald-600 text-white rounded-br-xs"
+                              ? "bg-emerald-700 text-white rounded-br-xs"
                               : "bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 rounded-bl-xs"
                           }`}
                         >
@@ -565,7 +565,7 @@ export function FloatingChatbox() {
               value={draft}
               onChange={(e) => setDraft(e.target.value.slice(0, MAX_CHAT_LENGTH))}
               maxLength={MAX_CHAT_LENGTH}
-              placeholder="Type a message..."
+              placeholder="Type a message"
               aria-label="Chat message"
               className="flex-1 min-w-0 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-xs text-slate-900 dark:text-slate-100 placeholder-slate-500 dark:placeholder-slate-400 focus:border-emerald-500 focus:outline-none"
             />
@@ -579,7 +579,7 @@ export function FloatingChatbox() {
               type="submit"
               disabled={isSending || !draft.trim()}
               aria-label="Send message"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-white shadow-xs transition-colors shrink-0 cursor-pointer"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-700 hover:bg-emerald-800 disabled:opacity-40 text-white shadow-xs transition-colors shrink-0 cursor-pointer"
             >
               <Send className="h-3.5 w-3.5" />
             </button>
@@ -606,16 +606,16 @@ export function FloatingChatbox() {
                 })`
               : "Open chat"
           }
-          className="inline-flex items-center gap-2 rounded-full border border-emerald-500/40 bg-slate-900/95 dark:bg-emerald-600 text-white px-4 py-2.5 text-xs font-extrabold shadow-lg backdrop-blur-md hover:scale-[1.02] active:scale-95 transition-all cursor-pointer"
+          className="inline-flex items-center gap-2 rounded-full border border-emerald-500/40 bg-slate-900/95 dark:bg-emerald-700 text-white px-4 py-2.5 text-xs font-extrabold shadow-lg backdrop-blur-md hover:scale-[1.02] active:scale-95 transition-all cursor-pointer"
         >
-          <MessageCircle className="h-4 w-4 text-[#d4e938] dark:text-white" />
+          <MessageCircle className="h-4 w-4 text-emerald-400 dark:text-white" />
           <span>Chat</span>
           {unreadMessageCount > 0 && (
             <span
               title={`${unreadMessageCount} unread ${
                 unreadMessageCount === 1 ? "message" : "messages"
               }`}
-              className="inline-flex min-w-5 h-5 items-center justify-center rounded-full bg-[#d4e938] dark:bg-slate-950 text-slate-950 dark:text-[#d4e938] px-1.5 text-[10px] font-mono font-black tabular-nums shadow-2xs"
+              className="inline-flex min-w-5 h-5 items-center justify-center rounded-full bg-emerald-400 dark:bg-slate-950 text-slate-950 dark:text-emerald-400 px-1.5 text-[10px] font-mono font-black tabular-nums shadow-2xs"
             >
               {unreadMessageCount}
             </span>

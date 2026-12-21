@@ -51,7 +51,7 @@ function FormDots({ form }: { form: MatchOutcome[] }) {
               ? "bg-emerald-500"
               : outcome === "L"
                 ? "bg-rose-400/80 dark:bg-rose-500/80"
-                : "bg-amber-400"
+                : "bg-slate-300 dark:bg-slate-600"
           }`}
         />
       ))}
@@ -79,9 +79,9 @@ export function RankingsLadder({
       return <ArrowUpDown className="h-3 w-3 opacity-40 group-hover:opacity-100 transition-opacity" />;
     }
     return sortOrder === "asc" ? (
-      <ArrowUp className="h-3 w-3 text-emerald-600 dark:text-[#d4e938]" />
+      <ArrowUp className="h-3 w-3 text-emerald-700 dark:text-emerald-400" />
     ) : (
-      <ArrowDown className="h-3 w-3 text-emerald-600 dark:text-[#d4e938]" />
+      <ArrowDown className="h-3 w-3 text-emerald-700 dark:text-emerald-400" />
     );
   }
 
@@ -144,7 +144,7 @@ export function RankingsLadder({
                     : "text-slate-400 dark:text-slate-500";
             const diffColor =
               player.point_diff > 0
-                ? "text-emerald-600 dark:text-emerald-400"
+                ? "text-emerald-700 dark:text-emerald-400"
                 : player.point_diff < 0
                   ? "text-rose-600 dark:text-rose-400"
                   : "text-slate-500 dark:text-slate-400";
@@ -190,14 +190,14 @@ export function RankingsLadder({
                     <div className="flex items-center gap-1.5 min-w-0">
                       <span className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">{name}</span>
                       {isMe && (
-                        <span className="shrink-0 rounded-full bg-emerald-600/15 dark:bg-[#d4e938]/15 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wide text-emerald-700 dark:text-[#d4e938]">
+                        <span className="shrink-0 rounded-full bg-emerald-600/15 dark:bg-emerald-500/15 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wide text-emerald-700 dark:text-emerald-400">
                           You
                         </span>
                       )}
                       {player.win_streak >= HOT_STREAK_MIN && (
                         <span
                           title={`${player.win_streak}-game win streak`}
-                          className="shrink-0 inline-flex items-center gap-0.5 rounded-full bg-orange-500/15 px-1.5 py-0.5 font-mono text-[9px] font-bold text-orange-600 dark:text-orange-400"
+                          className="shrink-0 inline-flex items-center gap-0.5 rounded-full bg-amber-500/15 px-1.5 py-0.5 font-mono text-[9px] font-bold text-amber-700 dark:text-amber-400"
                         >
                           <Flame className="h-2.5 w-2.5" aria-hidden />
                           {player.win_streak}W
@@ -236,7 +236,7 @@ export function RankingsLadder({
                     type="button"
                     onClick={() => onView(player)}
                     aria-label={`View ${name}'s stats`}
-                    className="sm:hidden h-9 w-9 inline-flex items-center justify-center rounded-lg text-slate-500 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                    className="sm:hidden h-9 w-9 inline-flex items-center justify-center rounded-lg text-slate-500 hover:text-emerald-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                   >
                     <Eye className="h-4 w-4" aria-hidden />
                   </button>
@@ -244,7 +244,7 @@ export function RankingsLadder({
 
                 {isMonthly ? (
                   <>
-                    <span className="hidden sm:block text-center font-mono text-sm font-bold tabular-nums text-emerald-600 dark:text-emerald-400">{player.win_rate}%</span>
+                    <span className="hidden sm:block text-center font-mono text-sm font-bold tabular-nums text-slate-900 dark:text-slate-100">{player.win_rate}%</span>
                     <span className="hidden sm:block text-center font-mono text-sm tabular-nums text-slate-700 dark:text-slate-300">{player.games_played}</span>
                     <span className={`hidden sm:block text-right font-mono text-sm font-bold tabular-nums ${diffColor}`}>
                       {formatPointDiff(player.point_diff)}
@@ -254,7 +254,7 @@ export function RankingsLadder({
                   <>
                     <span className="hidden sm:block text-center font-mono text-sm tabular-nums text-slate-700 dark:text-slate-300">{player.games_played}</span>
                     <span className="hidden sm:block text-center font-mono text-sm tabular-nums text-slate-700 dark:text-slate-300">{player.games_won}</span>
-                    <span className="hidden sm:block text-right font-mono text-sm font-bold tabular-nums text-emerald-600 dark:text-emerald-400">{player.win_rate}%</span>
+                    <span className="hidden sm:block text-right font-mono text-sm font-bold tabular-nums text-slate-900 dark:text-slate-100">{player.win_rate}%</span>
                   </>
                 )}
 
@@ -263,7 +263,7 @@ export function RankingsLadder({
                     variant="ghost"
                     size="sm"
                     onClick={() => onView(player)}
-                    className="text-xs text-slate-600 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+                    className="text-xs text-slate-600 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-400 hover:bg-slate-100 dark:hover:bg-slate-800"
                   >
                     <Eye className="h-3.5 w-3.5 mr-1" aria-hidden /> View
                   </Button>

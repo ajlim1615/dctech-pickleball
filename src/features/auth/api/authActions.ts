@@ -16,7 +16,7 @@ export async function signInWithEmail(formData: FormData) {
 
   const validation = SignInSchema.safeParse({ email: rawEmail, password: rawPassword });
   if (!validation.success) {
-    return { error: validation.error.issues[0]?.message || "Invalid credentials." };
+    return { error: validation.error.issues[0]?.message || "That email or password isn't right. Try again." };
   }
 
   const { email, password } = validation.data;
@@ -185,11 +185,11 @@ export async function updateUserPassword(formData: FormData) {
   const confirmPassword = formData.get("confirmPassword") as string;
 
   if (!newPassword || newPassword.length < 6) {
-    return { error: "New password must be at least 6 characters long." };
+    return { error: "Your new password needs at least 6 characters." };
   }
 
   if (newPassword !== confirmPassword) {
-    return { error: "New password and confirmation password do not match." };
+    return { error: "The two new passwords don't match." };
   }
 
   if (newPassword === DEFAULT_PASSWORD) {
@@ -200,7 +200,7 @@ export async function updateUserPassword(formData: FormData) {
   const { data: { user }, error: userError } = await supabase.auth.getUser();
 
   if (userError || !user || !user.email) {
-    return { error: "Authentication required. Please sign in again." };
+    return { error: "Please sign in again." };
   }
 
   // If current password was provided, verify it first
@@ -210,7 +210,7 @@ export async function updateUserPassword(formData: FormData) {
       password: currentPassword,
     });
     if (verifyError) {
-      return { error: "Incorrect current password. Please check and try again." };
+      return { error: "Your current password isn't right. Try again." };
     }
   }
 
@@ -233,7 +233,7 @@ export async function updateUserPassword(formData: FormData) {
   }
 
   revalidatePath("/", "layout");
-  return { success: true, message: "Password updated successfully!" };
+  return { success: true, message: "Password changed." };
 }
 
 function split_email(email: string): string {

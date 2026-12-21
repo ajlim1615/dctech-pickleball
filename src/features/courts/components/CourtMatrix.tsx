@@ -188,9 +188,9 @@ export function CourtMatrix({
       {courtsToDisplay.length === 0 ? (
         <div className="rounded-[1.75rem] border border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/40 p-12 text-center space-y-3 font-mono text-xs text-slate-500 dark:text-slate-400 shadow-sm">
           <Activity className="h-8 w-8 text-slate-400 dark:text-slate-600 mx-auto animate-pulse" />
-          <p className="text-slate-900 dark:text-slate-200 font-bold text-sm">No Courts Match Filter</p>
+          <p className="text-slate-900 dark:text-slate-200 font-bold text-sm">No courts yet</p>
           <p className="text-slate-500 max-w-sm mx-auto">
-            Switch filter to &quot;All Courts&quot; to monitor the full arena matrix.
+            Courts show up here once they&apos;re added.
           </p>
         </div>
       ) : (

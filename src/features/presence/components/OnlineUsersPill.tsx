@@ -38,7 +38,7 @@ function OnlineUsersPopover({
     >
       <div className="flex items-center justify-between gap-2 px-2.5 py-2 border-b border-slate-100 dark:border-slate-800/80 mb-1">
         <span className="text-xs font-extrabold tracking-tight text-slate-900 dark:text-slate-100">
-          Online Now
+          Online now
         </span>
         <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
           {activeCount} active
@@ -81,7 +81,7 @@ function OnlineUsersPopover({
                       {user.displayName}
                     </span>
                     {isMe && (
-                      <span className="shrink-0 text-[10px] font-mono font-semibold text-emerald-600 dark:text-emerald-400">
+                      <span className="shrink-0 text-[10px] font-mono font-semibold text-emerald-700 dark:text-emerald-400">
                         (You)
                       </span>
                     )}

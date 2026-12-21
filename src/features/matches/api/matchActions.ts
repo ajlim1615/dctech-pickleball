@@ -92,12 +92,12 @@ export async function finalizeMatch(
     winner: options?.winner ?? null,
   });
   if (!validation.success) {
-    return { error: validation.error.issues[0]?.message || "Invalid match score parameters." };
+    return { error: validation.error.issues[0]?.message || "That score isn't valid. Check it and try again." };
   }
 
   // Only admins score games; finish_match enforces the same in the database.
   const auth = await requireAdminUser();
-  if (auth.error || !auth.context) return { error: auth.error || "Authentication required to finalize match." };
+  if (auth.error || !auth.context) return { error: auth.error || "Sign in to save results." };
   const user = { id: auth.context.userId };
 
   const supabase = await createClient();

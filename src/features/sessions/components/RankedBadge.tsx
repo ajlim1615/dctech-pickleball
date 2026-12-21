@@ -1,40 +1,34 @@
 import { Trophy, Smile, LayoutGrid, Shuffle } from "lucide-react";
 import { parseSessionMetadata } from "@/lib/utils";
 import { DEFAULT_COURT_COUNT } from "@/lib/constants";
-import { MATCHING_STYLE_REGISTRY, type MatchingStyleAccent } from "@/features/queue/constants/matchingStyles";
+import { MATCHING_STYLE_REGISTRY } from "@/features/queue/constants/matchingStyles";
 
-const QUEUE_MODE_TONES: Record<MatchingStyleAccent, { light: string; dark: string }> = {
-  emerald: {
-    light: "border-emerald-500/40 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300",
-    dark: "border-emerald-400/40 bg-emerald-950/60 text-emerald-200",
-  },
-  purple: {
-    light: "border-purple-500/40 bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300",
-    dark: "border-purple-400/40 bg-purple-950/60 text-purple-200",
-  },
-  sky: {
-    light: "border-sky-500/40 bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300",
-    dark: "border-sky-400/40 bg-sky-950/60 text-sky-200",
-  },
-  amber: {
-    light: "border-amber-500/40 bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300",
-    dark: "border-amber-400/40 bg-amber-950/60 text-amber-200",
-  },
-  slate: {
-    light: "border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-900/60 text-slate-700 dark:text-slate-300",
-    dark: "border-slate-500/40 bg-slate-900/70 text-slate-200",
-  },
+/** Information tags are neutral, so status colors and the main button stand out. */
+const INFO_TAG = {
+  light: "border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/70 text-slate-700 dark:text-slate-300",
+  dark: "border-white/15 bg-white/[0.06] text-slate-200",
 };
+
+/** Plain information tag, matching the badges below. */
+export function InfoTag({ children }: { children: React.ReactNode }) {
+  return (
+    <span
+      className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-mono font-extrabold uppercase tracking-wide ${INFO_TAG.light}`}
+    >
+      {children}
+    </span>
+  );
+}
 
 /** Queue matchmaking style (e.g. Balanced, Social Mix, Skill Separated) at a glance. */
 export function QueueModeBadge({ description, onDark = false }: { description?: string | null; onDark?: boolean }) {
   const mode = parseSessionMetadata(description).matchingMode;
   const meta = MATCHING_STYLE_REGISTRY[mode];
-  const tone = onDark ? QUEUE_MODE_TONES[meta.accent].dark : QUEUE_MODE_TONES[meta.accent].light;
+  const tone = onDark ? INFO_TAG.dark : INFO_TAG.light;
   return (
     <span
       className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-mono font-extrabold uppercase tracking-wide ${tone}`}
-      title={`Queue mode: ${meta.label} — ${meta.adminSummary}`}
+      title={`Game mode: ${meta.label} — ${meta.adminSummary}`}
     >
       <Shuffle className="h-3 w-3" aria-hidden />
       {meta.label}
@@ -61,9 +55,7 @@ export function CourtsBadge({
   onDark?: boolean;
 }) {
   const n = count ?? sessionCourtCount(description);
-  const tone = onDark
-    ? "border-sky-400/40 bg-sky-950/60 text-sky-200"
-    : "border-sky-500/40 bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300";
+  const tone = onDark ? INFO_TAG.dark : INFO_TAG.light;
   return (
     <span
       className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-mono font-extrabold uppercase tracking-wide ${tone}`}
@@ -77,18 +69,12 @@ export function CourtsBadge({
 
 /**
  * Ranked (games change ratings) or Casual (they don't), at a glance.
- * Same colours as the admin toggle: emerald for Ranked, purple for Casual.
+ * The icon and label tell them apart; the color stays neutral.
  * `onDark` is for the always-dark home hero.
  */
 export function RankedBadge({ description, onDark = false }: { description?: string | null; onDark?: boolean }) {
   const ranked = parseSessionMetadata(description).isRanked;
-  const tone = ranked
-    ? onDark
-      ? "border-emerald-500/40 bg-emerald-950/60 text-emerald-300"
-      : "border-emerald-500/40 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300"
-    : onDark
-      ? "border-purple-400/40 bg-purple-950/60 text-purple-200"
-      : "border-purple-500/40 bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300";
+  const tone = onDark ? INFO_TAG.dark : INFO_TAG.light;
   const Icon = ranked ? Trophy : Smile;
   return (
     <span

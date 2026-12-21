@@ -90,10 +90,10 @@ function matchingSummaryFor(style: MatchingStyle) {
           <strong className="font-semibold text-slate-800 dark:text-slate-100">#1 in line always plays next</strong> — waiting longest guarantees your spot.
         </li>
         <li>
-          <strong className="font-semibold text-slate-800 dark:text-slate-100">Fair game pace:</strong> Among the top 8 waiting, players who have played fewer games since arriving get a gentle nudge so faster vs. slower games stay even.
+          <strong className="font-semibold text-slate-800 dark:text-slate-100">Fair game pace:</strong> Among the first 8 waiting, players with fewer games since they arrived are more likely to be picked, so games stay even.
         </li>
         <li>
-          <strong className="font-semibold text-slate-800 dark:text-slate-100">Late arrivals stay fair:</strong> Joining later starts neutral (it won&apos;t jump you ahead of players who arrived earlier), while ratings and fresh partners are still balanced.
+          <strong className="font-semibold text-slate-800 dark:text-slate-100">Late arrivals stay fair:</strong> Joining later doesn&apos;t move you ahead of anyone who came earlier.
         </li>
       </ul>
     );
@@ -102,29 +102,29 @@ function matchingSummaryFor(style: MatchingStyle) {
     case "fifo":
       return (
         <p>
-          Players are called in strict first-in, first-out order. The first 2 waiting play against the next 2 in line.
+          Players are called in the order they joined. The first 2 in line play the next 2.
         </p>
       );
     case "king_queen":
       return (
         <p>
-          Winning pairs hold or move up toward the top court while challengers rotate in from the line and split pairings.
+          Winners stay or move up a court. New players come in from the line and partners are split up.
         </p>
       );
     case "winners_stay":
       return (
         <p>
-          Previous winners stay on court and split against incoming challengers from the front of the line.
+          Winners stay on court, split up, and play the next 2 in line.
         </p>
       );
     case "winners_losers":
       return (
         <p>
-          Players are grouped by their last result—winners play winners and losers play losers—reaching down the line as needed to form a match.
+          Players are grouped by their last result—winners play winners and losers play losers—reaching further down the line if needed to fill a game.
         </p>
       );
     default:
-      return <p>Players are matched from the front of the line according to this session&apos;s rotation rules.</p>;
+      return <p>Players are matched from the front of the line using this session&apos;s game mode.</p>;
   }
 }
 
@@ -377,7 +377,7 @@ export function SessionQueueLiveBoard({
             aria-controls="how-matching-works-panel"
             className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100 cursor-pointer focus-visible:outline-2 focus-visible:outline-emerald-500 rounded-md"
           >
-            <HelpCircle className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden />
+            <HelpCircle className="h-3.5 w-3.5 shrink-0 text-emerald-700 dark:text-emerald-400" aria-hidden />
             <span>How matching works</span>
             <ChevronDown
               className={`h-3.5 w-3.5 shrink-0 transition-transform ${showMatchingInfo ? "rotate-180" : ""}`}
@@ -505,10 +505,10 @@ export function SessionQueueLiveBoard({
           ) : isSessionScheduled ? (
             // No pre-queue: the starting line is shuffled from everyone going when the session starts.
             <p className="flex items-start gap-2 text-sm text-slate-600 dark:text-slate-400">
-              <Shuffle className="h-4 w-4 shrink-0 mt-0.5 text-emerald-600 dark:text-emerald-400" />
+              <Shuffle className="h-4 w-4 shrink-0 mt-0.5 text-emerald-700 dark:text-emerald-400" />
               <span>
-                Tap <span className="font-semibold text-slate-900 dark:text-slate-100">I&apos;m going</span> to be in the line.
-                When the session starts, everyone going is shuffled into the line, then the game mode picks each match.
+                Tap <span className="font-semibold text-slate-900 dark:text-slate-100">I&apos;m going</span> so admins know to expect you.
+                When the session starts, everyone who has arrived is shuffled into the line.
               </span>
             </p>
           ) : !canJoinAgain ? (
@@ -538,8 +538,8 @@ export function SessionQueueLiveBoard({
                     variant="outline"
                     onClick={() => setShowJoinModal(true)}
                     disabled={isSubmitting}
-                    aria-label="Join with a coworker or guest"
-                    title="Join with a coworker or guest"
+                    aria-label="Join with a partner"
+                    title="Join with a partner"
                     className="h-11 w-11 p-0 cursor-pointer"
                   >
                     <UserPlus className="h-4 w-4" />
@@ -576,7 +576,7 @@ export function SessionQueueLiveBoard({
             <p className="text-sm font-medium text-slate-700 dark:text-slate-300">No one is in line yet</p>
             <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
               {isSessionScheduled
-                ? "The line is built from everyone going when the session starts."
+                ? "The line is made when the session starts, from everyone who has arrived."
                 : "The first four to join play next."}
             </p>
           </div>
@@ -606,7 +606,7 @@ export function SessionQueueLiveBoard({
         ) : (
           <div className="space-y-2">
             {waitingForSkillMatch && (
-              <p className="text-xs font-medium text-amber-700 dark:text-amber-400">Waiting for a skill match</p>
+              <p className="text-xs font-medium text-amber-700 dark:text-amber-400">Waiting for players of a similar level</p>
             )}
             <ol className="divide-y divide-slate-100 dark:divide-slate-800 rounded-xl border border-slate-200 dark:border-slate-800">
               {nextPod.map((item, idx) => (
@@ -744,7 +744,7 @@ export function SessionQueueLiveBoard({
                         : "border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
                     }`}
                   >
-                    {mode}
+                    {mode === "coworker" ? "Employee" : mode}
                   </button>
                 ))}
               </div>
@@ -759,7 +759,7 @@ export function SessionQueueLiveBoard({
                   required
                   className="h-11 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 text-sm text-slate-900 dark:text-slate-100"
                 >
-                  <option value="">Choose a coworker</option>
+                  <option value="">Choose an employee</option>
                   {employees
                     .filter((e) => e.id !== currentUserId && e.email?.toLowerCase() !== "admin@dctechmicro.com")
                     .map((emp) => (

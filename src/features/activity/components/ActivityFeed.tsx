@@ -16,25 +16,25 @@ const FILTER_OPTIONS: { id: FeedFilter; label: string }[] = [
   { id: "all", label: "All" },
   { id: "game", label: "Games" },
   { id: "queue", label: "Queue" },
-  { id: "court", label: "Courts & Fixes" },
+  { id: "court", label: "Courts & fixes" },
 ];
 
 const KIND_STYLE: Record<EventKind, { icon: LucideIcon; tile: string }> = {
   session: {
     icon: PlayCircle,
-    tile: "bg-emerald-50 dark:bg-emerald-950/60 border-emerald-500/30 text-emerald-600 dark:text-emerald-400",
+    tile: "bg-emerald-50 dark:bg-emerald-950/60 border-emerald-500/30 text-emerald-700 dark:text-emerald-400",
   },
   game: {
     icon: Trophy,
-    tile: "bg-lime-50 dark:bg-lime-950/40 border-lime-500/40 text-lime-700 dark:text-[#d4e938]",
+    tile: "bg-emerald-50 dark:bg-emerald-950/60 border-emerald-500/30 text-emerald-700 dark:text-emerald-400",
   },
   court: {
     icon: Lock,
-    tile: "bg-amber-50 dark:bg-amber-950/40 border-amber-500/30 text-amber-600 dark:text-amber-400",
+    tile: "bg-slate-50 dark:bg-slate-950/60 border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400",
   },
   fix: {
     icon: Wrench,
-    tile: "bg-sky-50 dark:bg-sky-950/40 border-sky-500/30 text-sky-600 dark:text-sky-400",
+    tile: "bg-slate-50 dark:bg-slate-950/60 border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400",
   },
   queue: {
     icon: Users,
@@ -118,7 +118,7 @@ export function ActivityFeed({
     >
       <div className="flex items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
         <div className="flex items-center gap-2.5">
-          <div className="h-8 w-8 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-500/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+          <div className="h-8 w-8 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-500/30 flex items-center justify-center text-emerald-700 dark:text-emerald-400">
             <Activity className="h-4 w-4" />
           </div>
           <div>
@@ -129,7 +129,7 @@ export function ActivityFeed({
           </div>
         </div>
         {isLive && (
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-mono font-bold text-emerald-600 dark:text-emerald-400">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-mono font-bold text-emerald-700 dark:text-emerald-400">
             <span className="relative flex h-2 w-2" aria-hidden>
               <span className="animate-ping motion-reduce:animate-none absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
               <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
@@ -180,7 +180,7 @@ export function ActivityFeed({
                   setQuery(e.target.value);
                   setPage(1);
                 }}
-                placeholder="Search player or court…"
+                placeholder="Search players or courts"
                 aria-label="Filter activity by player or court"
                 className="w-full h-9 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 pl-8 pr-3 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
               />
@@ -189,7 +189,7 @@ export function ActivityFeed({
 
           {filtered.length === 0 ? (
             <p className="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 px-4 py-6 text-center text-sm text-slate-500 dark:text-slate-400">
-              No matching activity found.
+              No activity matches.
             </p>
           ) : (
             <div className="space-y-4" aria-live="polite" aria-relevant="additions">

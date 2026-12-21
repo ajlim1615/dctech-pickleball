@@ -73,12 +73,12 @@ export async function joinQueue(params: {
   const { data: { user } } = await supabase.auth.getUser();
 
   if (!user) {
-    return { error: "Authentication required to join queue." };
+    return { error: "Sign in to join the queue." };
   }
 
   // Guard: Root system admin cannot join the player queue
   if (user.email?.toLowerCase() === "admin@dctechmicro.com") {
-    return { error: "The System Admin account (admin@dctechmicro.com) is an administrative profile and cannot join the paddle queue." };
+    return { error: "The System Admin account (admin@dctechmicro.com) doesn't play, so it can't join the queue." };
   }
 
   // The line opens when the session goes live. Before that, "I'm going" is how to
@@ -223,11 +223,11 @@ export async function bulkAddPlayersToQueue(sessionId: string, playerIds: string
   const { data: { user } } = await supabase.auth.getUser();
 
   if (!user) {
-    return { error: "Authentication required." };
+    return { error: "Please sign in." };
   }
 
   if (!playerIds || playerIds.length === 0) {
-    return { error: "Please select at least one employee." };
+    return { error: "Choose at least one player." };
   }
 
   const { data: sessionRow } = await supabase
@@ -257,7 +257,7 @@ export async function bulkAddPlayersToQueue(sessionId: string, playerIds: string
   );
   const validPlayerIds = playerIds.filter((id) => !blockedIds.has(id));
   if (validPlayerIds.length === 0) {
-    return { error: isRankedSession ? GUEST_RANKED_MESSAGE : "No eligible players selected." };
+    return { error: isRankedSession ? GUEST_RANKED_MESSAGE : "None of those players can join this session." };
   }
 
   // Get currently active queue entries to avoid duplicates
@@ -271,7 +271,7 @@ export async function bulkAddPlayersToQueue(sessionId: string, playerIds: string
   const toAdd = validPlayerIds.filter((id) => !alreadyQueued.has(id));
 
   if (toAdd.length === 0) {
-    return { success: true, count: 0, message: "All selected employees are already queued." };
+    return { success: true, count: 0, message: "Everyone you picked is already in the queue." };
   }
 
   // Auto check-in to session
@@ -317,7 +317,7 @@ export async function leaveQueue(sessionId: string) {
   const { data: { user } } = await supabase.auth.getUser();
 
   if (!user) {
-    return { error: "Authentication required." };
+    return { error: "Please sign in." };
   }
 
   // Players can't write the line directly; the service key writes only their own entry.
@@ -358,13 +358,13 @@ export async function adminRemovePlayerFromQueue(
   const { data: { user } } = await supabase.auth.getUser();
 
   if (!user) {
-    return { error: "Authentication required." };
+    return { error: "Please sign in." };
   }
 
   // Shared guard: also refuses deactivated admins (these actions write with the service key).
   const adminCheck = await requireAdminUser();
   if (adminCheck.error) {
-    return { error: "Only administrators can remove players from the queue." };
+    return { error: "Only admins can remove players from the queue." };
   }
 
   // Who's being removed (for checking out and for the activity log)
@@ -413,13 +413,13 @@ export async function bumpPlayerInQueue(sessionId: string, queueEntryId: string,
   const { data: { user } } = await supabase.auth.getUser();
 
   if (!user) {
-    return { error: "Authentication required." };
+    return { error: "Please sign in." };
   }
 
   // Shared guard: also refuses deactivated admins (these actions write with the service key).
   const adminCheck = await requireAdminUser();
   if (adminCheck.error) {
-    return { error: "Permission denied: Only administrators can reorder queue positions." };
+    return { error: "Only admins can reorder queue positions." };
   }
 
   // Get current list of waiting entries
@@ -431,12 +431,12 @@ export async function bumpPlayerInQueue(sessionId: string, queueEntryId: string,
     .order("joined_at", { ascending: true });
 
   if (error || !entries || entries.length === 0) {
-    return { error: "Queue is empty or unavailable." };
+    return { error: "The queue is empty." };
   }
 
   const currentIndex = entries.findIndex((e) => e.id === queueEntryId);
   if (currentIndex === -1) {
-    return { error: "Player entry not found in active waiting queue." };
+    return { error: "That player isn't in the queue anymore." };
   }
 
   // Move back by `positions` (e.g. 4 slots = 1 full rack)
@@ -474,13 +474,13 @@ export async function swapQueuePlayers(sessionId: string, entryId1: string, entr
   const { data: { user } } = await supabase.auth.getUser();
 
   if (!user) {
-    return { error: "Authentication required." };
+    return { error: "Please sign in." };
   }
 
   // Shared guard: also refuses deactivated admins (these actions write with the service key).
   const adminCheck = await requireAdminUser();
   if (adminCheck.error) {
-    return { error: "Permission denied: Only administrators can swap player spots." };
+    return { error: "Only admins can swap player spots." };
   }
 
   const { data: entries, error } = await supabase
@@ -516,13 +516,13 @@ export async function substituteQueuePlayer(sessionId: string, queueEntryId: str
   const { data: { user } } = await supabase.auth.getUser();
 
   if (!user) {
-    return { error: "Authentication required." };
+    return { error: "Please sign in." };
   }
 
   // Shared guard: also refuses deactivated admins (these actions write with the service key).
   const adminCheck = await requireAdminUser();
   if (adminCheck.error) {
-    return { error: "Permission denied: Only administrators can substitute players." };
+    return { error: "Only admins can substitute players." };
   }
 
   // Auto check in new player to session
@@ -622,7 +622,7 @@ export async function callNextUp(
         .order("joined_at", { ascending: true });
 
       if (qErr || !allWaitingEntries || allWaitingEntries.length === 0) {
-        return { ok: false, error: "No waiting players currently in queue." };
+        return { ok: false, error: "No one is waiting in the queue." };
       }
 
       const line: LineEntry[] = allWaitingEntries.map((e) => ({
@@ -742,7 +742,7 @@ export async function fillOpenCourts(sessionId: string) {
   }
 
   await refreshUpNext(sessionId);
-  if (filled === 0) return { error: lastError || "No Up Next match is ready to start." };
+  if (filled === 0) return { error: lastError || "No Up Next game is ready to start." };
   return { success: true, filled, remainingOpen: freeIds.length - filled };
 }
 

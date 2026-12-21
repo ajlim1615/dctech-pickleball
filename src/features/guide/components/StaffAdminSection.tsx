@@ -36,7 +36,7 @@ export function StaffAdminSection({
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
-                <Badge variant="volt" className="text-[10px] font-mono font-bold">
+                <Badge variant="default" className="text-[10px] font-mono font-bold">
                   {section.badge}
                 </Badge>
                 <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
@@ -51,7 +51,7 @@ export function StaffAdminSection({
             {section.href && section.ctaLabel && (
               <Link
                 href={section.href}
-                className="inline-flex items-center gap-1 text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400 hover:underline shrink-0"
+                className="inline-flex items-center gap-1 text-xs font-mono font-bold text-emerald-700 dark:text-emerald-400 hover:underline shrink-0"
               >
                 {section.ctaLabel}
                 <ArrowRight className="h-3.5 w-3.5" />

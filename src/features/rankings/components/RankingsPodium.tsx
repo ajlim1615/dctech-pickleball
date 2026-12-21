@@ -91,7 +91,7 @@ function Finisher({
                 onClick={() => onPhoto(player)}
                 title="View photo"
                 aria-label={`View ${name}'s photo`}
-                className={`${p.avatar} block rounded-full overflow-hidden bg-slate-900 cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d4e938]`}
+                className={`${p.avatar} block rounded-full overflow-hidden bg-slate-900 cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-volt`}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={player.avatar_url} alt="" className="h-full w-full object-cover" />
@@ -116,14 +116,14 @@ function Finisher({
         <button
           type="button"
           onClick={() => onView(player)}
-          className={`mt-4 font-bold text-white leading-tight line-clamp-2 hover:underline underline-offset-4 cursor-pointer rounded focus-visible:outline-2 focus-visible:outline-[#d4e938] ${
+          className={`mt-4 font-bold text-white leading-tight line-clamp-2 hover:underline underline-offset-4 cursor-pointer rounded focus-visible:outline-2 focus-visible:outline-volt ${
             place === 1 ? "text-sm sm:text-lg" : "text-xs sm:text-base"
           }`}
         >
           {name}
         </button>
         {mode !== "monthly" && (
-          <p className={`mt-1 font-mono font-black tabular-nums ${place === 1 ? "text-xl sm:text-3xl text-[#d4e938]" : "text-base sm:text-xl text-slate-100"}`}>
+          <p className={`mt-1 font-mono font-black tabular-nums ${place === 1 ? "text-xl sm:text-3xl text-volt" : "text-base sm:text-xl text-slate-100"}`}>
             {config.formatPrimaryStat(player)}
           </p>
         )}
@@ -132,14 +132,14 @@ function Finisher({
         </p>
         <div className="mt-1 flex flex-wrap items-center justify-center gap-1">
           {isCurrentUser && (
-            <span className="rounded-full border border-[#d4e938]/40 bg-[#d4e938]/15 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wide text-[#d4e938]">
+            <span className="rounded-full border border-volt/40 bg-volt/15 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wide text-volt">
               You
             </span>
           )}
           {player.win_streak >= HOT_STREAK_MIN && (
             <span
               title={`${player.win_streak}-game win streak`}
-              className="inline-flex items-center gap-0.5 rounded-full border border-orange-400/40 bg-orange-500/15 px-2 py-0.5 font-mono text-[10px] font-bold text-orange-300"
+              className="inline-flex items-center gap-0.5 rounded-full border border-amber-400/40 bg-amber-500/15 px-2 py-0.5 font-mono text-[10px] font-bold text-amber-300"
             >
               <Flame className="h-2.5 w-2.5" aria-hidden />
               {player.win_streak}W
@@ -155,7 +155,7 @@ function Finisher({
           type="button"
           data-share-ignore="true"
           onClick={() => onView(player)}
-          className="mt-2 max-sm:hidden inline-flex h-9 items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 text-xs font-semibold text-slate-200 hover:bg-white/10 hover:border-white/30 focus-visible:outline-2 focus-visible:outline-[#d4e938] cursor-pointer"
+          className="mt-2 max-sm:hidden inline-flex h-9 items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 text-xs font-semibold text-slate-200 hover:bg-white/10 hover:border-white/30 focus-visible:outline-2 focus-visible:outline-volt cursor-pointer"
         >
           <Eye className="h-3.5 w-3.5" aria-hidden />
           View stats

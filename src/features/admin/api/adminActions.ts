@@ -150,7 +150,7 @@ export async function adjustPlayerRating(userId: string, newRating: number) {
   // Guard: System admin does not have a player rating
   const { data: profile } = await supabase.from("profiles").select("email").eq("id", userId).single();
   if (profile?.email?.toLowerCase() === "admin@dctechmicro.com") {
-    return { error: "The System Admin account (admin@dctechmicro.com) is a non-playing administrator and cannot have a rating." };
+    return { error: "The System Admin account (admin@dctechmicro.com) doesn't play, so it has no rating." };
   }
 
   // Clamps to the rules' bounds, refuses the System Admin, and leaves a history row.
@@ -332,7 +332,7 @@ export async function setRentedCourtCount(count: number, surfaceType?: string) {
 
     if (busyCourt) {
       return {
-        error: `Cannot reduce to ${count} courts: ${busyCourt.name} currently has a match in progress. Conclude the match first.`,
+        error: `Can't go down to ${count} courts: ${busyCourt.name} has a game in play. Finish it first.`,
       };
     }
 
@@ -633,7 +633,7 @@ export async function editSession(sessionId: string, formData: FormData) {
   const trackScores = (formData.get("trackScores") as string | null) !== "false";
 
   if (!rawTitle || !startTime || !endTime) {
-    return { error: "Session title, start time, and end time are required." };
+    return { error: "Add a session name, start time and end time." };
   }
 
   const title = sanitizeString(rawTitle);
@@ -808,7 +808,7 @@ export async function createWalkInPlayer(params: {
     }
     // Check before creating anyone, so a closed session doesn't leave a stray account.
     if (params.addToGoing && !canRsvp(targetSession.status)) {
-      return { error: "RSVPs close when the session starts." };
+      return { error: "This closed when the session started." };
     }
   }
 

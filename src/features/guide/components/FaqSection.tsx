@@ -28,7 +28,7 @@ export function FaqSection({ query = "" }: { query?: string }) {
       ))}
       {faqs.length === 0 && (
         <p className="text-xs font-mono text-slate-500 dark:text-slate-400 text-center py-8">
-          No FAQs matched &quot;{query}&quot;.
+          No questions match &quot;{query}&quot;.
         </p>
       )}
     </div>

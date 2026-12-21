@@ -26,7 +26,7 @@ import { getMyRsvpSessionIds, getRsvpCounts } from "@/features/sessions/api/rsvp
 import { RsvpButton } from "@/features/sessions/components/RsvpButton";
 import { SessionDescription } from "@/features/sessions/components/SessionDescription";
 import { SessionEventDetailsDisplay } from "@/features/sessions/components/SessionEventDetailsDisplay";
-import { CourtsBadge, QueueModeBadge, RankedBadge } from "@/features/sessions/components/RankedBadge";
+import { CourtsBadge, QueueModeBadge, RankedBadge, sessionCourtCount } from "@/features/sessions/components/RankedBadge";
 import { pastGamesFromMatches, type MatchRowForHistory } from "@/features/queue/api/matchmakingData";
 import { getCurrentUser } from "@/features/auth/api/authActions";
 import { RATING_RULES } from "@/features/rankings/ratingConfig";
@@ -96,7 +96,7 @@ export default async function HomePage() {
       <section className="relative rounded-[2rem] p-1.5 sm:p-2 border border-slate-800/80 bg-gradient-to-b from-slate-900/90 via-slate-950/90 to-[#070b12] text-white shadow-2xl overflow-hidden backdrop-blur-xl">
         {/* Subtle Ambient Stadium Radial Glow + Faint Court Lines */}
         <div className="pointer-events-none absolute -top-24 left-1/4 h-80 w-80 rounded-full bg-emerald-500/15 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-24 right-1/4 h-80 w-80 rounded-full bg-[#d4e938]/10 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-24 right-1/4 h-80 w-80 rounded-full bg-volt/10 blur-3xl" />
         <svg
           aria-hidden="true"
           viewBox="0 0 400 220"
@@ -122,17 +122,17 @@ export default async function HomePage() {
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                     <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
                   </span>
-                  <span>LIVE MATCHES IN PLAY</span>
+                  <span>LIVE NOW</span>
                 </div>
               ) : nextSession ? (
-                <div className="inline-flex items-center gap-2 rounded-full border border-[#d4e938]/40 bg-lime-950/40 px-3.5 py-1 text-xs font-mono font-extrabold text-[#d4e938] shadow-sm">
+                <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/40 bg-amber-950/60 px-3.5 py-1 text-xs font-mono font-extrabold text-amber-400 shadow-sm">
                   <Calendar className="h-3.5 w-3.5" />
-                  <span>UP NEXT • {formatPHTDate(nextSession.start_time).toUpperCase()}</span>
+                  <span>NEXT SESSION • {formatPHTDate(nextSession.start_time).toUpperCase()}</span>
                 </div>
               ) : (
-                <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/40 bg-amber-950/60 px-3.5 py-1 text-xs font-mono font-extrabold text-amber-400 shadow-sm">
-                  <span className="h-2 w-2 rounded-full bg-amber-500 inline-block"></span>
-                  <span>ARENA STANDBY • NO SESSION SCHEDULED</span>
+                <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-1 text-xs font-mono font-extrabold text-slate-300 shadow-sm">
+                  <span className="h-2 w-2 rounded-full bg-slate-500 inline-block"></span>
+                  <span>NO SESSION SCHEDULED</span>
                 </div>
               )}
 
@@ -172,12 +172,16 @@ export default async function HomePage() {
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
             <div className="space-y-3 max-w-2xl">
               <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-white leading-tight text-balance">
-                {heroSession ? heroSession.title : "DCTECH Open Play & Arena Matrix"}
+                {heroSession ? heroSession.title : "DCTECH Open Play"}
               </h1>
               <SessionDescription
                 text={heroDescription}
                 variant="hero"
-                fallback="Real-time court match matrices, referee scoreboards, and FIFO paddle rotation queue for DCTECH pickleball athletes."
+                fallback={
+                  heroSession
+                    ? undefined
+                    : "See who's playing, follow live scores, and join the queue when a session is on."
+                }
               />
               {heroSession && (
                 <SessionEventDetailsDisplay description={heroSession.description} variant="hero" />
@@ -190,9 +194,9 @@ export default async function HomePage() {
                 <Link href={`/sessions/${activeSession.id}`}>
                   <button
                     type="button"
-                    className="group inline-flex items-center justify-between gap-3 rounded-full bg-[#d4e938] hover:bg-[#c3d82f] text-slate-950 font-extrabold text-xs sm:text-sm pl-5 pr-2 py-2 shadow-lg shadow-[#d4e938]/20 transition-all active:scale-[0.98] cursor-pointer"
+                    className="group inline-flex items-center justify-between gap-3 rounded-full bg-volt hover:bg-volt-hover text-slate-950 font-extrabold text-xs sm:text-sm pl-5 pr-2 py-2 shadow-lg shadow-volt/20 transition-all active:scale-[0.98] cursor-pointer"
                   >
-                    <span>{isAdmin ? "Open Session Controls" : "Check In & Enter Queue"}</span>
+                    <span>{isAdmin ? "Run session" : "Go to live session"}</span>
                     <span className="h-8 w-8 rounded-full bg-slate-950/10 flex items-center justify-center text-slate-950 transition-transform group-hover:translate-x-0.5">
                       <ArrowRight className="h-4 w-4" />
                     </span>
@@ -213,10 +217,10 @@ export default async function HomePage() {
                   <Link href="/admin">
                     <button
                       type="button"
-                      className="group inline-flex items-center justify-between gap-3 rounded-full bg-[#d4e938] hover:bg-[#c3d82f] text-slate-950 font-extrabold text-xs sm:text-sm pl-5 pr-2 py-2 shadow-lg shadow-[#d4e938]/20 transition-all active:scale-[0.98] cursor-pointer"
+                      className="group inline-flex items-center justify-between gap-3 rounded-full bg-volt hover:bg-volt-hover text-slate-950 font-extrabold text-xs sm:text-sm pl-5 pr-2 py-2 shadow-lg shadow-volt/20 transition-all active:scale-[0.98] cursor-pointer"
                     >
                       <Zap className="h-4 w-4 fill-slate-950" />
-                      <span>Start Session in Admin</span>
+                      <span>{nextSession ? "Manage sessions" : "Schedule a session"}</span>
                       <span className="h-8 w-8 rounded-full bg-slate-950/10 flex items-center justify-center text-slate-950 transition-transform group-hover:translate-x-0.5">
                         <ArrowRight className="h-4 w-4" />
                       </span>
@@ -236,10 +240,10 @@ export default async function HomePage() {
                   <Link href={nextSession ? `/sessions/${nextSession.id}` : "/sessions"}>
                     <button
                       type="button"
-                      className="group inline-flex items-center justify-between gap-3 rounded-full bg-[#d4e938] hover:bg-[#c3d82f] text-slate-950 font-extrabold text-xs sm:text-sm pl-5 pr-2 py-2 shadow-lg shadow-[#d4e938]/20 transition-all active:scale-[0.98] cursor-pointer"
+                      className="group inline-flex items-center justify-between gap-3 rounded-full bg-volt hover:bg-volt-hover text-slate-950 font-extrabold text-xs sm:text-sm pl-5 pr-2 py-2 shadow-lg shadow-volt/20 transition-all active:scale-[0.98] cursor-pointer"
                     >
                       <Calendar className="h-4 w-4" />
-                      <span>{nextSession ? "View Session" : "View Schedule"}</span>
+                      <span>{nextSession ? "View session" : "View schedule"}</span>
                       <span className="h-8 w-8 rounded-full bg-slate-950/10 flex items-center justify-center text-slate-950 transition-transform group-hover:translate-x-0.5">
                         <ArrowRight className="h-4 w-4" />
                       </span>
@@ -256,15 +260,15 @@ export default async function HomePage() {
             {/* 1. Session Status */}
             <div className="rounded-xl border border-white/10 bg-white/[0.04] hover:bg-white/[0.07] transition-colors p-3.5 space-y-1">
               <div className="text-[10px] text-slate-400 uppercase tracking-wider flex items-center justify-between">
-                <span>SESSION STATUS</span>
-                <span className={`h-2 w-2 rounded-full ${activeSession ? "bg-emerald-400 animate-pulse" : nextSession ? "bg-[#d4e938]" : "bg-amber-400"}`} />
+                <span>SESSION</span>
+                <span className={`h-2 w-2 rounded-full ${activeSession ? "bg-emerald-400 animate-pulse" : nextSession ? "bg-amber-400" : "bg-slate-500"}`} />
               </div>
-              <div className={`text-base sm:text-lg font-black ${activeSession ? "text-emerald-400" : nextSession ? "text-[#d4e938]" : "text-amber-400"}`}>
-                {activeSession ? "LIVE NOW" : nextSession ? "UP NEXT" : "STANDBY"}
+              <div className={`text-base sm:text-lg font-black ${activeSession ? "text-emerald-400" : nextSession ? "text-amber-400" : "text-slate-300"}`}>
+                {activeSession ? "LIVE NOW" : nextSession ? "SCHEDULED" : "NONE YET"}
               </div>
               <div className="text-[10px] text-slate-400 truncate">
                 {activeSession
-                  ? "Matches in progress"
+                  ? `Until ${formatPHTTime(activeSession.end_time)}`
                   : nextSession
                     ? `${formatPHTDate(nextSession.start_time)} · ${formatPHTTime(nextSession.start_time)}`
                     : "No session scheduled yet"}
@@ -279,16 +283,22 @@ export default async function HomePage() {
               </div>
               <div className="text-base sm:text-lg font-black text-white tabular-nums">
                 {activeSession
-                  ? `${activeCourtsCount} / ${totalCourtsCount} In Use`
-                  : `${totalCourtsCount} Ready`}
+                  ? `${activeCourtsCount} / ${totalCourtsCount} in use`
+                  : nextSession
+                    ? `${sessionCourtCount(nextSession.description)} booked`
+                    : "–"}
               </div>
               {/* Mini court visual indicator */}
               <div className="flex items-center gap-1 pt-0.5">
-                {Array.from({ length: totalCourtsCount || 4 }).map((_, idx) => (
+                {Array.from({
+                  length: activeSession
+                    ? totalCourtsCount || 4
+                    : sessionCourtCount(nextSession?.description),
+                }).map((_, idx) => (
                   <span
                     key={idx}
                     className={`h-1.5 flex-1 rounded-full ${
-                      idx < activeCourtsCount ? "bg-rose-500" : "bg-emerald-500/60"
+                      activeSession && idx < activeCourtsCount ? "bg-emerald-400" : "bg-slate-600"
                     }`}
                   />
                 ))}
@@ -298,22 +308,22 @@ export default async function HomePage() {
             {/* 3. Queue / RSVP Velocity */}
             <div className="rounded-xl border border-white/10 bg-white/[0.04] hover:bg-white/[0.07] transition-colors p-3.5 space-y-1">
               <div className="text-[10px] text-slate-400 uppercase tracking-wider flex items-center justify-between">
-                <span>{activeSession ? "QUEUE ROTATION" : "NEXT SESSION RSVPS"}</span>
-                <Users className="h-3 w-3 text-[#d4e938]" />
+                <span>{activeSession ? "QUEUE" : "PLAYERS GOING"}</span>
+                <Users className="h-3 w-3 text-emerald-400" />
               </div>
-              <div className="text-base sm:text-lg font-black text-[#d4e938] tabular-nums">
+              <div className="text-base sm:text-lg font-black text-white tabular-nums">
                 {activeSession
-                  ? `${rawQueue.length} in Line`
+                  ? `${rawQueue.length} in line`
                   : nextSession
-                    ? `${rsvpCounts[nextSession.id] || 0} Going`
-                    : "0 Waiting"}
+                    ? `${rsvpCounts[nextSession.id] || 0} going`
+                    : "–"}
               </div>
               <div className="text-[10px] text-slate-400 truncate">
-                {activeSession && rawQueue.length > 0
-                  ? `${Math.ceil(rawQueue.length / 4)} Pod${Math.ceil(rawQueue.length / 4) !== 1 ? "s" : ""} on deck`
+                {activeSession
+                  ? "Join from the session page"
                   : nextSession
-                    ? "RSVP open before check-in"
-                    : "Queue open for check-in"}
+                    ? "Signed up so far"
+                    : "Opens with the next session"}
               </div>
             </div>
           </div>
@@ -368,24 +378,24 @@ export default async function HomePage() {
             <div className="lg:col-span-2 lg:min-h-[420px] rounded-3xl border border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/80 p-6 space-y-5 shadow-sm backdrop-blur-md">
               <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
                 <div className="flex items-center gap-2.5">
-                  <div className="h-8 w-8 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-500/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+                  <div className="h-8 w-8 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-500/30 flex items-center justify-center text-emerald-700 dark:text-emerald-400">
                     <Calendar className="h-4 w-4" />
                   </div>
                   <div>
                     <h3 className="text-base font-extrabold text-slate-900 dark:text-slate-100">
-                      Upcoming Open Play Sessions
+                      Upcoming sessions
                     </h3>
                     <p className="text-xs text-slate-500 dark:text-slate-400 font-mono">
-                      Scheduled DCTECH community rotations
+                      Open play coming up
                     </p>
                   </div>
                 </div>
 
                 <Link
                   href="/sessions"
-                  className="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400 hover:underline inline-flex items-center gap-1"
+                  className="text-xs font-mono font-bold text-emerald-700 dark:text-emerald-400 hover:underline inline-flex items-center gap-1"
                 >
-                  <span>Full Schedule</span>
+                  <span>All sessions</span>
                   <ChevronRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
@@ -393,25 +403,25 @@ export default async function HomePage() {
               {upcomingSessions.length === 0 ? (
                 <div className="py-10 text-center space-y-2 font-mono text-xs text-slate-400">
                   <Calendar className="h-8 w-8 mx-auto text-slate-300 dark:text-slate-700" />
-                  <div className="text-slate-700 dark:text-slate-300 font-semibold">No upcoming sessions scheduled</div>
+                  <div className="text-slate-700 dark:text-slate-300 font-semibold">No upcoming sessions yet</div>
                   <p className="text-[11px] text-slate-500 max-w-sm mx-auto">
                     {isAdmin
-                      ? "Use the Admin Panel to schedule the next company open-play session."
-                      : "Check back soon for the next scheduled recreation session."}
+                      ? "Schedule the next open play so players can say they're going."
+                      : "Check back soon. New sessions show up here."}
                   </p>
                   {isAdmin && (
                     <div className="pt-2">
                       <Link href="/admin">
-                        <Button variant="volt" size="sm" className="font-bold text-xs">
+                        <Button variant="outline" size="sm" className="font-bold text-xs">
                           <Zap className="h-3.5 w-3.5 mr-1" />
-                          Create Session
+                          Schedule a session
                         </Button>
                       </Link>
                     </div>
                   )}
                 </div>
               ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className={`grid grid-cols-1 gap-4 ${upcomingSessions.length > 1 ? "sm:grid-cols-2" : ""}`}>
                   {upcomingSessions.slice(0, 4).map((session, idx) => {
                     const isNextUp = idx === 0;
                     const goingCount = rsvpCounts[session.id] || 0;
@@ -433,11 +443,11 @@ export default async function HomePage() {
                                 variant="outline"
                                 className={`text-[10px] font-mono ${
                                   isNextUp
-                                    ? "border-emerald-500/40 text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60"
-                                    : "border-amber-500/40 text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40"
+                                    ? "border-amber-500/40 text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40"
+                                    : "border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800/70"
                                 }`}
                               >
-                                {isNextUp ? "UP NEXT" : "SCHEDULED"}
+                                {isNextUp ? "NEXT" : "SCHEDULED"}
                               </Badge>
                               <RankedBadge description={session.description} />
                               <QueueModeBadge description={session.description} />
@@ -451,7 +461,7 @@ export default async function HomePage() {
 
                           <div>
                             <Link href={`/sessions/${session.id}`} className="block">
-                              <h4 className="font-extrabold text-sm sm:text-base text-slate-900 dark:text-slate-100 line-clamp-1 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+                              <h4 className="font-extrabold text-sm sm:text-base text-slate-900 dark:text-slate-100 line-clamp-1 group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors">
                                 {session.title}
                               </h4>
                             </Link>
@@ -470,7 +480,6 @@ export default async function HomePage() {
                           <SessionDescription
                             text={cleanSessionDescription(session.description)}
                             variant="surface"
-                            fallback="DCTECH open play on all arena courts."
                           />
                           <SessionEventDetailsDisplay description={session.description} variant="compact" />
                         </div>
@@ -516,41 +525,6 @@ export default async function HomePage() {
                 monthLabel={formatMonthLabel(currentMonth)}
                 currentUserId={authData?.user?.id ?? null}
               />
-            </div>
-          </div>
-
-          {/* Bottom Arena Facility Status Strip */}
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/70 dark:bg-slate-900/60 p-5 backdrop-blur-md">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
-                <div className="h-10 w-10 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-500/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
-                  <Activity className="h-5 w-5" />
-                </div>
-                <div>
-                  <h4 className="text-sm font-extrabold text-slate-900 dark:text-slate-100">
-                    All 4 Arena Courts Primed & Calibrated
-                  </h4>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 font-mono">
-                    Professional court surfaces & referee monitors will activate dynamically upon session launch.
-                  </p>
-                </div>
-              </div>
-
-              {isAdmin ? (
-                <Link href="/admin" className="shrink-0">
-                  <Button variant="volt" size="sm" className="font-bold font-mono text-xs h-9 px-4">
-                    <Zap className="h-3.5 w-3.5 mr-1" />
-                    Launch Session from Admin Panel
-                  </Button>
-                </Link>
-              ) : (
-                <Link href="/sessions" className="shrink-0">
-                  <Button variant="default" size="sm" className="font-bold text-xs h-9 px-4">
-                    <Calendar className="h-3.5 w-3.5 mr-1" />
-                    View Open-Play Calendar
-                  </Button>
-                </Link>
-              )}
             </div>
           </div>
         </div>

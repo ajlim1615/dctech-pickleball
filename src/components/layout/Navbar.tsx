@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  Activity,
+  House,
   Trophy,
   User,
   ShieldCheck,
@@ -37,7 +37,7 @@ function LiveNavbarClock() {
   }, []);
 
   return (
-    <div className="hidden lg:flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-50 dark:bg-emerald-950/40 px-3.5 py-1 text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400 shadow-sm whitespace-nowrap">
+    <div className="hidden lg:flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-50 dark:bg-emerald-950/40 px-3.5 py-1 text-xs font-mono font-bold text-emerald-700 dark:text-emerald-400 shadow-sm whitespace-nowrap">
       <span className="relative flex h-2 w-2">
         <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
         <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500"></span>
@@ -86,7 +86,7 @@ export function Navbar() {
   };
 
   const navItems = [
-    { label: "Live Courts", href: "/", icon: Activity },
+    { label: "Home", href: "/", icon: House },
     { label: "Sessions", href: "/sessions", icon: PlayCircle },
     { label: "Rankings", href: "/rankings", icon: Trophy },
     { label: "Guide", href: "/guide", icon: BookOpen },
@@ -121,7 +121,7 @@ export function Navbar() {
               </span>
             </div>
             <span className="text-[10px] font-medium tracking-wide text-slate-500 dark:text-slate-400 font-mono whitespace-nowrap">
-              OPEN PLAY & RATINGS
+              OPEN PLAY & RANKINGS
             </span>
           </div>
         </Link>
@@ -145,7 +145,7 @@ export function Navbar() {
                   className={cn(
                     "flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors whitespace-nowrap",
                     isActive
-                      ? "bg-slate-100 dark:bg-slate-800 text-emerald-600 dark:text-emerald-400 shadow-inner font-bold"
+                      ? "bg-slate-100 dark:bg-slate-800 text-emerald-700 dark:text-emerald-400 shadow-inner font-bold"
                       : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-200"
                   )}
                 >
@@ -159,7 +159,12 @@ export function Navbar() {
 
         {/* Top-Right Tools & User Menu */}
         <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
-          {!isLoginPage && userProfile && <LiveNavbarClock />}
+          {/* No room for the clock between lg and xl: it pushed the account menu off screen. */}
+          {!isLoginPage && userProfile && (
+            <div className="contents lg:max-xl:hidden">
+              <LiveNavbarClock />
+            </div>
+          )}
           {!isLoginPage && userProfile && (
             <OnlineUsersPill currentUserId={userProfile.id} />
           )}
@@ -175,7 +180,7 @@ export function Navbar() {
                 type="button"
                 onClick={() => setIsMenuOpen(!isMenuOpen)}
                 className="flex items-center gap-2 p-1 sm:pl-2 sm:pr-2.5 rounded-full border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 hover:border-emerald-500/40 transition-all cursor-pointer shadow-2xs select-none"
-                title={`${displayName} - Account & Sign Out`}
+                title={`${displayName} - account menu`}
               >
                 <div className="relative h-7 w-7 rounded-full overflow-hidden bg-slate-200 dark:bg-slate-800 flex items-center justify-center text-xs font-mono font-bold text-slate-700 dark:text-slate-200 shrink-0">
                   {userProfile.avatar_url ? (
@@ -213,7 +218,7 @@ export function Navbar() {
                         {displayName}
                       </p>
                       {userProfile.role === "admin" ? (
-                        <Badge variant="volt" className="text-[9px] font-mono py-0 px-1">
+                        <Badge variant="default" className="text-[9px] font-mono py-0 px-1">
                           ADMIN
                         </Badge>
                       ) : (
@@ -235,7 +240,7 @@ export function Navbar() {
                       className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                     >
                       <User className="h-4 w-4 text-emerald-500" />
-                      <span>My Profile & Stats</span>
+                      <span>My profile</span>
                     </Link>
 
                     {userProfile.role === "admin" && (
@@ -244,8 +249,8 @@ export function Navbar() {
                         onClick={() => setIsMenuOpen(false)}
                         className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                       >
-                        <ShieldCheck className="h-4 w-4 text-amber-500" />
-                        <span>System Admin Panel</span>
+                        <ShieldCheck className="h-4 w-4 text-slate-400" />
+                        <span>Admin</span>
                       </Link>
                     )}
 
@@ -254,8 +259,8 @@ export function Navbar() {
                       onClick={() => setIsMenuOpen(false)}
                       className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                     >
-                      <BookOpen className="h-4 w-4 text-sky-500" />
-                      <span>Pickleball Rules & Guide</span>
+                      <BookOpen className="h-4 w-4 text-slate-400" />
+                      <span>Rules & guide</span>
                     </Link>
 
                     <ThemeToggle variant="menu-item" />
@@ -272,10 +277,7 @@ export function Navbar() {
                   >
                     <span className="flex items-center gap-2">
                       <LogOut className="h-4 w-4" />
-                      <span>{isSigningOut ? "Signing out..." : "Sign Out"}</span>
-                    </span>
-                    <span className="text-[10px] font-mono text-rose-400 dark:text-rose-500">
-                      Log Off
+                      <span>{isSigningOut ? "Signing out…" : "Sign out"}</span>
                     </span>
                   </button>
                 </div>

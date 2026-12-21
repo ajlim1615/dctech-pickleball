@@ -42,12 +42,12 @@ export function TopPlayersWidget({
       <div className="space-y-3 border-b border-slate-100 dark:border-slate-800 pb-3">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <div className="h-8 w-8 rounded-xl bg-amber-50 dark:bg-amber-950/60 border border-amber-500/30 flex items-center justify-center text-amber-600 dark:text-amber-400">
+            <div className="h-8 w-8 rounded-xl bg-amber-50 dark:bg-amber-950/60 border border-amber-500/30 flex items-center justify-center text-amber-700 dark:text-amber-400">
               <Trophy className="h-4 w-4" />
             </div>
             <div>
               <h3 className="text-base font-extrabold text-slate-900 dark:text-slate-100">
-                Top Players
+                Top players
               </h3>
               <p className="text-xs text-slate-500 font-mono">
                 {isMonthly ? `${monthLabel} · Most wins` : "Highest ratings right now"}
@@ -57,13 +57,13 @@ export function TopPlayersWidget({
 
           <Link
             href={rankingsHref}
-            className="text-xs font-mono font-bold text-amber-600 dark:text-amber-400 hover:underline shrink-0"
+            className="text-xs font-mono font-bold text-emerald-700 dark:text-emerald-400 hover:underline shrink-0"
           >
-            All →
+            Rankings →
           </Link>
         </div>
 
-        {/* Compact Monthly / All-Time toggle */}
+        {/* Compact Monthly / All-time toggle */}
         <div
           role="tablist"
           aria-label="Top players period"
@@ -93,7 +93,7 @@ export function TopPlayersWidget({
                 : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
             }`}
           >
-            All-Time
+            All-time
           </button>
         </div>
       </div>
@@ -124,7 +124,7 @@ export function TopPlayersWidget({
             : isSecond
               ? "border-slate-300/80 dark:border-slate-700/80 bg-slate-50/90 dark:bg-slate-950/70"
               : isThird
-                ? "border-orange-300/50 dark:border-orange-900/50 bg-orange-50/40 dark:bg-slate-950/60"
+                ? "border-amber-700/30 bg-amber-50/30 dark:bg-slate-950/60"
                 : "border-slate-200/80 dark:border-slate-800/80 bg-white/70 dark:bg-slate-950/40";
           const rankPillTone = isFirst
             ? "bg-amber-400 text-slate-950 ring-2 ring-white dark:ring-slate-900"
@@ -184,18 +184,18 @@ export function TopPlayersWidget({
                 {/* Name + Record + Win-Rate Micro-Bar */}
                 <div className="min-w-0 flex-1 space-y-0.5">
                   <div className="flex items-center gap-1.5 min-w-0">
-                    <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 truncate group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+                    <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 truncate group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors">
                       {name}
                     </span>
                     {isMe && (
-                      <span className="shrink-0 rounded-full bg-emerald-600/15 dark:bg-[#d4e938]/15 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase text-emerald-700 dark:text-[#d4e938]">
+                      <span className="shrink-0 rounded-full bg-emerald-600/15 dark:bg-emerald-500/15 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase text-emerald-700 dark:text-emerald-400">
                         You
                       </span>
                     )}
                     {player.win_streak >= HOT_STREAK_MIN && (
                       <span
                         title={`${player.win_streak}-game win streak`}
-                        className="shrink-0 inline-flex items-center gap-0.5 rounded-full bg-orange-500/15 px-1.5 py-0.5 font-mono text-[9px] font-bold text-orange-600 dark:text-orange-400"
+                        className="shrink-0 inline-flex items-center gap-0.5 rounded-full bg-amber-500/15 px-1.5 py-0.5 font-mono text-[9px] font-bold text-amber-700 dark:text-amber-400"
                       >
                         <Flame className="h-2.5 w-2.5" aria-hidden />
                         {player.win_streak}W
@@ -219,7 +219,7 @@ export function TopPlayersWidget({
               </div>
 
               <Badge
-                variant={isFirst ? "volt" : "secondary"}
+                variant={isFirst ? "amber" : "secondary"}
                 className="font-mono text-xs font-extrabold tabular-nums px-2.5 py-1 shrink-0"
               >
                 {isMonthly ? `${player.games_won}W` : `★ ${formatRating(player.skill_rating)}`}
@@ -232,8 +232,8 @@ export function TopPlayersWidget({
       <Link href={rankingsHref} className="w-full pt-1">
         <Button variant="outline" size="sm" className="w-full font-mono text-xs font-bold h-9">
           {isMonthly
-            ? `View ${monthLabel} Rankings (${totalMonthly} Active) →`
-            : `View Full Ranking Ladder (${totalAllTime} Players) →`}
+            ? `See all ${totalMonthly} this month →`
+            : `See all ${totalAllTime} players →`}
         </Button>
       </Link>
     </div>

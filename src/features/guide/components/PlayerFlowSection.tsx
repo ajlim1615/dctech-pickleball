@@ -5,28 +5,20 @@ import {
   PLAYER_APP_FEATURES,
   PLAYER_FLOW_STEPS,
   type AppFeatureCard,
-  type FlowStep,
 } from "@/features/guide/data/guideData";
-
-const STEP_CHIP_STYLES: Record<FlowStep["accent"], string> = {
-  emerald: "bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
-  lime: "bg-lime-50 dark:bg-[#d4e938]/10 text-lime-700 dark:text-[#d4e938]",
-  sky: "bg-sky-50 dark:bg-sky-500/10 text-sky-600 dark:text-sky-400",
-  purple: "bg-purple-50 dark:bg-purple-500/10 text-purple-600 dark:text-purple-400",
-};
 
 function FeatureIcon({ name }: { name: AppFeatureCard["iconName"] }) {
   switch (name) {
     case "activity":
       return <Activity className="h-5 w-5 text-emerald-500" />;
     case "calendar":
-      return <Calendar className="h-5 w-5 text-sky-500" />;
+      return <Calendar className="h-5 w-5 text-emerald-500" />;
     case "trophy":
-      return <Trophy className="h-5 w-5 text-amber-500" />;
+      return <Trophy className="h-5 w-5 text-emerald-500" />;
     case "history":
-      return <History className="h-5 w-5 text-purple-500" />;
+      return <History className="h-5 w-5 text-emerald-500" />;
     case "user":
-      return <User className="h-5 w-5 text-emerald-600 dark:text-[#d4e938]" />;
+      return <User className="h-5 w-5 text-emerald-500" />;
   }
 }
 
@@ -55,7 +47,7 @@ export function PlayerFlowSection({ query = "" }: { query?: string }) {
             >
               <div className="space-y-3">
                 <div
-                  className={`flex h-10 w-10 items-center justify-center rounded-lg font-mono font-bold text-sm ${STEP_CHIP_STYLES[step.accent]}`}
+                  className={`flex h-10 w-10 items-center justify-center rounded-lg font-mono font-bold text-sm bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400`}
                 >
                   {step.step}
                 </div>
@@ -68,7 +60,7 @@ export function PlayerFlowSection({ query = "" }: { query?: string }) {
               </div>
               <Link
                 href={step.href}
-                className="inline-flex items-center gap-1 text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400 hover:underline"
+                className="inline-flex items-center gap-1 text-xs font-mono font-bold text-emerald-700 dark:text-emerald-400 hover:underline"
               >
                 {step.ctaLabel}
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -81,7 +73,7 @@ export function PlayerFlowSection({ query = "" }: { query?: string }) {
       {features.length > 0 && (
         <div className="space-y-3">
           <h3 className="text-sm font-mono font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            Platform Features
+            What&apos;s in the app
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {features.map((feature) => (
@@ -102,7 +94,7 @@ export function PlayerFlowSection({ query = "" }: { query?: string }) {
                 </div>
                 <Link
                   href={feature.href}
-                  className="inline-flex items-center gap-1 text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400 hover:underline"
+                  className="inline-flex items-center gap-1 text-xs font-mono font-bold text-emerald-700 dark:text-emerald-400 hover:underline"
                 >
                   {feature.ctaLabel}
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -115,7 +107,7 @@ export function PlayerFlowSection({ query = "" }: { query?: string }) {
 
       {q && steps.length === 0 && features.length === 0 && (
         <p className="text-xs font-mono text-slate-500 dark:text-slate-400 text-center py-8">
-          No game day steps or features matched &quot;{query}&quot;.
+          Nothing here matches &quot;{query}&quot;.
         </p>
       )}
     </div>

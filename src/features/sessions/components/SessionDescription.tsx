@@ -35,7 +35,7 @@ export function SessionDescription({
     <div
       className={
         isHero
-          ? "space-y-2.5 max-w-2xl border-l-2 border-[#d4e938]/60 pl-3.5 py-0.5"
+          ? "space-y-2.5 max-w-2xl border-l-2 border-white/20 pl-3.5 py-0.5"
           : "space-y-2 max-w-2xl border-l-2 border-emerald-500/40 pl-3 py-0.5"
       }
     >
@@ -49,7 +49,7 @@ export function SessionDescription({
         >
           {blocks.map((block, idx) =>
             block.type === "list" ? (
-              <ul key={idx} className="space-y-1 pl-4 list-disc marker:text-[#d4e938]">
+              <ul key={idx} className="space-y-1 pl-4 list-disc marker:text-slate-500">
                 {block.items.map((item, itemIdx) => (
                   <li key={itemIdx}>{item}</li>
                 ))}
@@ -73,7 +73,7 @@ export function SessionDescription({
             }
           >
             <Sparkles
-              className={isHero ? "h-3 w-3 text-[#d4e938] shrink-0" : "h-3 w-3 text-emerald-500 shrink-0"}
+              className={isHero ? "h-3 w-3 text-slate-400 shrink-0" : "h-3 w-3 text-emerald-500 shrink-0"}
               aria-hidden
             />
             <span>

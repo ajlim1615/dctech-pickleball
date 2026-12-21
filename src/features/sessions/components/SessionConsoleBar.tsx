@@ -67,7 +67,7 @@ export function SessionConsoleBar({
         flash(
           "success",
           `Started ${res.filled} court${res.filled === 1 ? "" : "s"}${
-            res.remainingOpen ? ` · ${res.remainingOpen} still open (no Up Next match ready)` : ""
+            res.remainingOpen ? ` · ${res.remainingOpen} still open (no Up Next game ready)` : ""
           }`
         );
       }
@@ -126,7 +126,7 @@ export function SessionConsoleBar({
                     type="button"
                     onClick={onViewCheckedIn}
                     title="View checked-in attendees"
-                    className="inline-flex items-baseline gap-1 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-pointer underline decoration-slate-300 dark:decoration-slate-700 underline-offset-2"
+                    className="inline-flex items-baseline gap-1 hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors cursor-pointer underline decoration-slate-300 dark:decoration-slate-700 underline-offset-2"
                   >
                     <span className="font-semibold tabular-nums text-slate-900 dark:text-slate-100">
                       {checkedInCount}
@@ -167,7 +167,7 @@ export function SessionConsoleBar({
                 onClick={handleFill}
                 disabled={isFilling || open === 0 || waitingCount < 4}
                 className="font-bold h-11 cursor-pointer disabled:cursor-not-allowed"
-                title="Start the Up Next matches on every open court"
+                title="Start the Up Next games on every open court"
               >
                 <LayoutGrid className="h-4 w-4 mr-1.5" />
                 {isFilling ? "Starting…" : <><span className="sm:hidden">Fill courts</span><span className="hidden sm:inline">Fill open courts</span></>}
@@ -183,7 +183,7 @@ export function SessionConsoleBar({
                   title={
                     focusMode
                       ? "Exit focus mode and show full session page"
-                      : "Focus mode: hide navigation, chat, and leaderboard while queueing"
+                      : "Focus mode: hide the menu, chat and standings while you run the queue"
                   }
                   className={`font-semibold h-11 px-3 cursor-pointer ${
                     focusMode

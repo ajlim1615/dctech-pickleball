@@ -70,7 +70,7 @@ export function NavigationProgressBar() {
       aria-hidden="true"
       className="fixed top-0 left-0 right-0 z-50 pointer-events-none h-[2.5px] overflow-hidden bg-slate-900/40"
     >
-      <div className="h-full bg-gradient-to-r from-emerald-500 via-lime-400 to-emerald-400 w-full animate-nav-progress origin-left shadow-[0_0_12px_rgba(16,185,129,0.8)]" />
+      <div className="h-full bg-gradient-to-r from-emerald-500 via-volt to-emerald-400 w-full animate-nav-progress origin-left shadow-[0_0_12px_rgba(16,185,129,0.8)]" />
     </div>
   );
 }
