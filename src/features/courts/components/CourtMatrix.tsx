@@ -9,7 +9,7 @@ import { useCourtActions } from "../hooks/useCourtActions";
 import type { UpNextCard } from "@/features/queue/upNext/types";
 import type { MatchingStyle } from "@/features/queue/matchmaking";
 import { UndoToast } from "./UndoToast";
-import { applySessionCourtNames } from "@/lib/utils";
+import { applyLiveCourtNames, applySessionCourtNames } from "@/lib/utils";
 import type { ActiveCourtView, CourtStatus, QueueEntryWithPlayer } from "@/types";
 
 // Stable default: a fresh [] each render would re-sync the live hook forever.
@@ -145,9 +145,13 @@ export function CourtMatrix({
   }
 
   const courtsToDisplay: ActiveCourtView[] = useMemo(() => {
-    const base = liveCourts.length > 0 ? liveCourts : defaultFreshCourts;
-    return applySessionCourtNames(base, localCourtNames);
-  }, [liveCourts, localCourtNames]);
+    const loaded = initialCourts ?? NO_COURTS;
+    // Not live yet: this session's planned courts, not what the real courts are doing or called now.
+    const base = syncArenaList ? liveCourts : loaded;
+    return base.length > 0
+      ? applyLiveCourtNames(base, loaded, localCourtNames)
+      : applySessionCourtNames(defaultFreshCourts, localCourtNames);
+  }, [liveCourts, initialCourts, syncArenaList, localCourtNames]);
 
   const filteredCourts = useMemo(() => {
     return courtsToDisplay.filter((c) => {

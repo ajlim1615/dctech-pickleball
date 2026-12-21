@@ -5,6 +5,8 @@ import { createClient } from "@/lib/supabase/server";
 import type { Profile, Match, PlayerRatingHistory, Database } from "@/types";
 import { deleteAvatar, saveAvatar } from "@/features/players/server/avatarStorage";
 import { computeSessionLeaderboard } from "@/features/sessions/utils/sessionLeaderboard";
+import { courtNamesAtTheTime } from "@/features/activity/server/courtNamesAtTheTime";
+import { courtNameInSession } from "@/lib/utils";
 import { isCountedRankedSession, type SessionPlacement } from "@/features/players/utils/sessionHistory";
 
 export async function getProfile(userId: string): Promise<Profile | null> {
@@ -171,7 +173,7 @@ export async function getPlayerMatchHistory(
           .in("id", matchIds),
     supabase
       .from("courts")
-      .select("id, name"),
+      .select("id, name, sort_order"),
     supabase
       .from("match_players")
       .select("match_id, player_id, team")
@@ -191,13 +193,13 @@ export async function getPlayerMatchHistory(
     new Set((allMatchPlayersRes.data || []).map((mp) => mp.player_id).filter(Boolean))
   );
 
-  const { data: profilesData } = await supabase
-    .from("profiles")
-    .select("id, full_name, display_name")
-    .in("id", allPlayerIds);
+  const [{ data: profilesData }, removedCourts] = await Promise.all([
+    supabase.from("profiles").select("id, full_name, display_name").in("id", allPlayerIds),
+    courtNamesAtTheTime(supabase, (matchesRes.data || []).filter((m) => !m.court_id).map((m) => m.id)),
+  ]);
 
   const profileMap = new Map((profilesData || []).map((p) => [p.id, p]));
-  const courtMap = new Map((courtsRes.data || []).map((c) => [c.id, c.name]));
+  const courtMap = new Map((courtsRes.data || []).map((c) => [c.id, c]));
   const sessionMap = new Map((sessionsRes.data || []).map((s) => [s.id, s]));
   const matchMap = new Map((matchesRes.data || []).map((m) => [m.id, m]));
 
@@ -279,8 +281,9 @@ export async function getPlayerMatchHistory(
       const match = matchMap.get(pe.match_id);
       if (!match || match.status === "abandoned") return null;
 
-      const courtName = match.court_id ? courtMap.get(match.court_id) || `Court` : "Court";
       const sessionObj = match.session_id ? sessionMap.get(match.session_id) : null;
+      const court = match.court_id ? courtMap.get(match.court_id) : null;
+      const courtName = court ? courtNameInSession(court, sessionObj?.description) : removedCourts.get(match.id) ?? "Court";
       if (rankedOnly && !isCountedRankedSession(sessionObj)) return null;
       const sessionTitle = sessionObj?.title || "Open Play Session";
       const sessionStatus = sessionObj?.status || "active";

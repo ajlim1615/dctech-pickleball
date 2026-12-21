@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import {
   getSessionById,
   getSessionMatches,
@@ -13,7 +14,6 @@ import { getSessionRsvps } from "@/features/sessions/api/rsvpActions";
 import { getSessionPaidPlayerIds } from "@/features/sessions/api/paymentActions";
 import { getAverageGameMinutes, getSessionFeed } from "@/features/activity/api/activityActions";
 import { getVenues } from "@/features/venues/api/venueActions";
-import type { Session } from "@/types";
 
 export default async function SessionDetailPage({
   params,
@@ -40,30 +40,16 @@ export default async function SessionDetailPage({
     getSessionPaidPlayerIds(id),
   ]);
 
+  if (!sessionData) notFound();
+
   const leaderboard = computeSessionLeaderboard(
     matches,
-    (sessionData?.checkins || []) as any
+    (sessionData.checkins || []) as any
   );
-
-  // Fallback demo session if running locally without connected DB
-  const session: Session & { checkins?: any[]; checkedOutCount?: number } = sessionData || {
-    id,
-    title: "Wednesday Night Open Play",
-    description: "Indoor Courts at DCTECH Sports Arena. 4-on / 4-off paddle rotation queue active.",
-    location: "DCTECH Sports Arena",
-    status: "active",
-    start_time: new Date(Date.now() - 1000 * 60 * 60).toISOString(),
-    end_time: new Date(Date.now() + 1000 * 60 * 120).toISOString(),
-    max_players: 32,
-    created_by: "system",
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString(),
-    checkins: [],
-  };
 
   return (
     <SessionDetailView
-      session={session}
+      session={sessionData}
       userRole={authData?.profile?.role || "player"}
       userEmail={authData?.user?.email || authData?.profile?.email || ""}
       currentUserId={authData?.user?.id}

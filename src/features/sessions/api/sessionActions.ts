@@ -79,7 +79,14 @@ export async function getSessionById(id: string) {
       .eq("status", "checked_out"),
   ]);
 
-  if (sessionRes.error || !sessionRes.data) return null;
+  // No such row, or an id that isn't a uuid: the link is wrong. Anything else (a dropped
+  // connection) must not tell people the session was deleted.
+  const code = sessionRes.error?.code;
+  if (code && code !== "PGRST116" && code !== "22P02") {
+    throw new Error(`Couldn't load the session: ${sessionRes.error?.message}`);
+  }
+  if (sessionRes.error && !code) throw new Error("Couldn't load the session.");
+  if (!sessionRes.data) return null;
 
   return {
     ...sessionRes.data,
@@ -201,12 +208,14 @@ export async function getSessionLeaderboard(sessionId: string): Promise<SessionR
 import { requireAdminUser } from "@/lib/security/authGuard";
 import { checkRateLimit, RATE_LIMIT_CONFIGS } from "@/lib/security/rateLimit";
 import { sanitizeString } from "@/lib/security/validation";
-import { parseCourtCount, parseMaxPlayers, parseSessionMetadata, parseSkillSpread } from "@/lib/utils";
+import { parseCourtCount, parseMaxPlayers, parseSessionMetadata, parseSkillSpread, setSessionCourtNames } from "@/lib/utils";
+import { duplicateCourtNameError, readCourtNames } from "@/features/sessions/utils/courtNames";
 import { buildEventDetailsTagFromFormData } from "@/features/sessions/utils/eventDetails";
 import { savePaymentQr } from "@/features/sessions/server/paymentQrStorage";
 import { isGuestProfile } from "@/features/admin/utils/playerDirectory";
 import { GUEST_RANKED_MESSAGE, canEnterSession } from "@/features/sessions/utils/guestRules";
 import { DEFAULT_COURT_COUNT } from "@/lib/constants";
+import { syncLiveCourtNames } from "@/features/courts/server/syncCourtNames";
 import { setRentedCourtCount } from "@/features/admin/api/adminActions";
 
 export async function uploadSessionPaymentQr(dataUrl: string) {
@@ -261,7 +270,13 @@ export async function createSession(formData: FormData) {
   const eventDetailsTag = buildEventDetailsTagFromFormData(formData);
   const eventDetailsSuffix = eventDetailsTag ? ` ${eventDetailsTag}` : "";
   const tags = `[matching_mode:${matchingStyle}] [ranked:${isRanked}] [target_points:${targetPoints}] [win_by:${winByTwo ? 2 : 1}] [scoring:${trackScores ? "points" : "result"}]${skillSpreadTag} [courts:${courtCount}] [partners:${formData.get("allowPartners") === "true"}]${eventDetailsSuffix}`;
-  const finalDescription = userDesc ? `${userDesc} ${tags}` : tags;
+  const courtNames = readCourtNames(formData, courtCount) ?? {};
+  const duplicateName = duplicateCourtNameError(courtNames);
+  if (duplicateName) return { error: duplicateName };
+  const finalDescription = setSessionCourtNames(
+    userDesc ? `${userDesc} ${tags}` : tags,
+    courtNames
+  );
 
   const supabase = await createClient();
   const userId = auth.context?.userId || "";
@@ -405,6 +420,7 @@ export async function updateSessionStatus(
     if (courtRes?.error && !startingLineError) {
       startingLineError = `the courts could not be set to ${wanted}: ${courtRes.error}`;
     }
+    await syncLiveCourtNames(supabase, sessionId);
   }
 
   revalidatePath("/sessions");

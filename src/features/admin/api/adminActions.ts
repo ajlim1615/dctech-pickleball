@@ -19,7 +19,7 @@ import { WalkInPlayerSchema, UpdatePlayerDetailsSchema, AdjustRatingSchema, sani
 import { RATING_RULES } from "@/features/rankings/ratingConfig";
 import { parsePHTToISO } from "@/lib/timezone";
 import {
-  extractCourtNamesTag,
+  applySessionCourtNames,
   mergeSessionDescription,
   parseCourtCount,
   parseMaxPlayers,
@@ -28,6 +28,8 @@ import {
   setSessionCourtCount,
   setSessionCourtNames,
 } from "@/lib/utils";
+import { syncLiveCourtNames } from "@/features/courts/server/syncCourtNames";
+import { duplicateCourtNameError, newCourtNames, readCourtNames } from "@/features/sessions/utils/courtNames";
 import { buildEventDetailsTagFromFormData } from "@/features/sessions/utils/eventDetails";
 import { recordSessionEvent, resolveSessionCourtName } from "@/features/activity/server/logEvent";
 
@@ -261,6 +263,7 @@ export async function updateSessionCourtName(
     .eq("id", sessionId);
 
   if (error) return { error: error.message };
+  await syncLiveCourtNames(supabase, sessionId);
 
   revalidatePath("/admin");
   revalidatePath("/sessions");
@@ -323,8 +326,16 @@ export async function setRentedCourtCount(count: number, surfaceType?: string) {
 
   const currentCount = existingCourts?.length || 0;
 
+  const { data: activeSession } = await supabase
+    .from("sessions")
+    .select("id, description")
+    .eq("status", "active")
+    .maybeSingle();
+  const sessionNames = parseSessionMetadata(activeSession?.description).courtNames;
+  const namedCourts = applySessionCourtNames(existingCourts ?? [], sessionNames);
+
   if (count < currentCount) {
-    const courtsCandidateForRemoval = existingCourts?.slice(count) || [];
+    const courtsCandidateForRemoval = namedCourts.slice(count);
     // Safety Guard: Check if any court targeted for removal is occupied or has an active match
     const busyCourt = courtsCandidateForRemoval.find(
       (c) => c.status === "occupied" || c.current_match_id !== null
@@ -346,10 +357,16 @@ export async function setRentedCourtCount(count: number, surfaceType?: string) {
       }
     }
   } else if (count > currentCount) {
+    // Never a second court with a name already in use (the courts can be "Court 3, Court 2").
+    const names = newCourtNames(
+      [...namedCourts.map((c) => c.name), ...Object.values(sessionNames)],
+      currentCount,
+      count
+    );
     const toAdd = [];
     for (let i = currentCount + 1; i <= count; i++) {
       toAdd.push({
-        name: `Court ${i}`,
+        name: names[i - currentCount - 1],
         surface_type: surfaceType ? sanitizeString(surfaceType) : "Standard Court",
         status: "available" as CourtStatus,
         sort_order: i,
@@ -362,27 +379,22 @@ export async function setRentedCourtCount(count: number, surfaceType?: string) {
     }
   }
 
-  // Fetch and return the newly updated list of courts with true database UUIDs
-  const { data: updatedCourts } = await supabase
-    .from("courts")
-    .select("id, name, status, surface_type, assigned_staff_id, sort_order")
-    .order("sort_order", { ascending: true });
-
   // Keep the active session's [courts:N] metadata in sync with the live arena count.
-  const { data: activeSession } = await supabase
-    .from("sessions")
-    .select("id, description")
-    .eq("status", "active")
-    .maybeSingle();
-
   if (activeSession) {
     const syncedDesc = setSessionCourtCount(activeSession.description, count);
     await supabase
       .from("sessions")
       .update({ description: syncedDesc, updated_at: new Date().toISOString() })
       .eq("id", activeSession.id);
+    await syncLiveCourtNames(supabase, activeSession.id);
     revalidatePath(`/sessions/${activeSession.id}`);
   }
+
+  // Fetch and return the newly updated list of courts with true database UUIDs
+  const { data: updatedCourts } = await supabase
+    .from("courts")
+    .select("id, name, status, surface_type, assigned_staff_id, sort_order")
+    .order("sort_order", { ascending: true });
 
   revalidatePath("/admin");
   revalidatePath("/sessions");
@@ -406,7 +418,7 @@ export async function removeSessionCourt(sessionId: string, courtId: string) {
   ]);
   if (!session) return { error: "Session not found." };
   if (session.status !== "active") return { error: "Courts can only be removed while the session is live." };
-  const all = courts ?? [];
+  const all = applySessionCourtNames(courts ?? [], parseSessionMetadata(session.description).courtNames);
   const index = all.findIndex((c) => c.id === courtId);
   if (index === -1) return { error: "That court is already gone." };
   const target = all[index];
@@ -443,6 +455,7 @@ export async function removeSessionCourt(sessionId: string, courtId: string) {
     .update({ description, updated_at: new Date().toISOString() })
     .eq("id", sessionId);
   if (error) return { error: error.message };
+  await syncLiveCourtNames(supabase, sessionId);
 
   revalidatePath("/admin");
   revalidatePath("/sessions");
@@ -488,6 +501,7 @@ export async function updateSessionCourtCount(sessionId: string, count: number, 
     .eq("id", sessionId);
 
   if (error) return { error: error.message };
+  await syncLiveCourtNames(supabase, sessionId);
 
   revalidatePath("/admin");
   revalidatePath("/sessions");
@@ -684,10 +698,14 @@ export async function editSession(sessionId: string, formData: FormData) {
     .select("description")
     .eq("id", sessionId)
     .maybeSingle();
-  const existingCourtNamesTag = extractCourtNamesTag(currentSession?.description);
-  const fullDescription = existingCourtNamesTag
-    ? `${finalDescription} ${existingCourtNamesTag}`
-    : finalDescription;
+  const submittedNames = courtCount ? readCourtNames(formData, courtCount) : null;
+  const duplicateName = duplicateCourtNameError(submittedNames ?? {});
+  if (duplicateName) return { error: duplicateName };
+  // Names from the form win; anything it didn't send keeps its saved name.
+  const fullDescription = setSessionCourtNames(finalDescription, {
+    ...parseSessionMetadata(currentSession?.description).courtNames,
+    ...submittedNames,
+  });
 
   const { data: updated, error } = await supabase
     .from("sessions")
@@ -710,6 +728,19 @@ export async function editSession(sessionId: string, formData: FormData) {
   if (courtCount && updated?.status === "active") {
     const courtRes = await setRentedCourtCount(courtCount, "Standard Court");
     if (courtRes?.error) {
+      // Keep the saved count true to the courts still in use.
+      const { count: realCount } = await supabase.from("courts").select("id", { count: "exact", head: true });
+      if (realCount) {
+        await supabase
+          .from("sessions")
+          .update({ description: setSessionCourtCount(fullDescription, realCount) })
+          .eq("id", sessionId);
+      }
+      await syncLiveCourtNames(supabase, sessionId);
+      revalidatePath("/admin");
+      revalidatePath(`/sessions/${sessionId}`);
+      revalidatePath("/sessions");
+      revalidatePath("/");
       return { success: true, warning: `Saved, but the courts weren't changed: ${courtRes.error}` };
     }
   }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { RATING_RULES } from "@/features/rankings/ratingConfig";
@@ -12,8 +12,6 @@ import {
   Activity,
   UserPlus,
   BookOpen,
-  ChevronDown,
-  ChevronUp,
   Download,
   Edit3,
   Pencil,
@@ -21,20 +19,17 @@ import {
   AlertTriangle,
   History,
   MapPin,
+  Copy,
+  X,
 } from "lucide-react";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import {
-  ADMIN_PRIMARY_MATCHING_STYLES,
-  ADMIN_MORE_MATCHING_STYLES,
-  ADMIN_SELECT_MATCHING_STYLES,
-} from "@/features/queue/constants/matchingStyles";
 import { Modal } from "@/components/ui/modal";
 import { PlayerPhotoViewer, type PhotoTarget } from "@/features/players/components/PlayerPhotoViewer";
 import { PlayerDirectory } from "./PlayerDirectory";
 import { AdminRulesGuide } from "./AdminRulesGuide";
+import { SessionFormModal } from "./SessionFormModal";
 import { RATING_PRESETS, ratingLevel } from "../utils/playerDirectory";
-import { DEFAULT_COURT_COUNT } from "@/lib/constants";
 import { CourtStatusIndicator } from "@/components/layout/CourtStatusIndicator";
 import {
   toggleCourtStatus,
@@ -51,21 +46,17 @@ import {
   editSession,
 } from "../api/adminActions";
 import { createSession } from "@/features/sessions/api/sessionActions";
-import { cleanSessionDescription, formatRating, parseSessionMetadata } from "@/lib/utils";
-import { DEFAULT_SKILL_SPREAD } from "@/features/queue/matchmaking";
+import { applySessionCourtNames, formatRating, parseSessionMetadata } from "@/lib/utils";
 import {
   formatPHTDate,
   formatPHTTime,
-  toPHTDateTimeLocal,
   getPHTTodayString,
 } from "@/lib/timezone";
 import type { CourtStatus, UserRole, Profile, Session, ActiveCourtView, Venue } from "@/types";
 import { SessionRow, SessionRuleChips } from "@/features/sessions/components/SessionRow";
-import { SessionEventDetailsFields } from "@/features/sessions/components/SessionEventDetailsFields";
 import { SessionEventDetailsDisplay } from "@/features/sessions/components/SessionEventDetailsDisplay";
 import { AdminAuditView } from "@/features/activity/components/AdminAuditView";
 import { AdminVenuesSection } from "@/features/venues/components/AdminVenuesSection";
-import { VenuePicker } from "@/features/venues/components/VenuePicker";
 
 interface AdminDashboardProps {
   initialEmployees?: Profile[];
@@ -110,14 +101,38 @@ export function AdminDashboard({
   const [ratingError, setRatingError] = useState<string | null>(null);
   const [isSavingRating, setIsSavingRating] = useState(false);
 
-  const [isCreatingSession, setIsCreatingSession] = useState(false);
+  // Session modal state (unified for Create, Duplicate, and Edit)
+  const [sessionModal, setSessionModal] = useState<{
+    mode: "create" | "edit";
+    session?: Session | null;
+  } | null>(null);
+  const [sessionFormError, setSessionFormError] = useState<string | null>(null);
   const [isSubmittingSession, setIsSubmittingSession] = useState(false);
-  const [isEditingSession, setIsEditingSession] = useState<Session | null>(null);
-  const [isSubmittingEditSession, setIsSubmittingEditSession] = useState(false);
   const [isConfirmModalSubmitting, setIsConfirmModalSubmitting] = useState(false);
   const [actionMessage, setActionMessage] = useState<string | null>(null);
   const [isScalingCourts, setIsScalingCourts] = useState(false);
   const [isExportingRoster, setIsExportingRoster] = useState(false);
+  const [wantsOnboardingStrip, setShowOnboardingStrip] = useState<boolean>(() => {
+    if (typeof window === "undefined") return false;
+    try {
+      return window.localStorage.getItem("dctech_admin_guide_dismissed") !== "1";
+    } catch {
+      return true;
+    }
+  });
+
+  // The server can't know it was dismissed, so it shows only once the page is running.
+  const hydrated = useSyncExternalStore(() => () => {}, () => true, () => false);
+  const showOnboardingStrip = hydrated && wantsOnboardingStrip;
+
+  function dismissOnboardingStrip() {
+    setShowOnboardingStrip(false);
+    try {
+      window.localStorage.setItem("dctech_admin_guide_dismissed", "1");
+    } catch {
+      // ignore storage errors
+    }
+  }
 
   // Clean confirmation modal state (replaces raw window.confirm)
   const [confirmModal, setConfirmModal] = useState<{
@@ -129,31 +144,13 @@ export function AdminDashboard({
     action: () => Promise<void>;
   } | null>(null);
 
-  // Session Creation Config State
-  const [selectedMatchingMode, setSelectedMatchingMode] = useState<string>("balanced");
-  const [sessionIsRanked, setSessionIsRanked] = useState<boolean>(true);
-  const [sessionTargetPoints, setSessionTargetPoints] = useState<number>(11);
-  const [sessionWinByTwo, setSessionWinByTwo] = useState<boolean>(true);
-  const [sessionTrackScores, setSessionTrackScores] = useState<boolean>(true);
-  const [sessionAllowPartners, setSessionAllowPartners] = useState<boolean>(false);
-  const [editAllowPartners, setEditAllowPartners] = useState<boolean>(false);
-  const [showMoreMatchingModes, setShowMoreMatchingModes] = useState<boolean>(false);
-
-  // Session Edit Config State
-  const [editMatchingMode, setEditMatchingMode] = useState<string>("balanced");
-  const [createSkillSpread, setCreateSkillSpread] = useState<string>(String(DEFAULT_SKILL_SPREAD));
-  const [editSkillSpread, setEditSkillSpread] = useState<string>(String(DEFAULT_SKILL_SPREAD));
-  const [editIsRanked, setEditIsRanked] = useState<boolean>(true);
-  const [editTargetPoints, setEditTargetPoints] = useState<number>(11);
-  const [editWinByTwo, setEditWinByTwo] = useState<boolean>(true);
-  const [editTrackScores, setEditTrackScores] = useState<boolean>(true);
-
-  const [courts, setCourts] = useState<
-    { id: string; name: string; status: CourtStatus; surface: string; assignedStaffId?: string | null }[]
+  const [arenaCourts, setCourts] = useState<
+    { id: string; name: string; sort_order?: number | null; status: CourtStatus; surface: string; assignedStaffId?: string | null }[]
   >(
     initialCourts.map((c) => ({
       id: c.id,
       name: c.name,
+      sort_order: c.sort_order,
       status: c.status,
       surface: c.surface_type || "Standard Court",
       assignedStaffId: (c as any).assigned_staff_id || null,
@@ -162,22 +159,12 @@ export function AdminDashboard({
 
   const [sessions, setSessions] = useState<Session[]>(initialSessions);
   const activeSession = sessions.find((s) => s.status === "active");
+  // Named the way the live session names them.
+  const courts = applySessionCourtNames(arenaCourts, parseSessionMetadata(activeSession?.description).courtNames);
+  const lastSession =
+    [...sessions].sort((a, b) => b.start_time.localeCompare(a.start_time))[0] ?? null;
   const [employees, setEmployees] = useState<Profile[]>(initialEmployees);
   const [photoTarget, setPhotoTarget] = useState<PhotoTarget | null>(null);
-
-  // Sync edit modal state when an existing session is selected
-  useEffect(() => {
-    if (isEditingSession) {
-      const meta = parseSessionMetadata(isEditingSession.description);
-      setEditMatchingMode(meta.matchingMode);
-      setEditIsRanked(meta.isRanked);
-      setEditTargetPoints(meta.targetPoints);
-      setEditWinByTwo(meta.winByTwo);
-      setEditTrackScores(meta.trackScores);
-      setEditSkillSpread(String(meta.skillSpread));
-      setEditAllowPartners(meta.allowPartners);
-    }
-  }, [isEditingSession]);
 
   function getStarSkillInfo(rating?: number | null) {
     const r = Number(rating || 0);
@@ -195,6 +182,7 @@ export function AdminDashboard({
       initialCourts.map((c) => ({
         id: c.id,
         name: c.name,
+        sort_order: c.sort_order,
         status: c.status,
         surface: c.surface_type || "Standard Court",
         assignedStaffId: (c as any).assigned_staff_id || null,
@@ -215,7 +203,7 @@ export function AdminDashboard({
       prev.map((c) => (c.id === courtId ? { ...c, status: newStatus } : c))
     );
     await toggleCourtStatus(courtId, newStatus);
-    showNotice(`Court ${courtId} status set to ${newStatus.toUpperCase()}`);
+    showNotice(`${courts.find((c) => c.id === courtId)?.name ?? "Court"} set to ${newStatus === "available" ? "open" : newStatus}`);
   }
 
   const playerName = (p?: Profile) => p?.full_name || p?.display_name || "this player";
@@ -306,62 +294,46 @@ export function AdminDashboard({
     });
   }
 
-  async function handleCreateSessionSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    if (isSubmittingSession) return;
+  async function handleSessionModalSubmit(formData: FormData) {
+    if (!sessionModal || isSubmittingSession) return;
     setIsSubmittingSession(true);
+    setSessionFormError(null);
     try {
-      const formData = new FormData(e.currentTarget);
-      const countStr = (formData.get("courtCount") as string) || "4";
-      const courtCount = parseInt(countStr, 10) || 4;
-
-      const res = await createSession(formData);
-      if (res?.error) {
-        showNotice(`Error: ${res.error}`);
+      if (sessionModal.mode === "edit" && sessionModal.session) {
+        const res = await editSession(sessionModal.session.id, formData);
+        if (res?.error) {
+          setSessionFormError(res.error);
+          return;
+        }
+        setSessionModal(null);
+        showNotice(
+          "warning" in res && res.warning ? res.warning : "Session updated."
+        );
       } else {
-        setIsCreatingSession(false);
-        showNotice(`Session created and ${courtCount} rented courts provisioned!`);
+        const res = await createSession(formData);
+        if (res?.error) {
+          setSessionFormError(res.error);
+          return;
+        }
+        setSessionModal(null);
+        showNotice("Session scheduled.");
       }
     } finally {
       setIsSubmittingSession(false);
     }
   }
 
-  async function handleEditSessionSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    if (!isEditingSession || isSubmittingEditSession) return;
-    setIsSubmittingEditSession(true);
-    try {
-      const formData = new FormData(e.currentTarget);
-
-      const res = await editSession(isEditingSession.id, formData);
-      if (res?.error) {
-        showNotice(`Error: ${res.error}`);
-        return;
-      }
-
-      // The court count is saved on this session; the server only changes the real
-      // courts if this is the live session (otherwise they switch when it starts).
-      setIsEditingSession(null);
-      showNotice(
-        "warning" in res && res.warning ? res.warning : "Session settings updated successfully!"
-      );
-    } finally {
-      setIsSubmittingEditSession(false);
-    }
-  }
-
   function handleResetQueue() {
     const targetSessionId = activeSession?.id || sessions[0]?.id;
     if (!targetSessionId) {
-      showNotice("No active session found to reset queue for.");
+      showNotice("No live session, so there's no queue to clear.");
       return;
     }
 
     setConfirmModal({
       isOpen: true,
-      title: "Reset Active Queue",
-      message: "Are you sure you want to clear the entire active queue? This will remove all waiting players from the paddle queue. Completed match history remains safe.",
+      title: "Clear the queue?",
+      message: "Everyone waiting is taken out of the queue. Finished games are kept.",
       confirmLabel: "Yes, Reset Queue",
       isDestructive: true,
       action: async () => {
@@ -393,8 +365,8 @@ export function AdminDashboard({
   function handleCancelSession(session: Session) {
     setConfirmModal({
       isOpen: true,
-      title: `Cancel Session: "${session.title}"`,
-      message: "Are you sure you want to cancel this scheduled session? This cannot be undone.",
+      title: `Cancel "${session.title}"?`,
+      message: "Players will see it as cancelled. This can't be undone.",
       confirmLabel: "Yes, Cancel Session",
       isDestructive: true,
       action: async () => {
@@ -418,12 +390,13 @@ export function AdminDashboard({
         res.courts.map((c: any) => ({
           id: c.id,
           name: c.name,
+          sort_order: c.sort_order,
           status: c.status,
           surface: c.surface_type || "Standard Court",
           assignedStaffId: c.assigned_staff_id || null,
         }))
       );
-      showNotice(`Facility adjusted to ${num} courts!`);
+      showNotice(`Now using ${num} courts.`);
       router.refresh();
     }
   }
@@ -459,7 +432,7 @@ export function AdminDashboard({
         workbook,
         `dctech_pickleball_roster_${getPHTTodayString()}.xlsx`
       );
-      showNotice("Roster exported successfully to Excel!");
+      showNotice("Roster exported to Excel.");
     } catch (err: any) {
       showNotice(`Export failed: ${err.message}`);
     } finally {
@@ -481,19 +454,24 @@ export function AdminDashboard({
       <header className="space-y-1 pb-4">
         <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100">Admin</h1>
         <p className="text-sm text-slate-500 dark:text-slate-400">
-          Schedule and run open play, manage players, and look up the rules.
+          Schedule sessions, manage players and look up the rules.
         </p>
       </header>
 
       {/* Tabs */}
       <div role="tablist" className="-mx-4 sm:-mx-6 px-2 sm:px-4 flex gap-1 border-t border-slate-100 dark:border-slate-800 text-sm overflow-x-auto scrollbar-none whitespace-nowrap">
         {([
-          { id: "sessions", label: "Sessions", icon: Calendar },
-          { id: "venues", label: "Venues", icon: MapPin },
-          { id: "players", label: "Players", icon: Users },
-          { id: "guide", label: "Rules & guide", icon: BookOpen },
-          { id: "activity", label: "Activity", icon: History },
-        ] as const).map(({ id, label, icon: Icon }) => (
+          {
+            id: "sessions",
+            label: "Sessions",
+            count: sessions.filter((s) => s.status === "active" || s.status === "scheduled").length,
+            icon: Calendar,
+          },
+          { id: "venues", label: "Venues", count: venues.filter((v) => v.is_active !== false).length, icon: MapPin },
+          { id: "players", label: "Players", count: employees.filter((e) => e.is_active !== false).length, icon: Users },
+          { id: "guide", label: "Rules & guide", count: null, icon: BookOpen },
+          { id: "activity", label: "Activity", count: null, icon: History },
+        ] as const).map(({ id, label, count, icon: Icon }) => (
           <button
             key={id}
             type="button"
@@ -507,7 +485,12 @@ export function AdminDashboard({
             }`}
           >
             <Icon className="h-4 w-4" />
-            {label}
+            <span>{label}</span>
+            {count !== null && count > 0 && (
+              <span className="rounded-md bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 text-[11px] font-mono tabular-nums text-slate-600 dark:text-slate-400">
+                {count}
+              </span>
+            )}
           </button>
         ))}
       </div>
@@ -552,9 +535,9 @@ export function AdminDashboard({
                 {/* Everything live (queue, courts, scoring, ending) happens in the console */}
                 <Link
                   href={`/sessions/${activeSession.id}`}
-                  className="inline-flex items-center justify-center gap-2 px-5 h-12 rounded-xl bg-[#d4e938] hover:bg-[#c2d730] text-slate-950 text-sm font-bold transition-colors w-full sm:w-auto shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500"
+                  className="inline-flex items-center justify-center gap-2 px-5 h-12 rounded-xl bg-volt hover:bg-volt-hover text-slate-950 text-sm font-bold transition-colors w-full sm:w-auto shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500"
                 >
-                  Open session console
+                  Run session
                   <ExternalLink className="h-4 w-4" />
                 </Link>
               </div>
@@ -570,7 +553,7 @@ export function AdminDashboard({
                 <summary className="flex items-center justify-between cursor-pointer list-none select-none text-sm font-semibold text-slate-700 dark:text-slate-300">
                   <span className="flex items-center gap-1.5">
                     <Activity className="h-4 w-4 text-emerald-500" />
-                    Court setup and referees ({courts.length} courts)
+                    Courts and umpires ({courts.length} courts)
                   </span>
                   <span className="text-xs font-medium text-slate-500 group-open:hidden">Show</span>
                   <span className="text-xs font-medium text-slate-500 hidden group-open:inline">Hide</span>
@@ -578,12 +561,12 @@ export function AdminDashboard({
               <div className="space-y-3 pt-3">
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                   <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
-                    Courts fill from the queue automatically. Use these only to close a court or assign a referee.
+                    Close a court or assign an umpire. Start games from the session page.
                   </p>
 
                   {/* Safe Quick Scale Buttons */}
                   <div className="flex items-center gap-1 font-mono text-xs">
-                    <span className="text-slate-500 dark:text-slate-400 text-[11px] mr-1">Adjust Courts:</span>
+                    <span className="text-slate-500 dark:text-slate-400 text-[11px] mr-1">Courts:</span>
                     {[2, 3, 4, 5, 6].map((num) => (
                       <button
                         key={num}
@@ -628,7 +611,7 @@ export function AdminDashboard({
                                 : "border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 bg-slate-50/70 dark:bg-slate-950/40 hover:bg-slate-100 dark:hover:bg-slate-800/60"
                             }`}
                           >
-                            {st}
+                            {st === "available" ? "open" : st}
                           </button>
                         ))}
                       </div>
@@ -636,12 +619,12 @@ export function AdminDashboard({
                       {/* Sports Staff Monitor Assignment */}
                       <div className="pt-2 border-t border-slate-200 dark:border-slate-800/80 space-y-1">
                         <div className="flex items-center justify-between text-[11px] font-mono text-slate-500 dark:text-slate-400">
-                          <span>REFEREE / MONITOR:</span>
+                          <span>UMPIRE:</span>
                           <a
                             href={`/courts/${court.id}/monitor`}
-                            className="text-xs font-bold text-emerald-600 dark:text-[#d4e938] hover:underline"
+                            className="text-xs font-bold text-emerald-700 dark:text-emerald-400 hover:underline"
                           >
-                            Umpire Mode →
+                            Open umpire view →
                           </a>
                         </div>
                         <select
@@ -649,16 +632,16 @@ export function AdminDashboard({
                           onChange={async (e) => {
                             const staffId = e.target.value || null;
                             await assignStaffToCourt(court.id, staffId);
-                            showNotice(`Staff assigned to Court ${court.id}`);
+                            showNotice(staffId ? `Umpire assigned to ${court.name}` : `No umpire on ${court.name}`);
                           }}
                           className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-2.5 py-1 text-xs text-slate-800 dark:text-slate-200 focus:border-emerald-500 focus:outline-none font-mono"
                         >
-                          <option value="">-- No Referee Assigned --</option>
+                          <option value="">No umpire</option>
                           {employees
                             .filter((e) => e.role === "admin" || e.role === "player")
                             .map((emp) => (
                               <option key={emp.id} value={emp.id}>
-                                {emp.full_name || emp.display_name} ({emp.role.toUpperCase()})
+                                {emp.full_name || emp.display_name}
                               </option>
                             ))}
                         </select>
@@ -671,380 +654,69 @@ export function AdminDashboard({
             </Card>
           ) : null}
 
-          {/* Upcoming sessions header + new session form */}
-          <div className="flex items-center justify-between gap-3">
-            <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">Upcoming</h2>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setIsCreatingSession(!isCreatingSession)}
-              className="font-bold h-10 px-4 cursor-pointer"
-            >
-              {isCreatingSession ? (
-                "Close"
-              ) : (
-                <>
-                  <Plus className="h-4 w-4 mr-1" />
-                  New session
-                </>
-              )}
-            </Button>
-          </div>
-
-          {isCreatingSession && (
-            <Card className="border-emerald-500/30 bg-white dark:bg-slate-950/80 p-6 space-y-4 shadow-sm">
-              <form onSubmit={handleCreateSessionSubmit} className="space-y-4">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="space-y-1.5">
-                    <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Name</label>
-                    <input
-                      type="text"
-                      name="title"
-                      required
-                      placeholder="e.g. Wednesday Open Play"
-                      className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-3.5 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-emerald-500 focus:outline-none"
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Location</label>
-                    <VenuePicker
-                      venues={venues}
-                      name="location"
-                      defaultValue="DCTECH Sports Arena"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="space-y-1.5">
-                    <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Starts</label>
-                    <input
-                      type="datetime-local"
-                      name="startTime"
-                      required
-                      className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-3.5 py-2 text-xs text-slate-900 dark:text-slate-100 focus:border-emerald-500 focus:outline-none"
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Ends</label>
-                    <input
-                      type="datetime-local"
-                      name="endTime"
-                      required
-                      className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-3.5 py-2 text-xs text-slate-900 dark:text-slate-100 focus:border-emerald-500 focus:outline-none"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="space-y-1.5">
-                    <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Courts</label>
-                    <select
-                      name="courtCount"
-                      defaultValue="4"
-                      className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-3.5 py-2 text-xs text-slate-900 dark:text-slate-100 focus:border-emerald-500 focus:outline-none font-bold"
-                    >
-                      <option value="2">2 courts (8 players at once)</option>
-                      <option value="3">3 courts (12 players at once)</option>
-                      <option value="4">4 courts (16 players at once)</option>
-                      <option value="5">5 courts (20 players at once)</option>
-                      <option value="6">6 courts (24 players at once)</option>
-                    </select>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                      Only for this session. The courts switch to this number when it starts.
-                    </p>
-                  </div>
-                  <div className="space-y-1.5">
-                    <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Partners</label>
-                    <AllowPartnersToggle checked={sessionAllowPartners} onChange={setSessionAllowPartners} />
-                  </div>
-                </div>
-
-                {/* Session Mode & Game Points Selector */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-200 dark:border-slate-800">
-                  {/* Mode: Ranked vs Casual */}
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <label className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                        Ratings
-                      </label>
-                      <span className="text-xs text-slate-500 dark:text-slate-400">
-                        Ranked games change player ratings
-                      </span>
-                    </div>
-                    <input type="hidden" name="isRanked" value={String(sessionIsRanked)} />
-                    <div className="grid grid-cols-2 gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setSessionIsRanked(true)}
-                        className={`p-2.5 rounded-xl border text-left transition-all flex flex-col gap-1 cursor-pointer ${
-                          sessionIsRanked
-                            ? "border-emerald-500 bg-emerald-50/60 dark:bg-emerald-950/40 ring-1 ring-emerald-500/50"
-                            : "border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40 hover:border-slate-300 dark:hover:border-slate-700"
-                        }`}
-                      >
-                        <div className="flex items-center gap-1.5 font-bold text-xs text-slate-900 dark:text-slate-100">
-                          {sessionIsRanked && <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />}
-                          <span>Ranked</span>
-                        </div>
-                        <p className="text-[10px] text-slate-500 dark:text-slate-400 leading-tight">
-                          Results update player ratings and the leaderboard.
-                        </p>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => setSessionIsRanked(false)}
-                        className={`p-2.5 rounded-xl border text-left transition-all flex flex-col gap-1 cursor-pointer ${
-                          !sessionIsRanked
-                            ? "border-purple-500 bg-purple-50/60 dark:bg-purple-950/40 ring-1 ring-purple-500/50"
-                            : "border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40 hover:border-slate-300 dark:hover:border-slate-700"
-                        }`}
-                      >
-                        <div className="flex items-center gap-1.5 font-bold text-xs text-purple-700 dark:text-purple-300">
-                          {!sessionIsRanked && <Check className="h-3.5 w-3.5 text-purple-600 dark:text-purple-400" />}
-                          <span>Casual</span>
-                        </div>
-                        <p className="text-[10px] text-slate-500 dark:text-slate-400 leading-tight">
-                          Just for fun. Ratings and the leaderboard stay the same.
-                        </p>
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Target Score: 11 Pts vs 6 Pts */}
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <label className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                        Scoring
-                      </label>
-                      <span className="text-xs text-slate-500 dark:text-slate-400">
-                        How a game is won
-                      </span>
-                    </div>
-                    <TrackScoresToggle checked={sessionTrackScores} onChange={setSessionTrackScores} />
-                    <input type="hidden" name="targetPoints" value={String(sessionTargetPoints)} />
-                    {sessionTrackScores && (
-                    <>
-                    <div className="grid grid-cols-2 gap-2">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSessionTargetPoints(11);
-                          setSessionWinByTwo(true);
-                        }}
-                        className={`p-2.5 rounded-xl border text-left transition-all flex flex-col gap-1 cursor-pointer ${
-                          sessionTargetPoints === 11
-                            ? "border-emerald-500 bg-emerald-50/60 dark:bg-emerald-950/40 ring-1 ring-emerald-500/50"
-                            : "border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40 hover:border-slate-300 dark:hover:border-slate-700"
-                        }`}
-                      >
-                        <div className="flex items-center gap-1.5 font-bold text-xs text-slate-900 dark:text-slate-100">
-                          {sessionTargetPoints === 11 && <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />}
-                          <span>11 points</span>
-                        </div>
-                        <p className="text-[10px] text-slate-500 dark:text-slate-400 leading-tight">
-                          Standard pickleball game length.
-                        </p>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSessionTargetPoints(6);
-                          setSessionWinByTwo(false);
-                        }}
-                        className={`p-2.5 rounded-xl border text-left transition-all flex flex-col gap-1 cursor-pointer ${
-                          sessionTargetPoints === 6
-                            ? "border-amber-500 bg-amber-50/60 dark:bg-amber-950/40 ring-1 ring-amber-500/50"
-                            : "border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40 hover:border-slate-300 dark:hover:border-slate-700"
-                        }`}
-                      >
-                        <div className="flex items-center gap-1.5 font-bold text-xs text-amber-700 dark:text-amber-300">
-                          {sessionTargetPoints === 6 && <Check className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />}
-                          <span>6 points</span>
-                        </div>
-                        <p className="text-[10px] text-slate-500 dark:text-slate-400 leading-tight">
-                          Shorter games for busy nights.
-                        </p>
-                      </button>
-                    </div>
-                    <WinByTwoToggle
-                      checked={sessionWinByTwo}
-                      onChange={setSessionWinByTwo}
-                      targetPoints={sessionTargetPoints}
-                    />
-                    </>
-                    )}
-                  </div>
-                </div>
-
-                {/* Pickleq-Style Matching Mode Selector */}
-                <div className="space-y-2 pt-2 border-t border-slate-200 dark:border-slate-800">
-                  <div className="flex items-center justify-between">
-                    <label className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                      Matchmaking
-                    </label>
-                    <Link
-                      href="/guide?tab=matchstyles"
-                      className="text-xs text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-1"
-                    >
-                      Style guide
-                      <ExternalLink className="h-3 w-3" />
-                    </Link>
-                  </div>
-
-                  {/* Hidden form input to submit selected value */}
-                  <input type="hidden" name="matchingStyle" value={selectedMatchingMode} />
-
-                  <div className="space-y-2">
-                    {ADMIN_PRIMARY_MATCHING_STYLES.map((style) => {
-                      const isSelected = selectedMatchingMode === style.id;
-                      return (
-                        <button
-                          key={style.id}
-                          type="button"
-                          onClick={() => setSelectedMatchingMode(style.id)}
-                          className={`w-full p-3 rounded-xl border text-left transition-all flex flex-col gap-0.5 ${
-                            isSelected
-                              ? "border-emerald-500 bg-emerald-50/50 dark:bg-emerald-950/30 ring-1 ring-emerald-500/50"
-                              : "border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40 hover:border-slate-300 dark:hover:border-slate-700"
-                          }`}
-                        >
-                          <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-1.5 font-bold text-xs text-slate-900 dark:text-slate-100">
-                              {isSelected && (
-                                <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-                              )}
-                              <span>{style.label}</span>
-                              {style.id === "balanced" && (
-                                <span className="ml-1 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-300 text-[10px] font-bold px-2 py-0.2 uppercase tracking-wider">
-                                  RECOMMENDED
-                                </span>
-                              )}
-                              {style.id === "social_mixer" && (
-                                <span className="ml-1 rounded-full bg-purple-100 text-purple-700 dark:bg-purple-900/60 dark:text-purple-300 text-[10px] font-bold px-2 py-0.2 uppercase tracking-wider">
-                                  NEW
-                                </span>
-                              )}
-                            </div>
-                          </div>
-                          <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                            {style.adminSummary}
-                          </p>
-                        </button>
-                      );
-                    })}
-
-                    {/* More modes & formats (Collapsible) */}
-                    <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-950/40 overflow-hidden">
-                      <button
-                        type="button"
-                        onClick={() => setShowMoreMatchingModes(!showMoreMatchingModes)}
-                        className="w-full p-3 flex items-center justify-between text-left hover:bg-slate-100/50 dark:hover:bg-slate-900/50 transition-colors"
-                      >
-                        <div>
-                          <div className="text-xs font-bold text-slate-900 dark:text-slate-100">
-                            More modes & formats
-                          </div>
-                          <div className="text-[10px] text-slate-500 dark:text-slate-400">
-                            {ADMIN_MORE_MATCHING_STYLES.map((s) => s.label).join(" · ")}
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400 font-medium">
-                          <span>{showMoreMatchingModes ? "Hide options" : "Show options"}</span>
-                          {showMoreMatchingModes ? (
-                            <ChevronUp className="h-4 w-4" />
-                          ) : (
-                            <ChevronDown className="h-4 w-4" />
-                          )}
-                        </div>
-                      </button>
-
-                      {showMoreMatchingModes && (
-                        <div className="p-3 pt-0 space-y-2 border-t border-slate-200 dark:border-slate-800/60 mt-1">
-                          {ADMIN_MORE_MATCHING_STYLES.map((style) => {
-                            const isSelected = selectedMatchingMode === style.id;
-                            return (
-                              <button
-                                key={style.id}
-                                type="button"
-                                onClick={() => setSelectedMatchingMode(style.id)}
-                                className={`w-full p-2.5 rounded-lg border text-left transition-all flex flex-col gap-0.5 ${
-                                  isSelected
-                                    ? "border-emerald-500 bg-emerald-50/50 dark:bg-emerald-950/30 ring-1 ring-emerald-500/50"
-                                    : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 hover:border-slate-300 dark:hover:border-slate-700"
-                                }`}
-                              >
-                                <div className="flex items-center gap-1.5 font-bold text-xs text-slate-900 dark:text-slate-100">
-                                  {isSelected && (
-                                    <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-                                  )}
-                                  <span>{style.label}</span>
-                                  {style.badge === "BETA" && (
-                                    <span className="ml-1 rounded-full bg-purple-100 text-purple-700 dark:bg-purple-900/60 dark:text-purple-300 text-[10px] font-bold px-2 py-0.2 uppercase tracking-wider">
-                                      BETA
-                                    </span>
-                                  )}
-                                </div>
-                                <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                                  {style.adminSummary}
-                                </p>
-                              </button>
-                            );
-                          })}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </div>
-
-                {(selectedMatchingMode === "skill_separated" || selectedMatchingMode === "skill_courts") && (
-                  <div className="space-y-1.5">
-                    <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Max rating spread</label>
-                    <input
-                      type="number"
-                      name="skillSpread"
-                      step={0.25}
-                      min={0.25}
-                      max={2}
-                      value={createSkillSpread}
-                      onChange={(e) => setCreateSkillSpread(e.target.value)}
-                      className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs text-slate-900 dark:text-slate-100 focus:border-emerald-500 focus:outline-none"
-                    />
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                      Players more than this apart in rating won&apos;t share a court.
-                    </p>
-                  </div>
-                )}
-
-                <SessionEventDetailsFields />
-
-                <div className="space-y-1.5">
-                  <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Notes (optional)</label>
-                  <textarea
-                    name="description"
-                    rows={2}
-                    placeholder="e.g. 4-on / 4-off paddle rotation queue active for all skill levels."
-                    className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-3.5 py-2 text-xs text-slate-900 dark:text-slate-100 focus:border-emerald-500 focus:outline-none"
-                  />
-                </div>
-
-                <div className="flex justify-end gap-2 pt-2">
-                  <Button
-                    type="submit"
-                    variant="volt"
-                    size="sm"
-                    loading={isSubmittingSession}
-                    disabled={isSubmittingSession}
-                    className="font-bold text-xs"
-                  >
-                    {isSubmittingSession ? "Creating session…" : "Create session"}
-                  </Button>
-                </div>
-              </form>
-            </Card>
+          {/* First-time admin orientation strip (quiet, dismissible, 1 row) */}
+          {showOnboardingStrip && !activeSession && (
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/60 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <ol className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-5 text-xs text-slate-600 dark:text-slate-300">
+                <li className="flex items-center gap-2">
+                  <span className="h-5 w-5 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-mono font-bold text-[11px] flex items-center justify-center shrink-0">
+                    1
+                  </span>
+                  <span>
+                    <strong className="font-semibold text-slate-900 dark:text-slate-100">Schedule</strong> a session so players can say they&apos;re going
+                  </span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <span className="h-5 w-5 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-mono font-bold text-[11px] flex items-center justify-center shrink-0">
+                    2
+                  </span>
+                  <span>
+                    Tap <strong className="font-semibold text-slate-900 dark:text-slate-100">Start</strong> on game day and tick who arrived
+                  </span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <span className="h-5 w-5 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-mono font-bold text-[11px] flex items-center justify-center shrink-0">
+                    3
+                  </span>
+                  <span>
+                    Run courts &amp; scores on <strong className="font-semibold text-slate-900 dark:text-slate-100">the session page</strong>
+                  </span>
+                </li>
+              </ol>
+              <button
+                type="button"
+                onClick={dismissOnboardingStrip}
+                aria-label="Dismiss quick guide"
+                className="self-end sm:self-center inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-200/60 dark:hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
+              >
+                <span>Got it</span>
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
           )}
+
+          {/* Upcoming sessions header */}
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100">
+                Upcoming sessions
+              </h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Players tap I&apos;m going ahead of time. Start a session when you&apos;re at the courts.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setSessionFormError(null);
+                setSessionModal({ mode: "create", session: null });
+              }}
+              className="inline-flex items-center justify-center gap-1.5 h-10 px-4 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-900 dark:text-slate-100 text-xs font-bold shadow-xs transition-all active:scale-[0.98] cursor-pointer shrink-0"
+            >
+              <Plus className="h-4 w-4" />
+              New session
+            </button>
+          </div>
 
           {/* Session lists: upcoming first, past folded away */}
           {(() => {
@@ -1058,14 +730,42 @@ export function AdminDashboard({
             return (
               <>
                 {upcoming.length === 0 ? (
-                  !isCreatingSession && (
-                    <div className="rounded-xl border border-dashed border-slate-300 dark:border-slate-700 p-6 text-center">
-                      <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">Nothing scheduled</p>
-                      <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                        Create a session so players can see it and check in.
-                      </p>
+                  <div className="rounded-xl border border-dashed border-slate-300 dark:border-slate-700 p-8 text-center space-y-3">
+                    <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                      No upcoming sessions yet
+                    </p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
+                      Schedule your next open play so players can say they&apos;re going and see the venue, dress code and fee.
+                    </p>
+                    <div className="pt-1 flex items-center justify-center gap-2">
+                      <Button
+                        variant="volt"
+                        size="sm"
+                        onClick={() => {
+                          setSessionFormError(null);
+                          setSessionModal({ mode: "create", session: null });
+                        }}
+                        className="font-bold h-9 px-4 cursor-pointer"
+                      >
+                        <Plus className="h-4 w-4 mr-1" />
+                        Schedule a session
+                      </Button>
+                      {lastSession && (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => {
+                            setSessionFormError(null);
+                            setSessionModal({ mode: "create", session: lastSession });
+                          }}
+                          className="h-9 px-3 cursor-pointer"
+                        >
+                          <Copy className="h-3.5 w-3.5 mr-1.5" />
+                          Repeat last
+                        </Button>
+                      )}
                     </div>
-                  )
+                  </div>
                 ) : (
                   <ul className="divide-y divide-slate-200 dark:divide-slate-800 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60">
                     {upcoming.map((s) => {
@@ -1074,30 +774,47 @@ export function AdminDashboard({
                       const startsOn = getPHTTodayString(new Date(s.start_time));
                       const isStartDay = startsOn <= getPHTTodayString();
                       return (
-                      <SessionRow key={s.id} session={s} rsvpCount={rsvpCounts[s.id]}>
+                      <SessionRow key={s.id} session={s} venues={venues} rsvpCount={rsvpCounts[s.id]}>
                         <Button
                           variant={isStartDay ? "volt" : "outline"}
                           size="sm"
                           onClick={() => handleStartSession(s)}
                           title={isStartDay ? "Start the session" : `This session is on ${formatPHTDate(s.start_time)}. You can still start it early.`}
-                          className={`h-10 px-4 cursor-pointer ${isStartDay ? "font-bold" : "font-semibold"}`}
+                          className={`h-9 px-4 cursor-pointer ${isStartDay ? "font-bold" : "font-semibold"}`}
                         >
                           Start
                         </Button>
                         <Button
                           variant="outline"
                           size="sm"
-                          onClick={() => setIsEditingSession(s)}
-                          className="h-10 cursor-pointer"
+                          onClick={() => {
+                            setSessionFormError(null);
+                            setSessionModal({ mode: "edit", session: s });
+                          }}
+                          className="h-9 cursor-pointer"
                         >
-                          <Edit3 className="h-4 w-4 mr-1" />
+                          <Edit3 className="h-3.5 w-3.5 mr-1" />
                           Edit
                         </Button>
                         <Button
                           variant="ghost"
                           size="sm"
+                          onClick={() => {
+                            setSessionFormError(null);
+                            setSessionModal({ mode: "create", session: s });
+                          }}
+                          title={`Duplicate "${s.title}"`}
+                          aria-label={`Duplicate ${s.title}`}
+                          className="h-9 px-2.5 text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 cursor-pointer"
+                        >
+                          <Copy className="h-3.5 w-3.5 mr-1" />
+                          Duplicate
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
                           onClick={() => handleCancelSession(s)}
-                          className="h-10 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
+                          className="h-9 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
                           aria-label={`Cancel ${s.title}`}
                         >
                           Cancel
@@ -1109,24 +826,42 @@ export function AdminDashboard({
                 )}
 
                 {past.length > 0 && (
-                  <details className="group">
-                    <summary className="flex items-center justify-between cursor-pointer list-none select-none py-2 text-sm font-semibold text-slate-700 dark:text-slate-300">
-                      Past sessions ({past.length})
+                  <details className="group rounded-xl border border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/70 backdrop-blur-sm overflow-hidden">
+                    <summary className="flex items-center justify-between cursor-pointer list-none select-none px-4 py-3 text-sm font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
+                      <span>
+                        Past sessions{" "}
+                        <span className="font-mono text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+                          ({past.length})
+                        </span>
+                      </span>
                       <span className="text-xs font-medium text-slate-500 group-open:hidden">Show</span>
                       <span className="text-xs font-medium text-slate-500 hidden group-open:inline">Hide</span>
                     </summary>
-                    <ul className="mt-2 divide-y divide-slate-200 dark:divide-slate-800 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60">
+                    <ul className="divide-y divide-slate-200 dark:divide-slate-800 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60">
                       {past.map((s) => (
-                        <SessionRow key={s.id} session={s} muted>
+                        <SessionRow key={s.id} session={s} venues={venues} muted>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => {
+                              setSessionFormError(null);
+                              setSessionModal({ mode: "create", session: s });
+                            }}
+                            title={`Repeat "${s.title}"`}
+                            className="h-9 text-xs text-slate-600 dark:text-slate-300 cursor-pointer"
+                          >
+                            <Copy className="h-3.5 w-3.5 mr-1" />
+                            Repeat
+                          </Button>
                           {s.status === "completed" ? (
                             <Link
                               href={`/sessions/${s.id}`}
-                              className="inline-flex h-10 items-center rounded-md border border-slate-300 dark:border-slate-700 px-4 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                              className="inline-flex h-9 items-center rounded-md border border-slate-300 dark:border-slate-700 px-3.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                             >
                               Results
                             </Link>
                           ) : (
-                            <span className="text-sm text-slate-500 dark:text-slate-400">Cancelled</span>
+                            <span className="text-xs text-slate-500 dark:text-slate-400 px-2">Cancelled</span>
                           )}
                         </SessionRow>
                       ))}
@@ -1137,265 +872,22 @@ export function AdminDashboard({
             );
           })()}
 
-          {/* Edit Session Modal */}
-          <Modal
-            isOpen={Boolean(isEditingSession)}
-            onClose={() => setIsEditingSession(null)}
-          >
-            {isEditingSession && (
-              <Card className="w-full max-w-xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl cursor-default max-h-[90vh] overflow-y-auto">
-                <CardHeader className="border-b border-slate-200 dark:border-slate-800 pb-4">
-                  <CardTitle className="text-lg font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-                    <Edit3 className="h-5 w-5 text-emerald-500 dark:text-emerald-400" />
-                    Edit session
-                  </CardTitle>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
-                    Change the name, time, or game rules for &quot;{isEditingSession.title}&quot;.
-                  </p>
-                </CardHeader>
-                <CardContent className="pt-5 space-y-4">
-                  <form onSubmit={handleEditSessionSubmit} className="space-y-4">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div className="space-y-1.5">
-                        <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Name</label>
-                        <input
-                          type="text"
-                          name="title"
-                          required
-                          defaultValue={isEditingSession.title}
-                          className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs text-slate-900 dark:text-slate-100 focus:border-emerald-500 focus:outline-none"
-                        />
-                      </div>
-                      <div className="space-y-1.5">
-                        <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Location</label>
-                        <VenuePicker
-                          key={isEditingSession.id}
-                          venues={venues}
-                          name="location"
-                          defaultValue={isEditingSession.location || "DCTECH Sports Arena"}
-                          defaultVenueId={isEditingSession.venue_id}
-                          className="dark:bg-slate-950 text-xs"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div className="space-y-1.5">
-                        <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Starts</label>
-                        <input
-                          type="datetime-local"
-                          name="startTime"
-                          required
-                          defaultValue={toPHTDateTimeLocal(isEditingSession.start_time)}
-                          className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs text-slate-900 dark:text-slate-100 focus:border-emerald-500 focus:outline-none"
-                        />
-                      </div>
-                      <div className="space-y-1.5">
-                        <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Ends</label>
-                        <input
-                          type="datetime-local"
-                          name="endTime"
-                          required
-                          defaultValue={toPHTDateTimeLocal(isEditingSession.end_time)}
-                          className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs text-slate-900 dark:text-slate-100 focus:border-emerald-500 focus:outline-none"
-                        />
-                      </div>
-                    </div>
-
-                    {/* Mode & Target Score Selectors */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-200 dark:border-slate-800">
-                      <div className="space-y-1.5">
-                        <label className="text-sm font-semibold text-slate-900 dark:text-slate-100">Rating Mode</label>
-                        <input type="hidden" name="isRanked" value={String(editIsRanked)} />
-                        <div className="grid grid-cols-2 gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => setEditIsRanked(true)}
-                            className={`p-2 rounded-lg border text-xs font-bold text-center cursor-pointer transition-colors ${
-                              editIsRanked
-                                ? "border-emerald-500 bg-emerald-50/60 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
-                                : "border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400"
-                            }`}
-                          >
-                            Ranked
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setEditIsRanked(false)}
-                            className={`p-2 rounded-lg border text-xs font-bold text-center cursor-pointer transition-colors ${
-                              !editIsRanked
-                                ? "border-purple-500 bg-purple-50/60 text-purple-800 dark:bg-purple-950/60 dark:text-purple-300"
-                                : "border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400"
-                            }`}
-                          >
-                            Casual
-                          </button>
-                        </div>
-                      </div>
-
-                      <div className="space-y-1.5">
-                        <label className="text-sm font-semibold text-slate-900 dark:text-slate-100">Scoring</label>
-                        <TrackScoresToggle checked={editTrackScores} onChange={setEditTrackScores} />
-                        <input type="hidden" name="targetPoints" value={String(editTargetPoints)} />
-                        {editTrackScores && (
-                        <>
-                        <div className="grid grid-cols-2 gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setEditTargetPoints(11);
-                              setEditWinByTwo(true);
-                            }}
-                            className={`p-2 rounded-lg border text-xs font-bold text-center cursor-pointer transition-colors ${
-                              editTargetPoints === 11
-                                ? "border-emerald-500 bg-emerald-50/60 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
-                                : "border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400"
-                            }`}
-                          >
-                            🏆 11 Pts
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setEditTargetPoints(6);
-                              setEditWinByTwo(false);
-                            }}
-                            className={`p-2 rounded-lg border text-xs font-bold text-center cursor-pointer transition-colors ${
-                              editTargetPoints === 6
-                                ? "border-amber-500 bg-amber-50/60 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
-                                : "border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400"
-                            }`}
-                          >
-                            ⚡ 6 Pts
-                          </button>
-                        </div>
-                        <WinByTwoToggle
-                          checked={editWinByTwo}
-                          onChange={setEditWinByTwo}
-                          targetPoints={editTargetPoints}
-                        />
-                        </>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Matching Mode + Courts */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-200 dark:border-slate-800">
-                    <div className="space-y-1.5">
-                      <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Matching Mode</label>
-                      <select
-                        name="matchingStyle"
-                        defaultValue={editMatchingMode}
-                        onChange={(e) => setEditMatchingMode(e.target.value)}
-                        className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs text-slate-900 dark:text-slate-100 focus:border-emerald-500 focus:outline-none"
-                      >
-                        {ADMIN_SELECT_MATCHING_STYLES.map((style) => (
-                          <option key={style.id} value={style.id}>
-                            {style.id === "balanced" ? `${style.label} (Recommended)` : style.label}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                    <div className="space-y-1.5">
-                      <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Courts</label>
-                      {(() => {
-                        // Each session keeps its own court count. Older sessions without one
-                        // fall back to the courts the live session has, else the default.
-                        const own = parseSessionMetadata(isEditingSession.description).courtCount;
-                        const isLive = isEditingSession.status === "active";
-                        const current = own ?? (isLive ? courts.length : DEFAULT_COURT_COUNT);
-                        const options = Array.from(new Set([1, 2, 3, 4, 5, 6, current])).sort((a, b) => a - b);
-                        return (
-                          <>
-                            <select
-                              name="courtCount"
-                              defaultValue={String(current)}
-                              className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs text-slate-900 dark:text-slate-100 focus:border-emerald-500 focus:outline-none font-bold"
-                            >
-                              {options.map((n) => (
-                                <option key={n} value={n}>
-                                  {n} {n === 1 ? "court" : "courts"} ({n * 4} players at once)
-                                </option>
-                              ))}
-                            </select>
-                            <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                              {isLive
-                                ? "This session is live, so courts change right away. A court with a game in progress can't be removed."
-                                : "Only for this session. The courts switch to this number when it starts."}
-                            </p>
-                          </>
-                        );
-                      })()}
-                    </div>
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Partners</label>
-                      <AllowPartnersToggle checked={editAllowPartners} onChange={setEditAllowPartners} />
-                    </div>
-
-                    {(editMatchingMode === "skill_separated" || editMatchingMode === "skill_courts") && (
-                      <div className="space-y-1.5">
-                        <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Max rating spread</label>
-                        <input
-                          type="number"
-                          name="skillSpread"
-                          step={0.25}
-                          min={0.25}
-                          max={2}
-                          value={editSkillSpread}
-                          onChange={(e) => setEditSkillSpread(e.target.value)}
-                          className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs text-slate-900 dark:text-slate-100 focus:border-emerald-500 focus:outline-none"
-                        />
-                        <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                          Players more than this apart in rating won&apos;t share a court.
-                        </p>
-                      </div>
-                    )}
-
-                    <SessionEventDetailsFields
-                      key={isEditingSession.id}
-                      defaultValues={parseSessionMetadata(isEditingSession.description).eventDetails}
-                      defaultMaxPlayers={isEditingSession.max_players}
-                      inputSurfaceClass="bg-slate-50 dark:bg-slate-950"
-                    />
-
-                    <div className="space-y-1.5">
-                      <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Notes (optional)</label>
-                      <textarea
-                        name="description"
-                        rows={2}
-                        defaultValue={cleanSessionDescription(isEditingSession.description)}
-                        className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs text-slate-900 dark:text-slate-100 focus:border-emerald-500 focus:outline-none"
-                      />
-                    </div>
-
-                    <div className="pt-2 flex items-center justify-end gap-2 border-t border-slate-200 dark:border-slate-800">
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => setIsEditingSession(null)}
-                        className="text-xs"
-                      >
-                        Cancel
-                      </Button>
-                      <Button
-                        type="submit"
-                        variant="volt"
-                        size="sm"
-                        loading={isSubmittingEditSession}
-                        disabled={isSubmittingEditSession}
-                        className="font-bold text-xs"
-                      >
-                        {isSubmittingEditSession ? "Saving…" : "Save changes"}
-                      </Button>
-                    </div>
-                  </form>
-                </CardContent>
-              </Card>
-            )}
-          </Modal>
+          {/* Unified Create / Duplicate / Edit Session Modal */}
+          {sessionModal && (
+            <SessionFormModal
+              key={`${sessionModal.mode}-${sessionModal.session?.id ?? "new"}`}
+              mode={sessionModal.mode}
+              isOpen={Boolean(sessionModal)}
+              onClose={() => setSessionModal(null)}
+              venues={venues}
+              session={sessionModal.session}
+              lastSession={lastSession}
+              liveCourtNames={courts.map((c) => c.name)}
+              isSubmitting={isSubmittingSession}
+              errorMessage={sessionFormError}
+              onSubmit={handleSessionModalSubmit}
+            />
+          )}
         </div>
       )}
 
@@ -1415,10 +907,10 @@ export function AdminDashboard({
                 <CardHeader className="border-b border-slate-200 dark:border-slate-800 pb-4">
                   <CardTitle className="text-lg font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
                     <UserPlus className="h-5 w-5 text-emerald-500 dark:text-emerald-400" />
-                    Add Employee
+                    Add employee
                   </CardTitle>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
-                    Add an unregistered DCTECH employee to the directory. (For non-employee guests, add them inside a Casual session.)
+                    For DCTECH employees who aren&apos;t in the app yet. Add guests from inside a casual session.
                   </p>
                 </CardHeader>
                 <CardContent className="pt-5 space-y-4">
@@ -1444,7 +936,7 @@ export function AdminDashboard({
                     className="space-y-4"
                   >
                     <div className="space-y-1.5">
-                      <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Employee Full Name</label>
+                      <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Full name</label>
                       <input
                         type="text"
                         required
@@ -1456,7 +948,7 @@ export function AdminDashboard({
                     </div>
 
                     <div className="space-y-1.5">
-                      <label className="text-xs font-medium text-slate-700 dark:text-slate-300">Initial Skill Level (Stars)</label>
+                      <label className="text-xs font-medium text-slate-700 dark:text-slate-300">Starting skill level</label>
                       <select
                         value={walkInRating}
                         onChange={(e) => setWalkInRating(parseFloat(e.target.value))}
@@ -1474,7 +966,7 @@ export function AdminDashboard({
                     <div className="space-y-1.5 rounded-xl border border-emerald-500/20 bg-emerald-50/50 dark:bg-emerald-950/20 p-3">
                       <div className="flex items-center justify-between">
                         <label className="text-xs font-semibold text-emerald-800 dark:text-emerald-300">
-                          DCTECH Work Email
+                          DCTECH work email
                         </label>
                         <span className="text-[10px] text-slate-500 dark:text-slate-400 font-normal">
                           Optional (needed to sign in)
@@ -1488,7 +980,7 @@ export function AdminDashboard({
                         className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:border-emerald-500 focus:outline-none font-mono"
                       />
                       <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-tight">
-                        Syncs match history and rating automatically when they log in with this email.
+                        They&apos;ll sign in with this email and keep their games and rating.
                       </p>
                     </div>
 
@@ -1505,7 +997,7 @@ export function AdminDashboard({
                         Cancel
                       </Button>
                       <Button type="submit" variant="volt" size="sm" className="font-bold text-xs">
-                        Add to Directory
+                        Add employee
                       </Button>
                     </div>
                   </form>
@@ -1527,10 +1019,10 @@ export function AdminDashboard({
                 <CardHeader className="border-b border-slate-200 dark:border-slate-800 pb-4">
                   <CardTitle className="text-lg font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
                     <Pencil className="h-5 w-5 text-emerald-500 dark:text-emerald-400" />
-                    Edit Player Profile
+                    Edit player
                   </CardTitle>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
-                    Update player name or company email address for directory sync and login linking.
+                    Change their name or the email they sign in with.
                   </p>
                 </CardHeader>
                 <CardContent className="pt-5 space-y-4">
@@ -1566,7 +1058,7 @@ export function AdminDashboard({
                   >
                     <div className="space-y-1.5">
                       <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                        Player Full Name
+                        Full name
                       </label>
                       <input
                         type="text"
@@ -1580,7 +1072,7 @@ export function AdminDashboard({
 
                     <div className="space-y-1.5 rounded-xl border border-emerald-500/20 bg-emerald-50/50 dark:bg-emerald-950/20 p-3">
                       <label className="text-xs font-semibold text-emerald-800 dark:text-emerald-300">
-                        Company Email Address
+                        Company email
                       </label>
                       <input
                         type="email"
@@ -1616,7 +1108,7 @@ export function AdminDashboard({
                         disabled={isUpdatingPlayer}
                         className="font-bold text-xs"
                       >
-                        {isUpdatingPlayer ? "Saving..." : "Save Changes"}
+                        {isUpdatingPlayer ? "Saving..." : "Save changes"}
                       </Button>
                     </div>
                   </form>
@@ -1764,7 +1256,7 @@ export function AdminDashboard({
                 className={`p-2.5 rounded-xl ${
                   confirmModal.isDestructive
                     ? "bg-rose-500/10 text-rose-600 dark:text-rose-400"
-                    : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                    : "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
                 }`}
               >
                 <AlertTriangle className="h-5 w-5" />
@@ -1774,7 +1266,7 @@ export function AdminDashboard({
                   {confirmModal.title}
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400 font-mono">
-                  Admin Action Required
+                  Please confirm
                 </p>
               </div>
             </div>
@@ -1817,93 +1309,6 @@ export function AdminDashboard({
         )}
       </Modal>
     </div>
-  );
-}
-
-function WinByTwoToggle({
-  checked,
-  onChange,
-  targetPoints,
-}: {
-  checked: boolean;
-  onChange: (next: boolean) => void;
-  targetPoints: number;
-}) {
-  return (
-    <label className="flex items-start gap-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40 p-2.5 cursor-pointer select-none">
-      <input type="hidden" name="winByTwo" value={checked ? "true" : "false"} />
-      <input
-        type="checkbox"
-        checked={checked}
-        onChange={(e) => onChange(e.target.checked)}
-        className="mt-0.5 h-4 w-4 accent-emerald-500"
-      />
-      <span className="space-y-0.5">
-        <span className="block text-xs font-bold text-slate-900 dark:text-slate-100">Win by 2</span>
-        <span className="block text-[10px] text-slate-500 dark:text-slate-400 leading-tight">
-          {checked
-            ? `At ${targetPoints - 1}-${targetPoints - 1} play continues until a team leads by 2 (e.g. ${targetPoints + 1}-${targetPoints - 1}).`
-            : `First to ${targetPoints} wins. At ${targetPoints - 1}-${targetPoints - 1} the next point ends the game (${targetPoints}-${targetPoints - 1}).`}
-        </span>
-      </span>
-    </label>
-  );
-}
-
-function TrackScoresToggle({
-  checked,
-  onChange,
-}: {
-  checked: boolean;
-  onChange: (next: boolean) => void;
-}) {
-  return (
-    <label className="flex items-start gap-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40 p-2.5 cursor-pointer select-none">
-      <input type="hidden" name="trackScores" value={checked ? "true" : "false"} />
-      <input
-        type="checkbox"
-        checked={checked}
-        onChange={(e) => onChange(e.target.checked)}
-        className="mt-0.5 h-4 w-4 accent-emerald-500"
-      />
-      <span className="space-y-0.5">
-        <span className="block text-xs font-bold text-slate-900 dark:text-slate-100">Track scores</span>
-        <span className="block text-[10px] text-slate-500 dark:text-slate-400 leading-tight">
-          {checked
-            ? "Record points for each game. Point difference breaks leaderboard ties."
-            : "Win/loss only: tap the team that won, no points to enter. Leaderboard ties go to win rate."}
-        </span>
-      </span>
-    </label>
-  );
-}
-
-/** Whether players may join this session's line with a partner (coworker or guest). */
-function AllowPartnersToggle({
-  checked,
-  onChange,
-}: {
-  checked: boolean;
-  onChange: (next: boolean) => void;
-}) {
-  return (
-    <label className="flex items-start gap-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40 p-2.5 cursor-pointer select-none">
-      <input type="hidden" name="allowPartners" value={checked ? "true" : "false"} />
-      <input
-        type="checkbox"
-        checked={checked}
-        onChange={(e) => onChange(e.target.checked)}
-        className="mt-0.5 h-4 w-4 accent-emerald-500"
-      />
-      <span className="space-y-0.5">
-        <span className="block text-xs font-bold text-slate-900 dark:text-slate-100">Allow partners</span>
-        <span className="block text-[10px] text-slate-500 dark:text-slate-400 leading-tight">
-          {checked
-            ? "Players can join with a coworker or guest and always play on the same team."
-            : "Everyone joins solo; the game mode makes all the teams."}
-        </span>
-      </span>
-    </label>
   );
 }
 

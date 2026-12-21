@@ -3,6 +3,8 @@
 import { createClient } from "@/lib/supabase/server";
 import { requireAdminUser } from "@/lib/security/authGuard";
 import { buildSessionExport, type SessionExport } from "@/features/sessions/utils/sessionExport";
+import { courtNamesAtTheTime } from "@/features/activity/server/courtNamesAtTheTime";
+import { courtNameInSession } from "@/lib/utils";
 import { MATCH_COURT } from "@/features/matches/utils/queryShapes";
 
 /** Admin-only: the after-session spreadsheet (summary, leaderboard, attendance, games). */
@@ -19,7 +21,7 @@ export async function getSessionExport(sessionId: string): Promise<{ data?: Sess
       .maybeSingle(),
     supabase
       .from("matches")
-      .select(`id, status, team_a_score, team_b_score, winning_team, started_at, ended_at, ${MATCH_COURT} (name), players:match_players (player_id, team)`)
+      .select(`id, status, team_a_score, team_b_score, winning_team, started_at, ended_at, ${MATCH_COURT} (name, sort_order), players:match_players (player_id, team)`)
       .eq("session_id", sessionId),
     supabase.from("session_checkins").select("player_id, status, checkin_time").eq("session_id", sessionId),
     supabase.from("session_rsvps").select("player_id").eq("session_id", sessionId),
@@ -29,8 +31,14 @@ export async function getSessionExport(sessionId: string): Promise<{ data?: Sess
   if (matchesRes.error) return { error: `Couldn't read the games: ${matchesRes.error.message}` };
   if (checkinsRes.error) return { error: `Couldn't read attendance: ${checkinsRes.error.message}` };
 
+  const removedCourts = await courtNamesAtTheTime(
+    supabase,
+    (matchesRes.data ?? []).filter((m) => !m.court).map((m) => m.id)
+  );
   const matches = (matchesRes.data ?? []).map((m) => {
-    const court = m.court as { name?: string | null } | { name?: string | null }[] | null;
+    type CourtRow = { name: string; sort_order: number | null };
+    const embed = m.court as unknown as CourtRow | CourtRow[] | null;
+    const court = Array.isArray(embed) ? embed[0] : embed;
     return {
       id: m.id,
       status: m.status,
@@ -39,7 +47,7 @@ export async function getSessionExport(sessionId: string): Promise<{ data?: Sess
       winning_team: m.winning_team,
       started_at: m.started_at,
       ended_at: m.ended_at,
-      court_name: (Array.isArray(court) ? court[0]?.name : court?.name) ?? null,
+      court_name: court ? courtNameInSession(court, sessionRes.data!.description) : removedCourts.get(m.id) ?? null,
       // The generated types don't know this embed; getSessionMatches uses the same one.
       players: ((m.players ?? []) as unknown) as { player_id: string; team: string }[],
     };

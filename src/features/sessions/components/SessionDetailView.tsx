@@ -55,7 +55,7 @@ import { bulkAddPlayersToQueue } from "@/features/queue/api/queueActions";
 import { NO_LIMITS_USED, leaveIsFinal, type QueueLimits } from "@/features/queue/utils/queueLimits";
 import { createWalkInPlayer, updateSessionCourtCount, updateSessionDetails } from "@/features/admin/api/adminActions";
 import { isGuestProfile } from "@/features/admin/utils/playerDirectory";
-import { applySessionCourtNames, formatRating, parseSessionMetadata } from "@/lib/utils";
+import { applyLiveCourtNames, formatRating, parseSessionMetadata } from "@/lib/utils";
 import type { Session, ActiveCourtView, QueueEntryWithPlayer, Profile, SessionEvent, Venue } from "@/types";
 import { VenueLocationLink } from "@/features/venues/components/VenueLocationLink";
 import { gamesPlayedCounts, type PastGame } from "@/features/queue/matchmaking";
@@ -312,15 +312,19 @@ export function SessionDetailView({
   }
   const activityCourtNames = useMemo(() => {
     const map: Record<string, string> = {};
-    for (const c of applySessionCourtNames(courts || [], sessionMeta.courtNames)) {
-      if (c.id) map[c.id] = c.name;
+    for (const c of courts || []) {
+      const name = sessionMeta.courtNames[String(c.sort_order)];
+      if (c.id && name) map[c.id] = name;
     }
-    // Preserve names of courts that were later removed from the facility list.
+    // Then what the court was called at the time (also covers courts removed since).
     for (const e of events) {
       const d = (e.details ?? {}) as Record<string, unknown>;
       if (e.court_id && !map[e.court_id] && typeof d.courtName === "string" && d.courtName) {
         map[e.court_id] = d.courtName;
       }
+    }
+    for (const c of courts || []) {
+      if (c.id && !map[c.id]) map[c.id] = c.name;
     }
     return map;
   }, [courts, sessionMeta.courtNames, events]);
@@ -412,7 +416,16 @@ export function SessionDetailView({
   // The court cards keep their courts live; Up Next and the queue use the same copy, so
   // "No free court" and "You're playing" follow games starting and ending on any screen.
   const [liveCourts, setLiveCourts] = useState<ActiveCourtView[] | null>(null);
-  const panelCourts = currentStatus === "active" && liveCourts ? liveCourts : shownCourts;
+  // They must name a court the way its card does, or players are sent to the wrong one.
+  const panelCourts = useMemo(
+    () =>
+      applyLiveCourtNames(
+        currentStatus === "active" && liveCourts ? liveCourts : shownCourts,
+        shownCourts,
+        sessionMeta.courtNames
+      ),
+    [currentStatus, liveCourts, shownCourts, sessionMeta.courtNames]
+  );
 
   // One live Up Next subscription per session page, shared by Courts and Up Next.
   const upNextCards = useLiveUpNext(currentStatus === "active" ? session.id : undefined);

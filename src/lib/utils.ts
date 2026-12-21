@@ -193,11 +193,6 @@ export function parseCourtNames(raw: string | null | undefined): Record<string, 
   }
 }
 
-export function extractCourtNamesTag(description?: string | null): string {
-  const match = description?.match(/\[court_names:[^\]]+\]/i);
-  return match ? match[0] : "";
-}
-
 export function setSessionCourtNames(
   existingDescription: string | null | undefined,
   courtNames: Record<string, string>
@@ -228,6 +223,24 @@ export function setSessionCourtCount(
   return withoutCourts ? `${withoutCourts} ${tag}` : tag;
 }
 
+/**
+ * The live courts under their names. A court renamed since the page loaded arrives
+ * with its new name on the row, which beats the names the page loaded with. Names
+ * follow the court, not its slot: removing a court moves the ones after it up.
+ */
+export function applyLiveCourtNames<T extends { id: string; name: string; sort_order?: number | null }>(
+  live: T[],
+  loaded: { id: string; name: string; sort_order?: number | null }[],
+  courtNames?: Record<string, string>
+): T[] {
+  const shown = applySessionCourtNames(loaded, courtNames);
+  const atLoad = new Map(loaded.map((c, i) => [c.id, { row: c.name, shown: shown[i].name }]));
+  return live.map((c) => {
+    const known = atLoad.get(c.id);
+    return known && known.row === c.name && known.shown !== c.name ? { ...c, name: known.shown } : c;
+  });
+}
+
 export function applySessionCourtNames<T extends { name: string; sort_order?: number | null }>(
   courts: T[],
   courtNames?: Record<string, string>
@@ -238,6 +251,19 @@ export function applySessionCourtNames<T extends { name: string; sort_order?: nu
     const customName = courtNames[slot];
     return customName ? { ...court, name: customName } : court;
   });
+}
+
+/**
+ * What one court was called in a session. The court rows carry the latest live
+ * session's names, so a session that never named a court gets "Court N", not
+ * another night's name.
+ */
+export function courtNameInSession(
+  court: { name: string; sort_order?: number | null },
+  sessionDescription?: string | null
+): string {
+  if (court.sort_order == null || sessionDescription == null) return court.name;
+  return parseSessionMetadata(sessionDescription).courtNames[String(court.sort_order)] ?? `Court ${court.sort_order}`;
 }
 
 export function parseSessionMetadata(description?: string | null): {

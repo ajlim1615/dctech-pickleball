@@ -5,7 +5,8 @@ import { createClient } from "@/lib/supabase/server";
 import type { Match, MatchFormat, WinningTeam } from "@/types";
 import { afterLineChange } from "@/features/queue/server/afterLineChange";
 import { resolveFinish, type FinishReason } from "@/features/matches/utils/scoring";
-import { parseSessionMetadata } from "@/lib/utils";
+import { courtNamesAtTheTime } from "@/features/activity/server/courtNamesAtTheTime";
+import { courtNameInSession, parseSessionMetadata } from "@/lib/utils";
 import {
   calculateRatingChanges,
   type RatedPlayer,
@@ -215,7 +216,7 @@ export async function getMatchesList(limit = 20) {
     .from("matches")
     .select(`
       *,
-      ${MATCH_COURT} (name, surface_type),
+      ${MATCH_COURT} (name, surface_type, sort_order),
       players:match_players (
         id,
         team,
@@ -260,7 +261,21 @@ export async function getMatchesList(limit = 20) {
     }));
   }
 
-  return data || [];
+  // Show each court under the name its session gave it, as the session page does.
+  const sessionIds = [...new Set((data ?? []).map((m) => m.session_id).filter(Boolean))];
+  if (sessionIds.length === 0) return data || [];
+  const [{ data: sessions }, removedCourts] = await Promise.all([
+    supabase.from("sessions").select("id, description").in("id", sessionIds),
+    courtNamesAtTheTime(supabase, (data ?? []).filter((m) => !m.court_id).map((m) => m.id)),
+  ]);
+  const descriptions = new Map((sessions ?? []).map((s) => [s.id, s.description]));
+  return (data ?? []).map((m) => {
+    // The generated types don't know this embed.
+    const court = m.court as unknown as { name: string; surface_type: string | null; sort_order: number | null } | null;
+    return court
+      ? { ...m, court: { ...court, name: courtNameInSession(court, descriptions.get(m.session_id)) } }
+      : { ...m, court: removedCourts.has(m.id) ? { name: removedCourts.get(m.id)! } : null };
+  });
 }
 
 export const getMatches = getMatchesList;

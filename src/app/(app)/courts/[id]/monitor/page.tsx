@@ -4,7 +4,7 @@ import { StaffCourtMonitor } from "@/features/courts/components/StaffCourtMonito
 import { getCourts } from "@/features/courts/api/courtActions";
 import { getAllEmployees } from "@/features/admin/api/adminActions";
 import { getSessions } from "@/features/sessions/api/sessionActions";
-import { parseSessionMetadata } from "@/lib/utils";
+import { applySessionCourtNames, parseSessionMetadata } from "@/lib/utils";
 
 export default async function CourtMonitorPage({
   params,
@@ -19,20 +19,21 @@ export default async function CourtMonitorPage({
   }
 
   const { id } = await params;
-  const [courts, employees, sessions] = await Promise.all([
+  const [arenaCourts, employees, sessions] = await Promise.all([
     getCourts(),
     getAllEmployees(),
     getSessions(),
   ]);
 
+  // Only the live session: an old or future one must never receive games.
+  const activeSession = sessions.find((s) => s.status === "active");
+  const meta = parseSessionMetadata(activeSession?.description);
+
+  const courts = applySessionCourtNames(arenaCourts, meta.courtNames);
   const court =
     courts.find((c) => c.id === id) ||
     courts.find((c) => c.name.toLowerCase().includes(id.toLowerCase())) ||
     null;
-
-  // Only the live session: an old or future one must never receive games.
-  const activeSession = sessions.find((s) => s.status === "active");
-  const meta = parseSessionMetadata(activeSession?.description);
 
   return (
     <StaffCourtMonitor
