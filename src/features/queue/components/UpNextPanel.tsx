@@ -54,7 +54,11 @@ export function UpNextPanel({
   const waiting = queue.filter((q) => q.status === "waiting");
   const courtName = (id: string) => courts.find((c) => c.id === id)?.name ?? "court";
   const freeCourtIds = courts.filter((c) => c.status === "available" && !c.current_match_id).map((c) => c.id);
-  const carded = new Set(cards.flatMap((c) => [...c.teamA, ...c.teamB]));
+  // Players on a hand-made card are spoken for. Players on an automatic card can be
+  // picked: that card is dropped and rebuilt from the line (save_up_next_card).
+  const handPicked = new Set(cards.filter((c) => !c.isAuto).flatMap((c) => [...c.teamA, ...c.teamB]));
+  const pickable = (card: UpNextCard | null) =>
+    waiting.filter((q) => !handPicked.has(q.player_id) && !(card && [...card.teamA, ...card.teamB].includes(q.player_id)));
 
   // Admin screens rebuild the auto cards when the line changes (players joining or
   // leaving from their own phones don't trigger it themselves).
@@ -294,8 +298,8 @@ export function UpNextPanel({
 
       {adding && (
         <ChoosePlayersSheet
-          courtName="New Up Next match"
-          candidates={waiting.filter((q) => !carded.has(q.player_id))}
+          courtName="New Up Next game"
+          candidates={pickable(null)}
           perSide={2}
           pending={pending}
           gamesPlayed={gamesPlayed}
@@ -312,7 +316,7 @@ export function UpNextPanel({
       {filling && filling.card && (
         <PlayerPickerSheet
           title={`Add to Up Next ${filling.card.position}`}
-          candidates={waiting.filter((q) => !carded.has(q.player_id))}
+          candidates={pickable(filling.card)}
           gamesPlayed={gamesPlayed}
           onPick={(id) => {
             const card = filling.card;
@@ -330,7 +334,7 @@ export function UpNextPanel({
         <PlayerPickerSheet
           title={`Swap ${swapping.card.names[swapping.playerId] ?? "player"}`}
           subtitle={`Up Next ${swapping.card.position}. They stay in line; the player you pick takes their spot.`}
-          candidates={waiting.filter((q) => !carded.has(q.player_id))}
+          candidates={pickable(swapping.card)}
           gamesPlayed={gamesPlayed}
           onPick={(id) => {
             const { card, playerId } = swapping;
