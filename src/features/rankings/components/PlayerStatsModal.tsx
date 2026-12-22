@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Trophy, X, Loader2, ArrowLeft, Eye } from "lucide-react";
+import { Trophy, X, Loader2, ArrowLeft, Eye } from "@/components/ui/icons";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -105,7 +105,7 @@ export function PlayerStatsModal({
                     {player.email}
                   </p>
                   <div className="flex items-center gap-2 pt-0.5">
-                    <Badge variant="secondary" className="text-[10px] font-mono uppercase">
+                    <Badge variant="secondary" className="text-[11px] font-mono uppercase">
                       {player.role}
                     </Badge>
                   </div>
@@ -124,28 +124,28 @@ export function PlayerStatsModal({
             {/* 4-Card Stats Grid */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <Card className="border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 p-3.5 text-center shadow-2xs">
-                <div className="text-[10px] font-mono text-slate-500 dark:text-slate-400 font-bold uppercase">GAMES PLAYED</div>
+                <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400 font-bold uppercase">GAMES PLAYED</div>
                 <div className="text-2xl font-extrabold text-slate-900 dark:text-slate-100 mt-0.5">
                   {player.games_played}
                 </div>
               </Card>
 
               <Card className="border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 p-3.5 text-center shadow-2xs">
-                <div className="text-[10px] font-mono text-slate-500 dark:text-slate-400 font-bold uppercase">GAMES WON</div>
+                <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400 font-bold uppercase">GAMES WON</div>
                 <div className="text-2xl font-extrabold text-slate-900 dark:text-slate-100 mt-0.5">
                   {player.games_won}
                 </div>
               </Card>
 
               <Card className="border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 p-3.5 text-center shadow-2xs">
-                <div className="text-[10px] font-mono text-slate-500 dark:text-slate-400 font-bold uppercase">WIN RATE</div>
+                <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400 font-bold uppercase">WIN RATE</div>
                 <div className="text-2xl font-extrabold text-slate-900 dark:text-slate-100 mt-0.5">
                   {player.win_rate}%
                 </div>
               </Card>
 
               <Card className="border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 p-3.5 text-center shadow-2xs">
-                <div className="text-[10px] font-mono text-slate-500 dark:text-slate-400 font-bold uppercase">
+                <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400 font-bold uppercase">
                   {isMonthly ? "POINT DIFF" : "SKILL RATING"}
                 </div>
                 <div className="text-2xl font-extrabold text-slate-900 dark:text-slate-100 mt-0.5 font-mono">
@@ -214,7 +214,7 @@ export function PlayerStatsModal({
                               {m.court} • {m.format}
                             </span>
                             {m.duration && (
-                              <span className="text-[10px] text-slate-400 dark:text-slate-500 font-mono tabular-nums">
+                              <span className="text-[11px] text-slate-400 dark:text-slate-500 font-mono tabular-nums">
                                 • {m.duration}
                               </span>
                             )}
@@ -257,7 +257,7 @@ export function PlayerStatsModal({
                             {placementLabel && (
                               <Badge
                                 variant={group.placement?.rank === 1 ? "amber" : "secondary"}
-                                className="text-[10px] font-mono font-bold py-0.5 px-1.5 shrink-0"
+                                className="text-[11px] font-mono font-bold py-0.5 px-1.5 shrink-0"
                               >
                                 {placementLabel}
                               </Badge>

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { Lock, Mail, ArrowRight, AlertCircle, CheckCircle2, Eye, EyeOff, LifeBuoy } from "lucide-react";
+import { Lock, Mail, ArrowRight, AlertCircle, CheckCircle2, Eye, EyeOff, LifeBuoy } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { signInWithEmail } from "../api/authActions";

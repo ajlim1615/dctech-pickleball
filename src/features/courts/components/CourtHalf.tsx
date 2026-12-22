@@ -1,6 +1,6 @@
 "use client";
 
-import { Minus, Plus } from "lucide-react";
+import { Minus, Plus } from "@/components/ui/icons";
 import type { ScoringTeam } from "@/features/matches/utils/scoring";
 import type { Profile } from "@/types";
 import { ScoreInput } from "./ScoreInput";

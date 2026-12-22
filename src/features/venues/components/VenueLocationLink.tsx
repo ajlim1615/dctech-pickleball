@@ -1,4 +1,4 @@
-import { ExternalLink } from "lucide-react";
+import { ExternalLink } from "@/components/ui/icons";
 import { findVenueForSession } from "../utils/venueUtils";
 import type { Venue } from "@/types";
 

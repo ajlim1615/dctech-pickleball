@@ -86,8 +86,76 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --font-sans: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-mono: var(--font-geist-mono), monospace;
+  --font-sans: "Allo", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "Allo", ui-monospace, monospace;
+}
+
+/*
+ * Allo, one family in several voices (ROND = roundness, 0 to 100):
+ *   body and buttons   50
+ *   titles, names      100  (headings and .font-display)
+ *   numbers            0, equal-width digits, slashed zero (.font-mono)
+ *   small notes        the oblique (italic)
+ */
+@layer base {
+  body {
+    font-variation-settings: "ROND" 50;
+  }
+  h1, h2, h3, .font-display {
+    font-variation-settings: "ROND" 100;
+  }
+  .font-mono {
+    font-variation-settings: "ROND" 0;
+    font-variant-numeric: tabular-nums slashed-zero;
+  }
+}
+
+/* Apple HIG: 44×44 hit area on touch without drawing bigger buttons. In the base
+   layer so a button's own absolute/fixed positioning still wins. */
+@layer base {
+  @media (pointer: coarse) {
+    button {
+      position: relative;
+    }
+    button::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, 44px);
+      height: max(100%, 44px);
+      transform: translate(-50%, -50%);
+    }
+  }
+}
+
+/* iOS zooms the page when a focused field is under 16px. Unlayered so it beats text-xs. */
+@media (pointer: coarse) {
+  input:not([type="checkbox"], [type="radio"], [type="range"]),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+/* Landscape iPhone: keep clear of the notch. */
+body {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+/* Reduce Motion: stop decorative movement; loading spinners keep turning. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *:not(.animate-spin),
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 /* Mobile-first touch & performance enhancements */

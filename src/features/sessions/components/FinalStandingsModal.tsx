@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Trophy, Award, Medal, Share2, ArrowRight, X, CheckCircle2 } from "lucide-react";
+import { Trophy, Award, Medal, Share2, ArrowRight, X, CheckCircle2 } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -51,7 +51,7 @@ export function FinalStandingsModal({
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <Badge variant="default" className="text-[10px] font-mono font-bold uppercase py-0.5 px-2">
+                  <Badge variant="default" className="text-[11px] font-mono font-bold uppercase py-0.5 px-2">
                     SESSION FINISHED
                   </Badge>
                   <span className="text-xs font-mono text-slate-500 dark:text-slate-400">
@@ -119,13 +119,13 @@ export function FinalStandingsModal({
                       </div>
                       <div className="pt-2 border-t border-slate-200/60 dark:border-slate-800/60 flex items-center justify-around text-xs font-mono">
                         <div>
-                          <span className="text-[10px] text-slate-400 block">WINS</span>
+                          <span className="text-[11px] text-slate-400 block">WINS</span>
                           <span className="font-extrabold text-slate-900 dark:text-slate-100">
                             {player.games_won}
                           </span>
                         </div>
                         <div>
-                          <span className="text-[10px] text-slate-400 block">WIN %</span>
+                          <span className="text-[11px] text-slate-400 block">WIN %</span>
                           <span className="font-extrabold text-slate-900 dark:text-slate-100">
                             {player.win_rate}%
                           </span>
@@ -154,7 +154,7 @@ export function FinalStandingsModal({
                       {player.tied ? "T" : "#"}{player.rank}
                     </span>
                     <div className="flex items-center gap-2">
-                      <div className="h-7 w-7 rounded-full bg-slate-200 dark:bg-slate-800 flex items-center justify-center font-bold text-[10px] overflow-hidden shrink-0 border border-slate-300 dark:border-slate-700">
+                      <div className="h-7 w-7 rounded-full bg-slate-200 dark:bg-slate-800 flex items-center justify-center font-bold text-[11px] overflow-hidden shrink-0 border border-slate-300 dark:border-slate-700">
                         {player.avatar_url ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img

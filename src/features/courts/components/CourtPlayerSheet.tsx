@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeftRight, Repeat, UserX } from "lucide-react";
+import { ArrowLeftRight, Repeat, UserX } from "@/components/ui/icons";
 import { Sheet } from "@/components/ui/sheet";
 
 /** What an admin can do with one player on a live court. */

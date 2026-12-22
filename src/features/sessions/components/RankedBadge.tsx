@@ -1,4 +1,4 @@
-import { Trophy, Smile, LayoutGrid, Shuffle } from "lucide-react";
+import { Trophy, Smile, LayoutGrid, Shuffle } from "@/components/ui/icons";
 import { parseSessionMetadata } from "@/lib/utils";
 import { DEFAULT_COURT_COUNT } from "@/lib/constants";
 import { MATCHING_STYLE_REGISTRY } from "@/features/queue/constants/matchingStyles";

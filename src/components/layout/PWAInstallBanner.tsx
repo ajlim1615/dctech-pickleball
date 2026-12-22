@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { Download, X } from "lucide-react";
+import { Download, X } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 
 const PWA_DISMISSED_KEY = "dctech_pwa_banner_dismissed";
@@ -70,7 +70,7 @@ export function PWAInstallBanner() {
     // z-40: below dialogs and toasts (z-50+), which must never be covered by this.
     <div
       data-pwa-banner="true"
-      className="fixed bottom-4 inset-x-4 z-40 mx-auto max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 p-4 shadow-2xl backdrop-blur-xl flex items-center justify-between gap-3 transition-all"
+      className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] inset-x-4 z-40 mx-auto max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 p-4 shadow-2xl backdrop-blur-xl flex items-center justify-between gap-3 transition-all"
     >
       <div className="flex items-center gap-3">
         <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-center p-0.5 shadow-xs">

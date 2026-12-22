@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Activity, ArrowRight, Calendar, History, Trophy, User } from "lucide-react";
+import { Activity, ArrowRight, Calendar, History, Trophy, User } from "@/components/ui/icons";
 import { Card } from "@/components/ui/card";
 import {
   PLAYER_APP_FEATURES,

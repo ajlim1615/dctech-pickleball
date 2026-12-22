@@ -1,4 +1,4 @@
-import { Layers } from "lucide-react";
+import { Layers } from "@/components/ui/icons";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -10,7 +10,7 @@ import { PARTNER_LOCK_FEATURE } from "@/features/guide/data/guideData";
 function StyleBadge({ style }: { style: MatchingStyleMeta }) {
   if (!style.badge) return null;
   return (
-    <Badge variant="secondary" className="text-[10px] font-mono font-bold">
+    <Badge variant="secondary" className="text-[11px] font-mono font-bold">
       {style.badge}
     </Badge>
   );
@@ -84,7 +84,7 @@ export function MatchStylesSection({ query = "" }: { query?: string }) {
             <div className="rounded-2xl border border-emerald-500/30 bg-emerald-50/20 dark:bg-emerald-950/10 p-5 space-y-3 flex flex-col justify-between shadow-2xs">
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <Badge variant="default" className="text-[10px] font-mono font-bold">
+                  <Badge variant="default" className="text-[11px] font-mono font-bold">
                     {PARTNER_LOCK_FEATURE.badge}
                   </Badge>
                   <span className="text-xs font-mono text-emerald-700 dark:text-emerald-400 font-bold">

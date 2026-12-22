@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
-import { BookOpen, Check, Moon, PlayCircle, Sunrise, Users } from "lucide-react";
+import { BookOpen, Check, Moon, PlayCircle, Sunrise, Users } from "@/components/ui/icons";
 import { RATING_RULES } from "@/features/rankings/ratingConfig";
 import { NO_SHOW_WINDOW_MINUTES } from "@/features/queue/utils/noShow";
 import { SELF_BREAKS_ENABLED } from "@/features/queue/utils/queueLimits";

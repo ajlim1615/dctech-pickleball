@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Check, Crown, Download, Flame, Loader2, Share2, X } from "lucide-react";
+import { Check, Crown, Download, Flame, Loader2, Share2, X } from "@/components/ui/icons";
 import { Modal } from "@/components/ui/modal";
 import { formatRating } from "@/lib/utils";
 import { formatPHTDate } from "@/lib/timezone";

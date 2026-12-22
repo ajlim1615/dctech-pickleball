@@ -1,7 +1,7 @@
 "use client";
 
 import { useTransition } from "react";
-import { PlayCircle, Square, Users, LayoutGrid, X, Maximize2, Minimize2 } from "lucide-react";
+import { PlayCircle, Square, Users, LayoutGrid, X, Maximize2, Minimize2 } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
 import { useFlashMessage } from "@/hooks/useFlashMessage";

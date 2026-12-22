@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { BellRing, X } from "lucide-react";
+import { BellRing, X } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 
 interface QueueCallupAlertProps {

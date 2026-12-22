@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Sparkles, Search } from "lucide-react";
+import { Shuffle, Search } from "@/components/ui/icons";
 import { Sheet } from "@/components/ui/sheet";
 import { WaitTimer } from "@/components/ui/wait-timer";
 import { OnBreakConfirm, OnBreakHeading } from "@/features/queue/components/OnBreakConfirm";
@@ -133,7 +133,7 @@ export function PlayerPickerSheet({
             disabled={Boolean(autoPickDisabledReason)}
             className="inline-flex min-h-11 w-full shrink-0 items-center justify-center gap-2 rounded-xl border border-emerald-500/60 bg-emerald-50 dark:bg-emerald-950/30 px-3 text-sm font-bold text-emerald-700 dark:text-emerald-300 cursor-pointer hover:bg-emerald-100 dark:hover:bg-emerald-900/40 focus-visible:outline-2 focus-visible:outline-emerald-500 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-500 dark:disabled:border-slate-800 dark:disabled:bg-slate-900 dark:disabled:text-slate-400"
           >
-            <Sparkles className="h-4 w-4 shrink-0" />
+            <Shuffle className="h-4 w-4 shrink-0" />
             <span className="truncate">{autoPickDisabledReason ?? autoPickLabel ?? "Auto-pick best match"}</span>
           </button>
         )}

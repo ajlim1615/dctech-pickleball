@@ -96,7 +96,7 @@ export function RatingTrend({ history, currentRating }: { history: PlayerRatingH
           {[hi, lo].map((v) => (
             <g key={v}>
               <line x1={PAD.left} x2={W - PAD.right} y1={y(v)} y2={y(v)} className="stroke-slate-200 dark:stroke-slate-800" strokeWidth={1} />
-              <text x={PAD.left - 6} y={y(v)} dy="0.32em" textAnchor="end" className="fill-slate-500 dark:fill-slate-400 text-[10px] tabular-nums">
+              <text x={PAD.left - 6} y={y(v)} dy="0.32em" textAnchor="end" className="fill-slate-500 dark:fill-slate-400 text-[11px] tabular-nums">
                 {v.toFixed(1)}
               </text>
             </g>

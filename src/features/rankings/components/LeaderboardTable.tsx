@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Calendar, ChevronLeft, ChevronRight, Loader2, Search, Trophy } from "lucide-react";
+import { Calendar, ChevronLeft, ChevronRight, Loader2, Search, Trophy } from "@/components/ui/icons";
 import { Card } from "@/components/ui/card";
 import { getPlayerMatchHistory } from "@/features/players/api/playerActions";
 import {
@@ -347,7 +347,7 @@ export function LeaderboardTable({
       {!isLoadingView && !loadError && currentPlayer && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-emerald-500/30 bg-emerald-50/70 dark:bg-emerald-500/10 px-4 py-2.5">
           <div className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-100">
-            <span className="rounded-full bg-emerald-600/15 dark:bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wide text-emerald-700 dark:text-emerald-400">
+            <span className="rounded-full bg-emerald-600/15 dark:bg-emerald-500/15 px-2 py-0.5 font-mono text-[11px] font-bold uppercase tracking-wide text-emerald-700 dark:text-emerald-400">
               You
             </span>
             <span className="font-mono font-black">

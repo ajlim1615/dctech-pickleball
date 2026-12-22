@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { House, PlayCircle, Trophy, User, ShieldCheck } from "lucide-react";
+import { House, PlayCircle, Trophy, User, ShieldCheck } from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
 import { useClientUserProfile } from "@/hooks/useClientUserProfile";
 
@@ -37,7 +37,7 @@ export function MobileBottomNav() {
               key={item.href}
               href={item.href}
               className={cn(
-                "flex flex-col items-center justify-center flex-1 py-1.5 px-1 text-[10px] font-mono transition-all rounded-xl active:scale-90 select-none",
+                "flex flex-col items-center justify-center flex-1 py-1.5 px-1 text-[11px] font-mono transition-all rounded-xl active:scale-90 select-none",
                 isActive
                   ? "text-emerald-700 dark:text-emerald-400 font-bold"
                   : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"

@@ -1,4 +1,4 @@
-import { AlertCircle, CheckCircle2, Sparkles, Trophy, Volume2 } from "lucide-react";
+import { AlertCircle, CheckCircle2, BookOpen, Trophy, Volume2 } from "@/components/ui/icons";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { CORE_RULES, OFFICIAL_FAULTS } from "@/features/guide/data/guideData";
@@ -70,7 +70,7 @@ export function RulesSection({ query = "" }: { query?: string }) {
       {filteredRules.length > 0 && (
         <div className="space-y-3">
           <h3 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-            <Sparkles className="h-5 w-5 text-emerald-500" />
+            <BookOpen className="h-5 w-5 text-emerald-500" />
             The basics
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -92,7 +92,7 @@ export function RulesSection({ query = "" }: { query?: string }) {
                     >
                       {rule.number}
                     </div>
-                    <Badge variant="outline" className="text-[10px] font-mono">
+                    <Badge variant="outline" className="text-[11px] font-mono">
                       {rule.badge}
                     </Badge>
                   </div>
@@ -137,7 +137,7 @@ export function RulesSection({ query = "" }: { query?: string }) {
       {!q && (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/80 p-5 space-y-2 shadow-sm">
-            <Badge variant="default" className="text-[10px] font-mono font-bold">
+            <Badge variant="default" className="text-[11px] font-mono font-bold">
               DOUBLES (2v2)
             </Badge>
             <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100">
@@ -153,7 +153,7 @@ export function RulesSection({ query = "" }: { query?: string }) {
           </Card>
 
           <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/80 p-5 space-y-2 shadow-sm">
-            <Badge variant="secondary" className="text-[10px] font-mono font-bold">
+            <Badge variant="secondary" className="text-[11px] font-mono font-bold">
               SINGLES (1v1)
             </Badge>
             <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100">

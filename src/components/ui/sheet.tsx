@@ -22,7 +22,7 @@ export function Sheet({ title, subtitle, onClose, size = "md", children, footer 
       >
         <div className="shrink-0">
           <h2 className="truncate text-base font-bold text-slate-900 dark:text-slate-100">{title}</h2>
-          {subtitle && <p className="truncate text-xs text-slate-500 dark:text-slate-400">{subtitle}</p>}
+          {subtitle && <p className="truncate text-xs italic text-slate-500 dark:text-slate-400">{subtitle}</p>}
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
         {footer && <div className="shrink-0">{footer}</div>}

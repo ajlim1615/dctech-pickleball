@@ -121,7 +121,7 @@ export function Modal({
         onClose();
       }}
       className={cn(
-        "fixed inset-0 top-0 left-0 right-0 bottom-0 w-screen h-screen h-[100dvh] min-h-screen z-[100] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto cursor-pointer animate-in fade-in duration-150 select-none",
+        "fixed inset-0 top-0 left-0 right-0 bottom-0 w-screen h-screen h-[100dvh] min-h-screen z-[100] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 pb-[max(1rem,env(safe-area-inset-bottom))] overflow-y-auto cursor-pointer animate-in fade-in duration-150 select-none",
         className
       )}
       style={{

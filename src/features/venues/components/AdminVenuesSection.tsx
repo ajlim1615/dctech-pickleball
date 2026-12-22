@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { MapPin, Plus, ExternalLink, Pencil, Archive, RotateCcw, Check, X } from "lucide-react";
+import { MapPin, Plus, ExternalLink, Pencil, Archive, RotateCcw, Check, X } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { createVenue, updateVenue, setVenueActive } from "../api/venueActions";
@@ -245,7 +245,7 @@ export function AdminVenuesSection({ venues, onVenuesChange }: AdminVenuesSectio
                           {venue.name}
                         </span>
                         {isArchived && (
-                          <span className="rounded-full bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-[10px] font-medium text-slate-500">
+                          <span className="rounded-full bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-[11px] font-medium text-slate-500">
                             Archived
                           </span>
                         )}

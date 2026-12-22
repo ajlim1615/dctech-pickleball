@@ -2,7 +2,7 @@
 
 import { useTheme } from "next-themes";
 import { useSyncExternalStore } from "react";
-import { Sun, Moon } from "lucide-react";
+import { Sun, Moon } from "@/components/ui/icons";
 
 const emptySubscribe = () => () => {};
 
@@ -47,7 +47,7 @@ export function ThemeToggle({
           )}
           <span>{isDark ? "Light mode" : "Dark mode"}</span>
         </span>
-        <span className="text-[10px] font-mono text-slate-400 dark:text-slate-500">
+        <span className="text-[11px] font-mono text-slate-400 dark:text-slate-500">
           {isDark ? "Dark" : "Light"}
         </span>
       </button>

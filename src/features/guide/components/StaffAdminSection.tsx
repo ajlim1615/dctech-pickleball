@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, ShieldCheck } from "lucide-react";
+import { ArrowRight, ShieldCheck } from "@/components/ui/icons";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import type { RoleGuideSection } from "@/features/guide/data/guideData";
@@ -36,7 +36,7 @@ export function StaffAdminSection({
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
-                <Badge variant="default" className="text-[10px] font-mono font-bold">
+                <Badge variant="default" className="text-[11px] font-mono font-bold">
                   {section.badge}
                 </Badge>
                 <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-1.5">

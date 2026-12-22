@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Check, Palette, Ticket, PackageCheck, Sparkles, Backpack, Users, CreditCard, User, QrCode, Upload, Trash2, Loader2 } from "lucide-react";
+import { Check, Palette, Ticket, PackageCheck, Gift, Backpack, Users, CreditCard, User, QrCode, Upload, Trash2, Loader2 } from "@/components/ui/icons";
 import { parseInclusionsInput, type SessionEventDetails } from "@/lib/utils";
 import { detectThemeSwatches, INCLUSION_PRESETS } from "../utils/eventDetails";
 import { uploadSessionPaymentQr } from "../api/sessionActions";
@@ -174,7 +174,7 @@ export function SessionEventDetailsFields({
           <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">
             Event details
           </span>
-          <span className="rounded-full bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-[10px] font-medium text-slate-500 dark:text-slate-400">
+          <span className="rounded-full bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-[11px] font-medium text-slate-500 dark:text-slate-400">
             Optional
           </span>
         </div>
@@ -489,7 +489,7 @@ export function SessionEventDetailsFields({
 
         <div className="space-y-1.5">
           <label className="text-xs font-medium text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-            <Sparkles className="h-3.5 w-3.5 text-emerald-500 shrink-0" aria-hidden />
+            <Gift className="h-3.5 w-3.5 text-emerald-500 shrink-0" aria-hidden />
             Sponsor
           </label>
           <input

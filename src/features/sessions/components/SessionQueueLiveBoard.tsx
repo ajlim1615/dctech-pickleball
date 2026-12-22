@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useMemo } from "react";
-import { Plus, UserPlus, X, CheckCircle2, Users, Coffee, UserMinus, Shuffle, HelpCircle, ChevronDown } from "lucide-react";
+import { Plus, UserPlus, X, CheckCircle2, Users, Coffee, UserMinus, Shuffle, HelpCircle, ChevronDown } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
 import { WaitTimer } from "@/components/ui/wait-timer";

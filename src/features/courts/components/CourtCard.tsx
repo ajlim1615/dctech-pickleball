@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef, useTransition } from "react";
 import Link from "next/link";
-import { Trophy, CheckCircle2, Zap, RotateCcw, AlertCircle, ShieldCheck, Pencil, Check, X, Megaphone } from "lucide-react";
+import { Trophy, CheckCircle2, Zap, RotateCcw, AlertCircle, ShieldCheck, Pencil, Check, X, Megaphone } from "@/components/ui/icons";
 import { buildCallAnnouncement, speakAnnouncement } from "@/features/courts/utils/callAnnouncement";
 import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
@@ -637,7 +637,7 @@ export function CourtCard({
             {readyCard ? (
               <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 px-3 py-2 text-sm">
                 <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">Up Next {readyCard.position}</p>
-                <p className="truncate font-medium text-slate-900 dark:text-slate-100">
+                <p className="truncate font-display font-semibold text-slate-900 dark:text-slate-100">
                   {readyCard.teamA.map(cardName).join(" & ") || "—"} <span className="text-slate-400">vs</span>{" "}
                   {readyCard.teamB.map(cardName).join(" & ") || "—"}
                 </p>

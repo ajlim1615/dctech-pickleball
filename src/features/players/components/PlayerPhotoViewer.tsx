@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ImageOff, Trash2, X } from "lucide-react";
+import { ImageOff, Trash2, X } from "@/components/ui/icons";
 import { Modal } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
 import { removePlayerPhoto } from "@/features/admin/api/adminActions";

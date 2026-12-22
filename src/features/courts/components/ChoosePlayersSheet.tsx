@@ -1,7 +1,7 @@
 "use client";
 
 import { useReducer, useState } from "react";
-import { X } from "lucide-react";
+import { X } from "@/components/ui/icons";
 import { Sheet } from "@/components/ui/sheet";
 import { IconButton } from "@/components/ui/icon-button";
 import { WaitTimer } from "@/components/ui/wait-timer";

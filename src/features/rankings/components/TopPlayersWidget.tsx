@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Flame, Trophy } from "lucide-react";
+import { Flame, Trophy } from "@/components/ui/icons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatRating } from "@/lib/utils";
@@ -174,7 +174,7 @@ export function TopPlayersWidget({
                     )}
                   </div>
                   <span
-                    className={`absolute -bottom-1 -right-1 h-4.5 min-w-4.5 px-1 rounded-full flex items-center justify-center font-mono font-black text-[9px] shadow-xs ${rankPillTone}`}
+                    className={`absolute -bottom-1 -right-1 h-4.5 min-w-4.5 px-1 rounded-full flex items-center justify-center font-mono font-black text-[11px] shadow-xs ${rankPillTone}`}
                   >
                     {player.tied ? "T" : "#"}
                     {player.rank}
@@ -188,14 +188,14 @@ export function TopPlayersWidget({
                       {name}
                     </span>
                     {isMe && (
-                      <span className="shrink-0 rounded-full bg-emerald-600/15 dark:bg-emerald-500/15 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase text-emerald-700 dark:text-emerald-400">
+                      <span className="shrink-0 rounded-full bg-emerald-600/15 dark:bg-emerald-500/15 px-1.5 py-0.5 font-mono text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-400">
                         You
                       </span>
                     )}
                     {player.win_streak >= HOT_STREAK_MIN && (
                       <span
                         title={`${player.win_streak}-game win streak`}
-                        className="shrink-0 inline-flex items-center gap-0.5 rounded-full bg-amber-500/15 px-1.5 py-0.5 font-mono text-[9px] font-bold text-amber-700 dark:text-amber-400"
+                        className="shrink-0 inline-flex items-center gap-0.5 rounded-full bg-amber-500/15 px-1.5 py-0.5 font-mono text-[11px] font-bold text-amber-700 dark:text-amber-400"
                       >
                         <Flame className="h-2.5 w-2.5" aria-hidden />
                         {player.win_streak}W

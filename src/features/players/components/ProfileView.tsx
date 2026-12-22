@@ -26,7 +26,7 @@ import {
   Eye,
   EyeOff,
   AlertCircle,
-} from "lucide-react";
+} from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -392,7 +392,7 @@ export function ProfileView({
                   ) : (
                     <>
                       <Camera className="h-5 w-5" />
-                      <span className="text-[9px] font-mono font-bold mt-0.5">EDIT</span>
+                      <span className="text-[11px] font-mono font-bold mt-0.5">EDIT</span>
                     </>
                   )}
                 </div>
@@ -563,7 +563,7 @@ export function ProfileView({
                       className="pointer-events-none select-none transition-transform duration-75 absolute"
                     />
 
-                    <div className="absolute bottom-2 left-2 bg-slate-900/90 text-white text-[10px] font-mono px-2 py-0.5 rounded-md flex items-center gap-1 pointer-events-none z-20 border border-slate-700">
+                    <div className="absolute bottom-2 left-2 bg-slate-900/90 text-white text-[11px] font-mono px-2 py-0.5 rounded-md flex items-center gap-1 pointer-events-none z-20 border border-slate-700">
                       <Move className="h-3 w-3 text-emerald-400" /> Drag to move
                     </div>
                   </div>
@@ -854,7 +854,7 @@ export function ProfileView({
                 </span>
                 {rankingSnapshot.monthlyStanding &&
                   rankingSnapshot.monthlyStanding.win_streak >= HOT_STREAK_MIN && (
-                    <span className="inline-flex items-center gap-0.5 rounded-full bg-amber-500/15 px-2 py-0.5 font-mono text-[10px] font-bold text-amber-700 dark:text-amber-400">
+                    <span className="inline-flex items-center gap-0.5 rounded-full bg-amber-500/15 px-2 py-0.5 font-mono text-[11px] font-bold text-amber-700 dark:text-amber-400">
                       <Flame className="h-3 w-3" aria-hidden />
                       {rankingSnapshot.monthlyStanding.win_streak}W
                     </span>
@@ -886,7 +886,7 @@ export function ProfileView({
                 </span>
                 {rankingSnapshot.allTimeStanding &&
                   rankingSnapshot.allTimeStanding.win_streak >= HOT_STREAK_MIN && (
-                    <span className="inline-flex items-center gap-0.5 rounded-full bg-amber-500/15 px-2 py-0.5 font-mono text-[10px] font-bold text-amber-700 dark:text-amber-400">
+                    <span className="inline-flex items-center gap-0.5 rounded-full bg-amber-500/15 px-2 py-0.5 font-mono text-[11px] font-bold text-amber-700 dark:text-amber-400">
                       <Flame className="h-3 w-3" aria-hidden />
                       {rankingSnapshot.allTimeStanding.win_streak}W streak
                     </span>

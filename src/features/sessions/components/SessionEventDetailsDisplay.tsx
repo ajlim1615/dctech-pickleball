@@ -1,4 +1,4 @@
-import { Palette, Ticket, CreditCard, PackageCheck, Backpack, Sparkles } from "lucide-react";
+import { Palette, Ticket, CreditCard, PackageCheck, Backpack, Gift } from "@/components/ui/icons";
 import { hasEventDetails, parseSessionMetadata, type SessionEventDetails } from "@/lib/utils";
 import { detectThemeSwatches } from "../utils/eventDetails";
 import { PaymentQrButton } from "./PaymentQrButton";
@@ -106,7 +106,7 @@ export function SessionEventDetailsDisplay({
         )}
         {resolved.sponsor && (
           <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-800/70 px-2.5 py-0.5 text-[11px] font-medium text-slate-600 dark:text-slate-300">
-            <Sparkles className="h-3 w-3 text-slate-400 shrink-0" aria-hidden />
+            <Gift className="h-3 w-3 text-slate-400 shrink-0" aria-hidden />
             <span>Sponsored by {resolved.sponsor}</span>
           </span>
         )}
@@ -186,7 +186,7 @@ export function SessionEventDetailsDisplay({
           )}
           {resolved.sponsor && (
             <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.06] px-2.5 py-1 text-[11px] font-mono text-slate-300">
-              <Sparkles className="h-3 w-3 text-slate-400 shrink-0" aria-hidden />
+              <Gift className="h-3 w-3 text-slate-400 shrink-0" aria-hidden />
               <span>
                 Sponsored by <strong className="font-bold text-white">{resolved.sponsor}</strong>
               </span>
@@ -323,7 +323,7 @@ export function SessionEventDetailsDisplay({
 
           {resolved.sponsor && (
             <div className="flex items-start gap-2">
-              <Sparkles className="h-4 w-4 text-slate-400 dark:text-slate-500 shrink-0 mt-0.5" aria-hidden />
+              <Gift className="h-4 w-4 text-slate-400 dark:text-slate-500 shrink-0 mt-0.5" aria-hidden />
               <div>
                 <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Sponsored by</p>
                 <p className="font-semibold text-slate-900 dark:text-slate-100">{resolved.sponsor}</p>

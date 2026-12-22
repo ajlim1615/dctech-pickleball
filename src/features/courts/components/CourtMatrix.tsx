@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo, useEffect } from "react";
-import { Activity, X } from "lucide-react";
+import { Activity, X } from "@/components/ui/icons";
 import { IconButton } from "@/components/ui/icon-button";
 import { CourtCard } from "./CourtCard";
 import { useLiveCourts } from "../hooks/useLiveCourts";

@@ -13,10 +13,9 @@ import {
   Users,
   Calendar,
   CheckCircle2,
-  Sparkles,
   Share2,
   FileSpreadsheet,
-} from "lucide-react";
+} from "@/components/ui/icons";
 import { getSessionExport } from "../api/sessionExportActions";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -282,7 +281,7 @@ export function SessionLeaderboard({
                     className={`border-2 p-4 space-y-3 relative overflow-hidden transition-all shadow-xs ${medalColors[idx]}`}
                   >
                     <div className="flex items-center justify-between">
-                      <Badge variant="outline" className="text-[10px] font-mono font-bold">
+                      <Badge variant="outline" className="text-[11px] font-mono font-bold">
                         {medalIcons[idx]} {player.tied ? "TIED " : ""}{medalTitles[idx]}
                       </Badge>
                       <span className="text-xs font-mono font-bold">
@@ -448,7 +447,7 @@ export function SessionLeaderboard({
                               `#${player.rank}`
                             )}
                             {player.tied && player.games_played > 0 && (
-                              <span className="block text-[10px] font-bold uppercase tracking-wide text-slate-400">Tied</span>
+                              <span className="block text-[11px] font-bold uppercase tracking-wide text-slate-400">Tied</span>
                             )}
                           </td>
                           <td className="py-3 px-4">
@@ -605,7 +604,7 @@ export function SessionLeaderboard({
                         )}
                         <Badge
                           variant={isCompleted ? "outline" : "default"}
-                          className="font-mono text-[9px] uppercase tracking-wider font-bold"
+                          className="font-mono text-[11px] uppercase tracking-wider font-bold"
                         >
                           {isCompleted ? "FINAL" : "IN PLAY"}
                         </Badge>

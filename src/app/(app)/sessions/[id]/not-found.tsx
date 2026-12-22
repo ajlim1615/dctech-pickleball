@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarX2 } from "lucide-react";
+import { CalendarX2 } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 
 export default function SessionNotFound() {
