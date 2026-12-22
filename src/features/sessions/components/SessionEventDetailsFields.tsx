@@ -174,7 +174,7 @@ export function SessionEventDetailsFields({
           <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">
             Event details
           </span>
-          <span className="rounded-full bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-[10px] font-medium text-slate-500 dark:text-slate-400">
+          <span className="rounded-full bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-[11px] font-medium text-slate-500 dark:text-slate-400">
             Optional
           </span>
         </div>

@@ -81,12 +81,12 @@ function OnlineUsersPopover({
                       {user.displayName}
                     </span>
                     {isMe && (
-                      <span className="shrink-0 text-[10px] font-mono font-semibold text-emerald-700 dark:text-emerald-400">
+                      <span className="shrink-0 text-[11px] font-mono font-semibold text-emerald-700 dark:text-emerald-400">
                         (You)
                       </span>
                     )}
                   </div>
-                  <span className="block text-[10px] font-mono text-slate-500 dark:text-slate-400">
+                  <span className="block text-[11px] font-mono text-slate-500 dark:text-slate-400">
                     {isIdle ? "Idle" : "Active"}
                   </span>
                 </div>
@@ -94,7 +94,7 @@ function OnlineUsersPopover({
 
               {user.skillRating !== null && (
                 <div className="shrink-0">
-                  <Badge variant="outline" className="text-[9px] font-mono py-0 px-1.5">
+                  <Badge variant="outline" className="text-[11px] font-mono py-0 px-1.5">
                     ★ {formatRating(user.skillRating)}
                   </Badge>
                 </div>

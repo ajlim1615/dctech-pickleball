@@ -480,7 +480,7 @@ export function SessionFormModal({
                             {isRanked && <Check className="h-3 w-3 text-emerald-700 dark:text-emerald-400" />}
                             Ranked
                           </div>
-                          <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">
+                          <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
                             Updates ratings
                           </div>
                         </button>
@@ -497,7 +497,7 @@ export function SessionFormModal({
                             {!isRanked && <Check className="h-3 w-3 text-emerald-700 dark:text-emerald-400" />}
                             Casual
                           </div>
-                          <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">
+                          <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
                             Just for fun
                           </div>
                         </button>
@@ -519,7 +519,7 @@ export function SessionFormModal({
                           }`}
                         >
                           <div className="text-xs font-semibold">Track points</div>
-                          <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">
+                          <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
                             Record scores
                           </div>
                         </button>
@@ -533,7 +533,7 @@ export function SessionFormModal({
                           }`}
                         >
                           <div className="text-xs font-semibold">Win / loss</div>
-                          <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">
+                          <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
                             Pick winner only
                           </div>
                         </button>

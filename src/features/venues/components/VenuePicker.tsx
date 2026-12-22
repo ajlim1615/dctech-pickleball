@@ -114,7 +114,7 @@ export function VenuePicker({
                     <MapPin className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
                     <span className="truncate">{venue.name}</span>
                   </span>
-                  <span className="text-[10px] text-slate-400 shrink-0">Maps</span>
+                  <span className="text-[11px] text-slate-400 shrink-0">Maps</span>
                 </button>
               </li>
             );

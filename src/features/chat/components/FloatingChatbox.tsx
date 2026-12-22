@@ -357,7 +357,7 @@ export function FloatingChatbox() {
   return (
     <div
       data-chatbox="true"
-      className="fixed bottom-20 lg:bottom-5 right-4 z-40 flex flex-col items-end"
+      className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] lg:bottom-5 right-4 z-40 flex flex-col items-end"
     >
       {isOpen ? (
         <section
@@ -432,7 +432,7 @@ export function FloatingChatbox() {
                         className="flex items-center gap-2 py-1"
                       >
                         <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
-                        <span className="rounded-full bg-slate-100 dark:bg-slate-800/80 px-2.5 py-0.5 text-[10px] font-mono font-semibold text-slate-600 dark:text-slate-300">
+                        <span className="rounded-full bg-slate-100 dark:bg-slate-800/80 px-2.5 py-0.5 text-[11px] font-mono font-semibold text-slate-600 dark:text-slate-300">
                           {dateDividerLabel}
                         </span>
                         <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
@@ -447,7 +447,7 @@ export function FloatingChatbox() {
                         className="flex items-center gap-2 py-1"
                       >
                         <div className="h-px flex-1 bg-emerald-500/40" />
-                        <span className="rounded-full border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-0.5 text-[9px] font-mono font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+                        <span className="rounded-full border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-mono font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
                           {unreadDividerCount === 1
                             ? "1 new message"
                             : `${unreadDividerCount} new messages`}
@@ -460,13 +460,13 @@ export function FloatingChatbox() {
                       className={`group flex flex-col ${isMine ? "items-end" : "items-start"}`}
                     >
                       <div className="flex items-center gap-1.5 mb-0.5 px-1">
-                        <span className="text-[10px] font-bold text-slate-700 dark:text-slate-300">
+                        <span className="text-[11px] font-bold text-slate-700 dark:text-slate-300">
                           {isMine ? "You" : m.sender_name}
                         </span>
                         <time
                           dateTime={m.created_at}
                           title={formatPHTFull(m.created_at)}
-                          className="text-[9px] font-mono text-slate-500 dark:text-slate-400"
+                          className="text-[11px] font-mono text-slate-500 dark:text-slate-400"
                         >
                           {formatPHTTime(m.created_at)}
                         </time>
@@ -494,7 +494,7 @@ export function FloatingChatbox() {
                       </div>
 
                       {isConfirming && confirmAction && (
-                        <div className="mb-1 flex items-center gap-1.5 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50/90 dark:bg-rose-950/60 px-2.5 py-1 text-[10px] font-mono">
+                        <div className="mb-1 flex items-center gap-1.5 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50/90 dark:bg-rose-950/60 px-2.5 py-1 text-[11px] font-mono">
                           <span className="text-rose-700 dark:text-rose-300 font-semibold">
                             {confirmAction.mode === "delete"
                               ? "Delete message?"
@@ -571,7 +571,7 @@ export function FloatingChatbox() {
             />
             <span
               aria-live="polite"
-              className="text-[10px] font-mono tabular-nums text-slate-500 dark:text-slate-400 shrink-0"
+              className="text-[11px] font-mono tabular-nums text-slate-500 dark:text-slate-400 shrink-0"
             >
               {draft.length}/{MAX_CHAT_LENGTH}
             </span>
@@ -615,7 +615,7 @@ export function FloatingChatbox() {
               title={`${unreadMessageCount} unread ${
                 unreadMessageCount === 1 ? "message" : "messages"
               }`}
-              className="inline-flex min-w-5 h-5 items-center justify-center rounded-full bg-emerald-400 dark:bg-slate-950 text-slate-950 dark:text-emerald-400 px-1.5 text-[10px] font-mono font-black tabular-nums shadow-2xs"
+              className="inline-flex min-w-5 h-5 items-center justify-center rounded-full bg-emerald-400 dark:bg-slate-950 text-slate-950 dark:text-emerald-400 px-1.5 text-[11px] font-mono font-black tabular-nums shadow-2xs"
             >
               {unreadMessageCount}
             </span>

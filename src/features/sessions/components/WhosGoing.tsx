@@ -294,7 +294,7 @@ export function WhosGoing({
                     }`}
                   >
                     <div>Guest</div>
-                    <div className="text-[10px] font-normal opacity-75">Not an employee · casual only</div>
+                    <div className="text-[11px] font-normal opacity-75">Not an employee · casual only</div>
                   </button>
                   <button
                     type="button"
@@ -306,7 +306,7 @@ export function WhosGoing({
                     }`}
                   >
                     <div>DCTECH employee</div>
-                    <div className="text-[10px] font-normal opacity-75">Not in the app yet</div>
+                    <div className="text-[11px] font-normal opacity-75">Not in the app yet</div>
                   </button>
                 </div>
               ) : (
@@ -430,12 +430,12 @@ export function WhosGoing({
                       <span>{paidIds?.has(r.playerId) ? "Paid" : "Unpaid"}</span>
                     </button>
                   ) : paidIds?.has(r.playerId) ? (
-                    <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full border border-emerald-500/40 bg-emerald-50 dark:bg-emerald-950/50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">
+                    <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full border border-emerald-500/40 bg-emerald-50 dark:bg-emerald-950/50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
                       <Check className="h-2.5 w-2.5 shrink-0" aria-hidden />
                       Paid
                     </span>
                   ) : isMe ? (
-                    <span className="inline-flex shrink-0 items-center rounded-full border border-amber-500/30 bg-amber-50/70 dark:bg-amber-950/30 px-2 py-0.5 text-[10px] font-semibold text-amber-700 dark:text-amber-300">
+                    <span className="inline-flex shrink-0 items-center rounded-full border border-amber-500/30 bg-amber-50/70 dark:bg-amber-950/30 px-2 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300">
                       Unpaid
                     </span>
                   ) : null

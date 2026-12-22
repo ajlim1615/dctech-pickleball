@@ -165,7 +165,7 @@ export function RankingsLadder({
                 >
                   {player.rank === null ? config.unrankedRankBadge : `#${player.rank}`}
                   {player.tied && (
-                    <span className="block text-[10px] font-bold uppercase tracking-wide text-slate-400 dark:text-slate-500">Tied</span>
+                    <span className="block text-[11px] font-bold uppercase tracking-wide text-slate-400 dark:text-slate-500">Tied</span>
                   )}
                 </span>
 
@@ -190,14 +190,14 @@ export function RankingsLadder({
                     <div className="flex items-center gap-1.5 min-w-0">
                       <span className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">{name}</span>
                       {isMe && (
-                        <span className="shrink-0 rounded-full bg-emerald-600/15 dark:bg-emerald-500/15 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wide text-emerald-700 dark:text-emerald-400">
+                        <span className="shrink-0 rounded-full bg-emerald-600/15 dark:bg-emerald-500/15 px-1.5 py-0.5 font-mono text-[11px] font-bold uppercase tracking-wide text-emerald-700 dark:text-emerald-400">
                           You
                         </span>
                       )}
                       {player.win_streak >= HOT_STREAK_MIN && (
                         <span
                           title={`${player.win_streak}-game win streak`}
-                          className="shrink-0 inline-flex items-center gap-0.5 rounded-full bg-amber-500/15 px-1.5 py-0.5 font-mono text-[9px] font-bold text-amber-700 dark:text-amber-400"
+                          className="shrink-0 inline-flex items-center gap-0.5 rounded-full bg-amber-500/15 px-1.5 py-0.5 font-mono text-[11px] font-bold text-amber-700 dark:text-amber-400"
                         >
                           <Flame className="h-2.5 w-2.5" aria-hidden />
                           {player.win_streak}W
@@ -219,7 +219,7 @@ export function RankingsLadder({
                   <span className="sm:hidden flex flex-col items-end leading-tight">
                     <span>{config.formatPrimaryStat(player)}</span>
                     {!isMonthly && (
-                      <span className="text-[9px] font-sans font-medium text-slate-500 dark:text-slate-400">
+                      <span className="text-[11px] font-sans font-medium text-slate-500 dark:text-slate-400">
                         {ratingLevel(player.skill_rating)}
                       </span>
                     )}
@@ -227,7 +227,7 @@ export function RankingsLadder({
                   <span className="hidden sm:flex sm:flex-col sm:items-center leading-tight">
                     <span>{isMonthly ? player.games_won : formatRating(player.skill_rating)}</span>
                     {!isMonthly && (
-                      <span className="text-[10px] font-sans font-medium text-slate-500 dark:text-slate-400">
+                      <span className="text-[11px] font-sans font-medium text-slate-500 dark:text-slate-400">
                         {ratingLevel(player.skill_rating)}
                       </span>
                     )}

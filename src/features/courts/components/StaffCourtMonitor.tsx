@@ -473,7 +473,7 @@ export function StaffCourtMonitor({
 
         <div className="flex items-center gap-2">
           {/* Scoring rule comes from the session settings */}
-          <span className="px-2 py-0.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 font-mono text-[10px] font-bold text-slate-600 dark:text-slate-300">
+          <span className="px-2 py-0.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 font-mono text-[11px] font-bold text-slate-600 dark:text-slate-300">
             {describeRule(rule)}
           </span>
           <Badge variant="default" className="text-xs font-mono">
@@ -501,7 +501,7 @@ export function StaffCourtMonitor({
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-100">{courtName}</h1>
-                <Badge variant="default" className="text-[10px] font-mono">
+                <Badge variant="default" className="text-[11px] font-mono">
                   ACTIVE
                 </Badge>
               </div>
@@ -770,7 +770,7 @@ export function StaffCourtMonitor({
                     title="Switch between server 1 and 2"
                     className="cursor-pointer transition-transform hover:scale-105"
                   >
-                    <Badge variant="default" className="text-[10px] font-mono">
+                    <Badge variant="default" className="text-[11px] font-mono">
                       SERVER #{serverNumber} ⇄
                     </Badge>
                   </button>
@@ -778,7 +778,7 @@ export function StaffCourtMonitor({
                   <button
                     type="button"
                     onClick={() => handleSetServingTeam("A")}
-                    className="text-[10px] font-mono text-slate-400 hover:text-emerald-700 hover:underline"
+                    className="text-[11px] font-mono text-slate-400 hover:text-emerald-700 hover:underline"
                   >
                     Set as serving
                   </button>
@@ -847,7 +847,7 @@ export function StaffCourtMonitor({
                     title="Switch between server 1 and 2"
                     className="cursor-pointer transition-transform hover:scale-105"
                   >
-                    <Badge variant="sky" className="text-[10px] font-mono">
+                    <Badge variant="sky" className="text-[11px] font-mono">
                       SERVER #{serverNumber} ⇄
                     </Badge>
                   </button>
@@ -855,7 +855,7 @@ export function StaffCourtMonitor({
                   <button
                     type="button"
                     onClick={() => handleSetServingTeam("B")}
-                    className="text-[10px] font-mono text-slate-400 hover:text-sky-600 hover:underline"
+                    className="text-[11px] font-mono text-slate-400 hover:text-sky-600 hover:underline"
                   >
                     Set as serving
                   </button>

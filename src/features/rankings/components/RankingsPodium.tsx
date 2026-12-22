@@ -132,21 +132,21 @@ function Finisher({
         </p>
         <div className="mt-1 flex flex-wrap items-center justify-center gap-1">
           {isCurrentUser && (
-            <span className="rounded-full border border-volt/40 bg-volt/15 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wide text-volt">
+            <span className="rounded-full border border-volt/40 bg-volt/15 px-2 py-0.5 font-mono text-[11px] font-bold uppercase tracking-wide text-volt">
               You
             </span>
           )}
           {player.win_streak >= HOT_STREAK_MIN && (
             <span
               title={`${player.win_streak}-game win streak`}
-              className="inline-flex items-center gap-0.5 rounded-full border border-amber-400/40 bg-amber-500/15 px-2 py-0.5 font-mono text-[10px] font-bold text-amber-300"
+              className="inline-flex items-center gap-0.5 rounded-full border border-amber-400/40 bg-amber-500/15 px-2 py-0.5 font-mono text-[11px] font-bold text-amber-300"
             >
               <Flame className="h-2.5 w-2.5" aria-hidden />
               {player.win_streak}W
             </span>
           )}
           {player.tied && (
-            <span className="rounded-full border border-white/15 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wide text-slate-300">
+            <span className="rounded-full border border-white/15 px-2 py-0.5 font-mono text-[11px] font-bold uppercase tracking-wide text-slate-300">
               Tied
             </span>
           )}

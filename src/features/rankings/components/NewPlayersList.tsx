@@ -67,7 +67,7 @@ export function NewPlayersList({
                     <div className="flex items-center gap-1.5 min-w-0">
                       <span className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">{name}</span>
                       {isMe && (
-                        <span className="shrink-0 rounded-full bg-emerald-600/15 dark:bg-emerald-500/15 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wide text-emerald-700 dark:text-emerald-400">
+                        <span className="shrink-0 rounded-full bg-emerald-600/15 dark:bg-emerald-500/15 px-1.5 py-0.5 font-mono text-[11px] font-bold uppercase tracking-wide text-emerald-700 dark:text-emerald-400">
                           You
                         </span>
                       )}
@@ -82,7 +82,7 @@ export function NewPlayersList({
                   <span className="flex flex-col items-end sm:items-center leading-tight">
                     <span>{config.formatUnrankedStat(player)}</span>
                     {!isMonthly && (
-                      <span className="text-[10px] font-sans font-medium text-slate-500 dark:text-slate-400">
+                      <span className="text-[11px] font-sans font-medium text-slate-500 dark:text-slate-400">
                         {ratingLevel(player.skill_rating)}
                       </span>
                     )}

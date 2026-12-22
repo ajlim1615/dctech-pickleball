@@ -258,14 +258,14 @@ export default async function HomePage() {
           <div className="pt-4 border-t border-white/10 grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 font-mono">
             {/* 1. Session Status */}
             <div className="rounded-xl border border-white/10 bg-white/[0.04] hover:bg-white/[0.07] transition-colors p-3.5 space-y-1">
-              <div className="text-[10px] text-slate-400 uppercase tracking-wider flex items-center justify-between">
+              <div className="text-[11px] text-slate-400 uppercase tracking-wider flex items-center justify-between">
                 <span>SESSION</span>
                 <span className={`h-2 w-2 rounded-full ${activeSession ? "bg-emerald-400 animate-pulse" : nextSession ? "bg-amber-400" : "bg-slate-500"}`} />
               </div>
               <div className={`text-base sm:text-lg font-black ${activeSession ? "text-emerald-400" : nextSession ? "text-amber-400" : "text-slate-300"}`}>
                 {activeSession ? "LIVE NOW" : nextSession ? "SCHEDULED" : "NONE YET"}
               </div>
-              <div className="text-[10px] text-slate-400 truncate">
+              <div className="text-[11px] text-slate-400 truncate">
                 {activeSession
                   ? `Until ${formatPHTTime(activeSession.end_time)}`
                   : nextSession
@@ -276,7 +276,7 @@ export default async function HomePage() {
 
             {/* 2. Courts */}
             <div className="rounded-xl border border-white/10 bg-white/[0.04] hover:bg-white/[0.07] transition-colors p-3.5 space-y-1">
-              <div className="text-[10px] text-slate-400 uppercase tracking-wider flex items-center justify-between">
+              <div className="text-[11px] text-slate-400 uppercase tracking-wider flex items-center justify-between">
                 <span>COURTS</span>
                 <Activity className="h-3 w-3 text-emerald-400" />
               </div>
@@ -306,7 +306,7 @@ export default async function HomePage() {
 
             {/* 3. Queue / RSVP Velocity */}
             <div className="rounded-xl border border-white/10 bg-white/[0.04] hover:bg-white/[0.07] transition-colors p-3.5 space-y-1">
-              <div className="text-[10px] text-slate-400 uppercase tracking-wider flex items-center justify-between">
+              <div className="text-[11px] text-slate-400 uppercase tracking-wider flex items-center justify-between">
                 <span>{activeSession ? "QUEUE" : "PLAYERS GOING"}</span>
                 <Users className="h-3 w-3 text-emerald-400" />
               </div>
@@ -317,7 +317,7 @@ export default async function HomePage() {
                     ? `${rsvpCounts[nextSession.id] || 0} going`
                     : "–"}
               </div>
-              <div className="text-[10px] text-slate-400 truncate">
+              <div className="text-[11px] text-slate-400 truncate">
                 {activeSession
                   ? "Join from the session page"
                   : nextSession
@@ -440,7 +440,7 @@ export default async function HomePage() {
                             <span className="flex items-center gap-1.5 flex-wrap">
                               <Badge
                                 variant="outline"
-                                className={`text-[10px] font-mono ${
+                                className={`text-[11px] font-mono ${
                                   isNextUp
                                     ? "border-amber-500/40 text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40"
                                     : "border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800/70"

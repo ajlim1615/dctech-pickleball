@@ -1190,14 +1190,14 @@ export function SessionDetailView({
                   <div>
                     <h3 className="text-base font-extrabold text-slate-900 dark:text-slate-100 flex items-center gap-2 flex-wrap">
                       Checked in
-                      <Badge variant="default" className="text-[10px] font-mono font-bold py-0.5">
+                      <Badge variant="default" className="text-[11px] font-mono font-bold py-0.5">
                         {checkins.length}
                       </Badge>
                       {showPaymentTracking && checkins.length > 0 && (() => {
                         const paidCount = checkins.filter((c) => paidIds.has(c.player_id || c.player?.id)).length;
                         return (
                           <span
-                            className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-mono font-bold ${
+                            className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-mono font-bold ${
                               paidCount === checkins.length
                                 ? "border-emerald-500/40 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300"
                                 : "border-amber-500/40 bg-amber-50 dark:bg-amber-950/30 text-amber-800 dark:text-amber-300"
@@ -1280,7 +1280,7 @@ export function SessionDetailView({
                             <div className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-1 min-w-0">
                               <span className="truncate" title={playerName}>{playerName}</span>
                               {isCurrentUser && (
-                                <Badge variant="default" className="shrink-0 text-[9px] font-mono py-0 px-1">
+                                <Badge variant="default" className="shrink-0 text-[11px] font-mono py-0 px-1">
                                   YOU
                                 </Badge>
                               )}
@@ -1300,7 +1300,7 @@ export function SessionDetailView({
                                   onClick={() => handleTogglePaid(pid)}
                                   aria-pressed={isPaid}
                                   title={isPaid ? `Mark ${playerName} as unpaid` : `Mark ${playerName} as paid`}
-                                  className={`inline-flex items-center gap-1 h-7 px-2 rounded-full border text-[10px] font-mono font-bold transition-colors cursor-pointer disabled:opacity-50 ${
+                                  className={`inline-flex items-center gap-1 h-7 px-2 rounded-full border text-[11px] font-mono font-bold transition-colors cursor-pointer disabled:opacity-50 ${
                                     isPaid
                                       ? "border-emerald-500/40 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/60"
                                       : "border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 hover:border-amber-400 hover:text-amber-700 dark:hover:text-amber-300"
@@ -1313,7 +1313,7 @@ export function SessionDetailView({
                             }
                             if (isPaid) {
                               return (
-                                <span className="inline-flex items-center gap-0.5 h-6 px-2 rounded-full border border-emerald-500/40 bg-emerald-50 dark:bg-emerald-950/50 text-[10px] font-mono font-bold text-emerald-700 dark:text-emerald-300">
+                                <span className="inline-flex items-center gap-0.5 h-6 px-2 rounded-full border border-emerald-500/40 bg-emerald-50 dark:bg-emerald-950/50 text-[11px] font-mono font-bold text-emerald-700 dark:text-emerald-300">
                                   <Check className="h-2.5 w-2.5 shrink-0" aria-hidden />
                                   Paid
                                 </span>
@@ -1323,7 +1323,7 @@ export function SessionDetailView({
                           })()}
 
                           {c.player?.skill_rating ? (
-                            <Badge variant="outline" className="text-[10px] font-mono font-bold shrink-0">
+                            <Badge variant="outline" className="text-[11px] font-mono font-bold shrink-0">
                               ★ {formatRating(c.player.skill_rating)}
                             </Badge>
                           ) : null}
@@ -1331,7 +1331,7 @@ export function SessionDetailView({
                           {(isAdmin || isCurrentUser) && onCourtIds.has(c.player_id || c.player?.id) ? (
                             <Badge
                               variant="outline"
-                              className="shrink-0 text-[10px] font-mono text-slate-500 border-slate-300 dark:border-slate-700"
+                              className="shrink-0 text-[11px] font-mono text-slate-500 border-slate-300 dark:border-slate-700"
                               title="In a game right now. Check out after it's finished."
                             >
                               On court
@@ -1343,7 +1343,7 @@ export function SessionDetailView({
                               size="sm"
                               disabled={checkingOutPlayerId === (c.player_id || c.player?.id)}
                               onClick={() => handleCheckOutPlayer(c.player_id || c.player?.id, playerName)}
-                              className="h-7 px-2 text-[10px] font-mono font-bold text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-900/60 hover:bg-rose-50 dark:hover:bg-rose-950/50 hover:border-rose-300 transition-colors shrink-0 cursor-pointer"
+                              className="h-7 px-2 text-[11px] font-mono font-bold text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-900/60 hover:bg-rose-50 dark:hover:bg-rose-950/50 hover:border-rose-300 transition-colors shrink-0 cursor-pointer"
                               title={isCurrentUser ? "Check out of session" : `Check out ${playerName} and remove from queue`}
                             >
                               <UserMinus className="h-3 w-3 mr-1 shrink-0 text-rose-500" />
@@ -1392,7 +1392,7 @@ export function SessionDetailView({
                         Add players to the queue
                       </h3>
                       {modalTab === "roster" && (
-                        <Badge variant="default" className="text-[10px] font-mono font-bold py-0.5 px-2">
+                        <Badge variant="default" className="text-[11px] font-mono font-bold py-0.5 px-2">
                           {selectedPlayerIds.length} selected
                         </Badge>
                       )}
@@ -1543,11 +1543,11 @@ export function SessionDetailView({
 
                           <div className="flex items-center gap-2 shrink-0">
                             {isQueued ? (
-                              <Badge variant="outline" className="text-[10px] font-mono text-slate-400 border-slate-300 dark:border-slate-700">
+                              <Badge variant="outline" className="text-[11px] font-mono text-slate-400 border-slate-300 dark:border-slate-700">
                                 {onCourtIds.has(emp.id) ? "On court" : "In the queue"}
                               </Badge>
                             ) : emp.skill_rating ? (
-                              <Badge variant="outline" className="text-[10px] font-mono font-bold">
+                              <Badge variant="outline" className="text-[11px] font-mono font-bold">
                                 ★ {formatRating(emp.skill_rating)}
                               </Badge>
                             ) : null}
@@ -1633,7 +1633,7 @@ export function SessionDetailView({
                           <div className="font-bold flex items-center gap-1.5">
                             <span>Guest</span>
                           </div>
-                          <div className="text-[10px] font-normal text-slate-500 dark:text-slate-400 mt-0.5">
+                          <div className="text-[11px] font-normal text-slate-500 dark:text-slate-400 mt-0.5">
                             Not a DCTECH employee
                           </div>
                         </button>
@@ -1650,7 +1650,7 @@ export function SessionDetailView({
                           <div className="font-bold flex items-center gap-1.5">
                             <span>DCTECH employee</span>
                           </div>
-                          <div className="text-[10px] font-normal text-slate-500 dark:text-slate-400 mt-0.5">
+                          <div className="text-[11px] font-normal text-slate-500 dark:text-slate-400 mt-0.5">
                             Not in the app yet
                           </div>
                         </button>
@@ -1665,7 +1665,7 @@ export function SessionDetailView({
                         <label className="text-xs font-semibold text-emerald-800 dark:text-emerald-300">
                           DCTECH work email
                         </label>
-                        <span className="text-[10px] text-slate-500 dark:text-slate-400 font-normal">
+                        <span className="text-[11px] text-slate-500 dark:text-slate-400 font-normal">
                           Optional
                         </span>
                       </div>

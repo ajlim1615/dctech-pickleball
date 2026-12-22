@@ -597,7 +597,7 @@ export function AdminDashboard({
                       </div>
 
                       {/* Status Override ("occupied" is set only by starting a game) */}
-                      <div className="grid grid-cols-3 gap-1 font-mono text-[10px]">
+                      <div className="grid grid-cols-3 gap-1 font-mono text-[11px]">
                         {(["available", "maintenance", "reserved"] as CourtStatus[]).map((st) => (
                           <button
                             key={st}
@@ -968,7 +968,7 @@ export function AdminDashboard({
                         <label className="text-xs font-semibold text-emerald-800 dark:text-emerald-300">
                           DCTECH work email
                         </label>
-                        <span className="text-[10px] text-slate-500 dark:text-slate-400 font-normal">
+                        <span className="text-[11px] text-slate-500 dark:text-slate-400 font-normal">
                           Optional (needed to sign in)
                         </span>
                       </div>

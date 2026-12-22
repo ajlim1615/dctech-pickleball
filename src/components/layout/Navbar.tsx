@@ -99,7 +99,7 @@ export function Navbar() {
   return (
     <header
       data-app-navbar="true"
-      className="sticky top-0 z-40 border-b border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-[#090d14]/90 backdrop-blur-md transition-colors"
+      className="sticky top-0 z-40 pt-[env(safe-area-inset-top)] border-b border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-[#090d14]/90 backdrop-blur-md transition-colors"
     >
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         {/* Brand */}
@@ -120,7 +120,7 @@ export function Navbar() {
                 DCTECH <span className="text-emerald-500 dark:text-emerald-400 font-normal">|</span> Pickleball
               </span>
             </div>
-            <span className="text-[10px] font-medium tracking-wide text-slate-500 dark:text-slate-400 font-mono whitespace-nowrap">
+            <span className="text-[11px] font-medium tracking-wide text-slate-500 dark:text-slate-400 italic whitespace-nowrap">
               OPEN PLAY & RANKINGS
             </span>
           </div>
@@ -218,11 +218,11 @@ export function Navbar() {
                         {displayName}
                       </p>
                       {userProfile.role === "admin" ? (
-                        <Badge variant="default" className="text-[9px] font-mono py-0 px-1">
+                        <Badge variant="default" className="text-[11px] font-mono py-0 px-1">
                           ADMIN
                         </Badge>
                       ) : (
-                        <Badge variant="outline" className="text-[9px] font-mono py-0 px-1">
+                        <Badge variant="outline" className="text-[11px] font-mono py-0 px-1">
                           ★ {formatRating(userProfile.skill_rating)}
                         </Badge>
                       )}

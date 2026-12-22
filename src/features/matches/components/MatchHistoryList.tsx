@@ -133,7 +133,7 @@ export function MatchHistoryList({ initialMatches = [] }: MatchHistoryListProps)
                 <CardContent className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="space-y-2 flex-1">
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
-                      <Badge variant="secondary" className="text-[10px]">
+                      <Badge variant="secondary" className="text-[11px]">
                         {m.courtName}
                       </Badge>
                       <span>•</span>
@@ -183,7 +183,7 @@ export function MatchHistoryList({ initialMatches = [] }: MatchHistoryListProps)
                         {m.resultOnly ? (m.scoreB > m.scoreA ? "W" : "L") : m.scoreB}
                       </span>
                     </div>
-                    <div className="text-[10px] text-emerald-700 dark:text-emerald-400 flex items-center justify-end gap-1 mt-0.5">
+                    <div className="text-[11px] text-emerald-700 dark:text-emerald-400 flex items-center justify-end gap-1 mt-0.5">
                       <CheckCircle2 className="h-3 w-3" /> Saved
                     </div>
                   </div>

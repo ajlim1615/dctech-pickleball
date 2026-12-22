@@ -75,14 +75,14 @@ export function MonthlyChampionsStrip({
               )}
 
               <div className="min-w-0">
-                <div className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#a37610] dark:text-[#f5c84c]">
+                <div className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#a37610] dark:text-[#f5c84c]">
                   {formatMonthLabel(entry.month)}
                 </div>
                 <div className="max-w-[160px] truncate text-xs font-bold text-slate-900 dark:text-slate-100">
                   {names}
                 </div>
                 {primary && (
-                  <div className="font-mono text-[10px] text-slate-500 dark:text-slate-400 tabular-nums">
+                  <div className="font-mono text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
                     {primary.games_won}W · {primary.win_rate}%
                     {entry.winners.length > 1 ? " (tied)" : ""}
                   </div>

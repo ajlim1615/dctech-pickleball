@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import "allo-font/allo.css";
 import "./globals.css";
 import { Suspense } from "react";
 import { Navbar } from "@/components/layout/Navbar";
@@ -9,23 +9,16 @@ import { NavigationProgressBar } from "@/components/layout/NavigationProgressBar
 import { PickleballCourtBackground } from "@/components/layout/PickleballCourtBackground";
 import { FloatingChatbox } from "@/features/chat/components/FloatingChatbox";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
+import { ThemeColorSync } from "@/components/theme/ThemeColorSync";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
 
 export const metadata: Metadata = {
   title: "DCTECH | Pickleball",
   description: "Join sessions, follow the queue and track your rating at DCTECH pickleball open play.",
   manifest: "/manifest.json",
+  // "default" keeps the status bar outside the page, so nothing hides under the clock.
+  appleWebApp: { capable: true, title: "Pickleball", statusBarStyle: "default" },
   icons: {
     icon: [
       { url: "/favicon.ico" },
@@ -39,7 +32,10 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#090d14",
+  // Light is the default theme; ThemeColorSync follows the in-app toggle.
+  themeColor: "#ffffff",
+  // Lets env(safe-area-inset-*) work on iPhone.
+  viewportFit: "cover",
   width: "device-width",
   initialScale: 1,
 };
@@ -52,7 +48,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} min-h-full`}
+      className="min-h-full"
       suppressHydrationWarning
     >
       <body
@@ -68,15 +64,18 @@ export default function RootLayout({
           <Suspense fallback={null}>
             <NavigationProgressBar />
           </Suspense>
+          <Suspense fallback={null}>
+            <ThemeColorSync />
+          </Suspense>
           <PickleballCourtBackground />
           <Navbar />
-          <main className="flex-1 pb-20 lg:pb-0">{children}</main>
+          <main className="flex-1 pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-0">{children}</main>
           <MobileBottomNav />
           <FloatingChatbox />
           <PWAInstallBanner />
           <footer
             data-app-footer="true"
-            className="border-t border-slate-200 dark:border-slate-800/80 bg-slate-100 dark:bg-[#070a10] py-6 text-center text-xs text-slate-600 dark:text-slate-400"
+            className="border-t border-slate-200 dark:border-slate-800/80 bg-slate-100 dark:bg-[#070a10] py-6 text-center text-xs italic text-slate-600 dark:text-slate-400"
           >
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2">
               <span>© 2026 DCTECH | Pickleball</span>
