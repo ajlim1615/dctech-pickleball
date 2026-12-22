@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
-import { Check, Search, UserPlus, X } from "lucide-react";
+import { Check, Search, UserPlus, X } from "@/components/ui/icons";
 import { addRsvps, removeRsvp } from "@/features/sessions/api/rsvpActions";
 import { createWalkInPlayer } from "@/features/admin/api/adminActions";
 

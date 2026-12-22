@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Activity, ChevronLeft, ChevronRight, Flag, Lock, PlayCircle, Search, Trophy, Users, Wrench, type LucideIcon } from "lucide-react";
+import { Activity, ChevronLeft, ChevronRight, Flag, Lock, PlayCircle, Search, Trophy, Users, Wrench, type AppIcon } from "@/components/ui/icons";
 import { PlayerAvatar } from "@/components/ui/PlayerAvatar";
 import { formatPHTTime } from "@/lib/timezone";
 import { buildMatchTeams, describeEvent, type MatchTeams } from "@/features/activity/utils/describeEvent";
@@ -19,7 +19,7 @@ const FILTER_OPTIONS: { id: FeedFilter; label: string }[] = [
   { id: "court", label: "Courts & fixes" },
 ];
 
-const KIND_STYLE: Record<EventKind, { icon: LucideIcon; tile: string }> = {
+const KIND_STYLE: Record<EventKind, { icon: AppIcon; tile: string }> = {
   session: {
     icon: PlayCircle,
     tile: "bg-emerald-50 dark:bg-emerald-950/60 border-emerald-500/30 text-emerald-700 dark:text-emerald-400",

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { Download, X } from "lucide-react";
+import { Download, X } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 
 const PWA_DISMISSED_KEY = "dctech_pwa_banner_dismissed";

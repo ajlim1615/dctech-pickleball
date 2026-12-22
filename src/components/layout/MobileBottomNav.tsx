@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { House, PlayCircle, Trophy, User, ShieldCheck } from "lucide-react";
+import { House, PlayCircle, Trophy, User, ShieldCheck } from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
 import { useClientUserProfile } from "@/hooks/useClientUserProfile";
 

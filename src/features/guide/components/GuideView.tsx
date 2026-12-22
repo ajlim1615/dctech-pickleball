@@ -11,7 +11,7 @@ import {
   ShieldCheck,
   Users,
   X,
-} from "lucide-react";
+} from "@/components/ui/icons";
 import { Badge } from "@/components/ui/badge";
 import {
   ADMIN_GUIDE_SECTIONS,

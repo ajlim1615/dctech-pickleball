@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect, useMemo } from "react";
-import { MapPin, Check, Search } from "lucide-react";
+import { MapPin, Check, Search } from "@/components/ui/icons";
 import { filterVenues, findVenueForSession } from "../utils/venueUtils";
 import type { Venue } from "@/types";
 

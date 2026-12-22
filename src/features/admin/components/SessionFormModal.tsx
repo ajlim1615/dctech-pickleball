@@ -9,9 +9,9 @@ import {
   Copy,
   ExternalLink,
   SlidersHorizontal,
-  Sparkles,
+  ClipboardList,
   X,
-} from "lucide-react";
+} from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
 import { VenuePicker } from "@/features/venues/components/VenuePicker";
@@ -704,7 +704,7 @@ export function SessionFormModal({
                 className="w-full px-4 py-3 flex items-center justify-between gap-3 text-left hover:bg-slate-100/60 dark:hover:bg-slate-900/60 transition-colors cursor-pointer"
               >
                 <div className="min-w-0 flex items-start gap-2.5">
-                  <Sparkles className="h-4 w-4 text-emerald-500 shrink-0 mt-0.5" aria-hidden />
+                  <ClipboardList className="h-4 w-4 text-emerald-500 shrink-0 mt-0.5" aria-hidden />
                   <div className="min-w-0">
                     <div className="text-xs font-semibold text-slate-900 dark:text-slate-100">
                       Event details{" "}

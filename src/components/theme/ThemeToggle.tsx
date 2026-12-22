@@ -2,7 +2,7 @@
 
 import { useTheme } from "next-themes";
 import { useSyncExternalStore } from "react";
-import { Sun, Moon } from "lucide-react";
+import { Sun, Moon } from "@/components/ui/icons";
 
 const emptySubscribe = () => () => {};
 

@@ -12,7 +12,7 @@ import {
   BookOpen,
   LogOut,
   ChevronDown,
-} from "lucide-react";
+} from "@/components/ui/icons";
 import Image from "next/image";
 import { cn, formatRating } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";

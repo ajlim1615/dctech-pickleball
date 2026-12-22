@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { MapPin, Plus, ExternalLink, Pencil, Archive, RotateCcw, Check, X } from "lucide-react";
+import { MapPin, Plus, ExternalLink, Pencil, Archive, RotateCcw, Check, X } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { createVenue, updateVenue, setVenueActive } from "../api/venueActions";

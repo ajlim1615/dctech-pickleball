@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { QrCode, Download, X, ExternalLink } from "lucide-react";
+import { QrCode, Download, X, ExternalLink } from "@/components/ui/icons";
 import { Modal } from "@/components/ui/modal";
 
 interface PaymentQrButtonProps {

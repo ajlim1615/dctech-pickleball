@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { usePathname } from "next/navigation";
-import { Eye, X } from "lucide-react";
+import { Eye, X } from "@/components/ui/icons";
 import { createClient } from "@/lib/supabase/client";
 
 let spotlightActive = false;

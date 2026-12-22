@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import Link from "next/link";
-import { Trophy, PlayCircle, CheckCircle2 } from "lucide-react";
+import { Trophy, PlayCircle, CheckCircle2 } from "@/components/ui/icons";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { formatPHTDateTime } from "@/lib/timezone";

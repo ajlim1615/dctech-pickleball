@@ -1,6 +1,6 @@
 "use client";
 
-import { Crown } from "lucide-react";
+import { Crown } from "@/components/ui/icons";
 import type { MonthlyChampionEntry } from "../utils/champions";
 import { formatMonthLabel } from "../utils/months";
 

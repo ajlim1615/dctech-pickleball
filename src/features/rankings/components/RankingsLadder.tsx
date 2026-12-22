@@ -1,6 +1,6 @@
 "use client";
 
-import { Eye, ArrowUpDown, ArrowUp, ArrowDown, Flame } from "lucide-react";
+import { Eye, ArrowUpDown, ArrowUp, ArrowDown, Flame } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import { formatRating } from "@/lib/utils";
 import { ratingLevel } from "@/features/admin/utils/playerDirectory";

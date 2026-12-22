@@ -13,10 +13,9 @@ import {
   Users,
   Calendar,
   CheckCircle2,
-  Sparkles,
   Share2,
   FileSpreadsheet,
-} from "lucide-react";
+} from "@/components/ui/icons";
 import { getSessionExport } from "../api/sessionExportActions";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";

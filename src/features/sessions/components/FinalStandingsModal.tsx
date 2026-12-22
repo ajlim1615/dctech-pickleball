@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Trophy, Award, Medal, Share2, ArrowRight, X, CheckCircle2 } from "lucide-react";
+import { Trophy, Award, Medal, Share2, ArrowRight, X, CheckCircle2 } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";

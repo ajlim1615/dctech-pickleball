@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Trophy, X, Loader2, ArrowLeft, Eye } from "lucide-react";
+import { Trophy, X, Loader2, ArrowLeft, Eye } from "@/components/ui/icons";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

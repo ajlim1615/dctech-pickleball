@@ -1,6 +1,6 @@
 "use client";
 
-import { Eye } from "lucide-react";
+import { Eye } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import { ratingLevel } from "@/features/admin/utils/playerDirectory";
 import type { LeaderboardMode, RankedPlayer } from "../api/rankingActions";

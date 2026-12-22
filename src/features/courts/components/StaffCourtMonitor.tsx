@@ -16,7 +16,7 @@ import {
   BellRing,
   CheckCircle2,
   Zap,
-} from "lucide-react";
+} from "@/components/ui/icons";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";

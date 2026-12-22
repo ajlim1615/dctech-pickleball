@@ -14,8 +14,7 @@ import {
   Flame,
   CheckCircle2,
   ChevronRight,
-  Sparkles,
-} from "lucide-react";
+} from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { CourtMatrix } from "@/features/courts/components/CourtMatrix";

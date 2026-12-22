@@ -1,4 +1,4 @@
-import { Sparkles } from "lucide-react";
+import { Gift } from "@/components/ui/icons";
 import { parseSessionDescription } from "../utils/sessionDescription";
 
 interface SessionDescriptionProps {
@@ -72,7 +72,7 @@ export function SessionDescription({
                 : "inline-flex items-center gap-1.5 rounded-full border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-800/70 px-2.5 py-0.5 text-[11px] font-mono text-slate-600 dark:text-slate-300"
             }
           >
-            <Sparkles
+            <Gift
               className={isHero ? "h-3 w-3 text-slate-400 shrink-0" : "h-3 w-3 text-emerald-500 shrink-0"}
               aria-hidden
             />

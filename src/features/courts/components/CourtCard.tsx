@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef, useTransition } from "react";
 import Link from "next/link";
-import { Trophy, CheckCircle2, Zap, RotateCcw, AlertCircle, ShieldCheck, Pencil, Check, X, Megaphone } from "lucide-react";
+import { Trophy, CheckCircle2, Zap, RotateCcw, AlertCircle, ShieldCheck, Pencil, Check, X, Megaphone } from "@/components/ui/icons";
 import { buildCallAnnouncement, speakAnnouncement } from "@/features/courts/utils/callAnnouncement";
 import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";

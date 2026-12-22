@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
-import { Plus, RefreshCw, Send, X } from "lucide-react";
+import { Plus, RefreshCw, Send, X } from "@/components/ui/icons";
 import { IconButton } from "@/components/ui/icon-button";
 import { useFlashMessage } from "@/hooks/useFlashMessage";
 import { createClient } from "@/lib/supabase/client";

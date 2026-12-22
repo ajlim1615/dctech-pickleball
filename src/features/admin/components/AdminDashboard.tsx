@@ -21,7 +21,7 @@ import {
   MapPin,
   Copy,
   X,
-} from "lucide-react";
+} from "@/components/ui/icons";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";

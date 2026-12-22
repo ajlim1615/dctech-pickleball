@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Calendar, ChevronLeft, ChevronRight, Loader2, Search, Trophy } from "lucide-react";
+import { Calendar, ChevronLeft, ChevronRight, Loader2, Search, Trophy } from "@/components/ui/icons";
 import { Card } from "@/components/ui/card";
 import { getPlayerMatchHistory } from "@/features/players/api/playerActions";
 import {

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Calendar, MapPin, Users, PlayCircle, Clock, ChevronRight, CheckCircle2, AlertCircle } from "lucide-react";
+import { Calendar, MapPin, Users, PlayCircle, Clock, ChevronRight, CheckCircle2, AlertCircle } from "@/components/ui/icons";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { cleanSessionDescription } from "@/lib/utils";

@@ -16,7 +16,7 @@ import {
   Search,
   ShieldCheck,
   UserRound,
-} from "lucide-react";
+} from "@/components/ui/icons";
 import { formatRating } from "@/lib/utils";
 import { isGuestProfile, isRootSystemAdminEmail, ratingLevel } from "../utils/playerDirectory";
 import type { Profile } from "@/types";

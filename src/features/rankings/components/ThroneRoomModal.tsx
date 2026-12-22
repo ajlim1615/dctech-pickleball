@@ -1,6 +1,6 @@
 "use client";
 
-import { Crown, X } from "lucide-react";
+import { Crown, X } from "@/components/ui/icons";
 import { Modal } from "@/components/ui/modal";
 import type { LeaderboardMode, RankedPlayer } from "../utils/leaderboard";
 import { getLeaderboardModeConfig } from "../utils/leaderboardModes";

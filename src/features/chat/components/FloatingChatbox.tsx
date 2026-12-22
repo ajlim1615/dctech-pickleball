@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { MessageCircle, Send, Trash2, X } from "lucide-react";
+import { MessageCircle, Send, Trash2, X } from "@/components/ui/icons";
 import { createClient } from "@/lib/supabase/client";
 import { useClientUserProfile } from "@/hooks/useClientUserProfile";
 import { useOnlineCount } from "@/features/presence/hooks/useOnlinePresence";

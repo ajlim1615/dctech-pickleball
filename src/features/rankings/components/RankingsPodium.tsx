@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode, RefObject } from "react";
-import { Crown, Eye, Flame } from "lucide-react";
+import { Crown, Eye, Flame } from "@/components/ui/icons";
 import type { LeaderboardMode, RankedPlayer } from "../api/rankingActions";
 import { RATING_RULES } from "../ratingConfig";
 import { HOT_STREAK_MIN } from "../utils/form";

@@ -1,4 +1,4 @@
-import { HelpCircle } from "lucide-react";
+import { HelpCircle } from "@/components/ui/icons";
 import { Card } from "@/components/ui/card";
 import { PLAYER_FAQS } from "@/features/guide/data/guideData";
 

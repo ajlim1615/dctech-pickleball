@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Check } from "lucide-react";
+import { Check } from "@/components/ui/icons";
 import { setRsvp } from "@/features/sessions/api/rsvpActions";
 
 /** "I'm going" toggle for an upcoming session, updated optimistically. */
